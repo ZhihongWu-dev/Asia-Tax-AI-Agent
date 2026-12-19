@@ -1,0 +1,18 @@
+concept,target_field,subject,slot,names,meaning
+dividend_wht.company,dividend.withholding_rate.company,company,outbound_wht,dividend_wht_rate|dividend_tax_rate|nonresident_company_dividend_national_rate|default_nonresident_rate|nonresident_state_source_rate|dividend_exempt,"Domestic rate of tax on a dividend paid to a non-resident company, before any treaty; dividend_exempt yes means none is charged"
+dividend_wht.individual,dividend.withholding_rate.individual,individual,outbound_wht,dividend_wht_rate|dividend_tax_rate|nonresident_individual_dividend_national_rate|default_nonresident_rate|nonresident_state_source_rate|dividend_exempt,"Domestic rate of tax on a dividend paid to a non-resident individual, before any treaty; dividend_exempt yes means none is charged"
+exit.individual.min_residency_years,exit_tax.min_residency_years,individual,exit,resident_years_min|resident_years_max,"Years of residence that bring an individual who leaves into the exit tax; read with the parameter name (jp counts more than this many years within the last ten)"
+exit.individual.lookback_years,exit_tax.lookback_years,individual,exit,resident_lookback_years,Period over which the years of residence are counted
+exit.individual.min_shareholding,exit_tax.min_shareholding,individual,exit,holding_pct_min,Smallest holding (%) that brings the shares into the exit tax; variants by listed / unlisted
+exit.individual.min_value,exit_tax.min_value,individual,exit,assets_value_min|holding_value_min,"Smallest value of the assets or holding that brings them into the exit tax, in the jurisdiction's currency"
+exit.individual.rate,exit_tax.rate,individual,exit,rate|gain_bracket_1_rate,Rate on the deemed gain (the first bracket where the rate is progressive; the variants hold the rest)
+exit.individual.deferral_years,exit_tax.deferral_years,individual,exit,deferral_years_max,Longest deferral of the exit tax
+exit.company.deemed_liquidation,exit_tax.company.deemed_liquidation,company,exit,deemed_liquidation,Whether a company that leaves is treated as liquidated
+exit.company.rate,exit_tax.company.rate,company,exit,rate,Rate on the gain of a company that leaves
+cfc.applies,cfc.applies,all,cfc,cfc_applies|@any,"Whether the jurisdiction has CFC rules (@any: yes when the library holds any CFC parameter for it)"
+cfc.low_tax_threshold,cfc.low_tax_threshold,all,cfc,low_tax_rate_share_max|low_tax_top_rate_share_max|tax_burden_exempt_min,"The low-tax test, read with the parameter name: cn a foreign rate below this share (%) of the home rate; kr at most this share of the top rate; jp a burden below this rate (%)"
+cfc.min_shareholding,cfc.min_shareholding,all,cfc,control_pct_min,Smallest holding (%) of a shareholder the CFC rules reach
+cfc.inclusion_rate,cfc.pass_through_rate,all,cfc,inclusion_rate,"The rate of tax on the included income as the library records it; whether TaxSailor's pass-through rate means this or the share of income attributed is to be confirmed"
+cfc.de_minimis,cfc.de_minimis,all,cfc,de_minimis_income_max,Income below which the CFC rules do not apply
+penalty.fine_rate,penalty.fine_rate,all,penalty,fine_pct,Penalty as a share (%) of the tax underpaid
+penalty.interest_rate,penalty.interest_rate,all,penalty,late_interest_pct_per_year|late_interest_pct_per_month|late_interest_pct_per_day,"Late-payment interest, per year, month or day as the parameter name says"

@@ -65,6 +65,7 @@ evals/b_workflow/runs/model_e2e_quota_*.json
 
 # Optimizer products of command-line runs; optimize.py run writes them again
 /optimization/products/
+/export/out/
 
 # Retrieval indexes (rebuilt by agent/tools/law_index.py and read_index.py)
 database/index/

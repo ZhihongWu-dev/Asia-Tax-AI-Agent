@@ -30,6 +30,7 @@ and the agents write and review a report, which the program typesets. The projec
 | `agent/` | The three agents (front, analysis, review; the polish stage was removed on 2026-11-06), their specs and prompts, the case MCP server, the orchestrator (LangGraph flow; `agent/tools/orchestrate_codex.py` runs the agents on the Codex CLI with qwen by default, `agent/tools/orchestrate.py` on Claude Code), retrieval, PDF rendering |
 | `apps/api/` | The web host (FastAPI) behind the chat UI; `python apps/api/server.py` |
 | `apps/web/` | The chat UI (React + Vite); `npm ci && npm run build` writes `apps/web/dist`, which the host serves |
+| `export/` | The export of the library and rule tables as CSV and JSON, apart from the system: `python export/export.py`; `mapping.csv` maps our concepts to an outside format (TaxSailor, draft). See `export/README.md` |
 | `case_end2end/` | One fictitious end-to-end case with its documents and expected results |
 | `cases/` | Runtime case files with client documents. Git-ignored; never commit them |
 | `.mcp.json`, `.claude/`, `.codex/` | MCP servers and generated agent definitions (`agent/tools/make_agents.py` regenerates `.claude/agents` and `.claude/mcp`, then `agent/tools/make_codex.py` regenerates `.codex/agents`) |
