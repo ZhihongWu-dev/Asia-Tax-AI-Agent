@@ -72,6 +72,7 @@ optimization/
 ├── optimization_layer_spec.md
 ├── move.csv                     move vocabulary (data)
 ├── optimization_test.csv        golden tests
+├── counterfactual_test.csv      counterfactual tests (§7 item 11)
 └── tools/
     ├── optimize.py              run | graph | labels | paths | evaluate | fork | transfers | requirements | rank | delta | exposure | one_off | open_items | diff | version   (read-only functions + CLI)
     ├── fx.py                    exchange-rate fetching: public API → fx.json (every number with source and date); implemented
@@ -381,6 +382,7 @@ See `optimization/optimization_mcp_spec.md` (2026-11-01, minimal set: run / eval
 
 9. Any condition tree in requirements/ differs from a live rerun of the rule layer's `requirements`; an `x-` path took part in the positions of ranking; any difference in diff.json cannot be matched in the products of the two runs;
 10. Any row of `optimization_test.csv` fails: `test_id, facts, destinations, date, answers, expect`, where expect is `<branch description> <floor> <ceiling> <rank>` or `open <key,key>`, or `not_kept <path> <move> <floor> <ceiling>` (the extra tax when the best-ranked branch of that path does not keep that move).
+11. Any row of `counterfactual_test.csv` fails (`check.py --counterfactual`): `test_id, base, change, expect, basis`. A row changes one fact of a base input (`change`: `a.b=<json>;...`, answers fixed so that one branch remains) and expects the tax of a path with its moves, `tax <path> <moves|-> <floor> <ceiling>`, or the first structure, `best <path> <floor> <ceiling>`, read by hand from the law named in `basis`, not from a run. A row that fails is either a fault of the program or a misreading of the law; which one is settled from the text, and the law tables are not changed to make a row pass.
 
 **Invariants**: same input, same products (equal hashes); every number can be traced back to an output item and from there via `rule/tools/trace.py` to the statutory text; candidate 0 always exists; edge weights are non-negative.
 
@@ -389,7 +391,7 @@ See `optimization/optimization_mcp_spec.md` (2026-11-01, minimal set: run / eval
 - `python optimization/tools/optimize.py run --facts <facts.json> --destinations '<jur>:<subject>;…' --date YYYY-MM-DD [--mode plan] [--assume …] [--max-hops 3] [--max-moves 3] [--max-labels N] [--exclude jur,jur] [--no-restructure] [--fx fx.json] [--as-of YYYY-MM-DD] [--valuation <valuation.json>] [--payback-max X] --out products/<case>/` (each input of §3 has its own switch; `--valuation` is the file of net assets, cost and appraised value)
 - `python optimization/tools/optimize.py evaluate --products products/<case>/ --path 'cn:company;jp:company;sg:individual' [--moves …]`; `… requirements --products …`; `… diff --products products/<case>/ --against products/<case>-v1/`.
 - `python optimization/tools/check.py --products products/<case>/`: the checks of §7, exit code 1 on error.
-- Tables: `optimization/move.csv`, `optimization/optimization_test.csv`.
+- Tables: `optimization/move.csv`, `optimization/optimization_test.csv`, `optimization/counterfactual_test.csv`.
 - Environment: Python 3.11, standard library only; read-only calls to `rule/tools/eval.py`, `query.py`.
 - Delivery = the whole `optimization/` folder.
 

@@ -293,13 +293,27 @@ class Checker:
 
 
 # ---------------------------------------------------------------- golden tests (§7 item 10)
+def apply_change(inp, change):
+    """`a.b.c=<json>` sets inp[a][b][c]; a counterfactual changes one fact of its base input."""
+    key, value = change.split("=", 1)
+    *head, last = key.strip().split(".")
+    node = inp
+    for k in head:
+        node = node.setdefault(k, {})
+    node[last] = json.loads(value)
+
+
 def run_tests(path, products_root):
     """optimization_test.csv: test_id, input, expect. expect: `best <path> <floor> <ceiling>` | `open <key,key>` | `candidates <n>`
     | `not_kept <path> <move> <floor> <ceiling>` (the extra tax, in the payment currency, when that move is not kept)
-    | `conduct <key> <first path> <saving>` | `sequence <this payment's path> <later payments' path>` (§4.7a)."""
+    | `conduct <key> <first path> <saving>` | `sequence <this payment's path> <later payments' path>` (§4.7a)
+    | `tax <path> <moves|-> <floor> <ceiling>` (that path with those moves, its best-ranked branch). counterfactual_test.csv: base, change, expect, basis,
+    where change is `a.b=<json>;...` applied to the base input and basis the law the expected value is read from."""
     fails = []
     for t in read_csv(path):
-        inp = op.jload(op.ROOT / t["input"])
+        inp = op.jload(op.ROOT / (t.get("input") or t["base"]))
+        for ch in filter(None, (t.get("change") or "").split(";")):
+            apply_change(inp, ch)
         out = Path(products_root) / ("test-" + t["test_id"])
         opt = op.Optimizer(inp)
         opt.run(out)
@@ -340,6 +354,14 @@ def run_tests(path, products_root):
             got = ["->".join((s.get(k) or {}).get("path") or []) for k in ("this_payment", "later")]
             if got != words[1:3]:
                 fails.append("%s: expected sequence %s then %s, got %s" % (t["test_id"], words[1], words[2], got))
+        elif words[0] == "tax":                                      # that path with those moves, ranked or not (the as-is need not be)
+            rank = {r["branch_id"]: r["rank"] for r in ranking}
+            mine = [x for x in taxes.values() if "->".join(cands[x["cand_id"]]["path"]) == words[1]
+                    and (",".join(cands[x["cand_id"]]["moves"]) or "-") == words[2]]
+            mine.sort(key=lambda x: (rank.get(x["branch_id"]) is None, rank.get(x["branch_id"]) or 0))
+            tx = mine[0]["per_100"] if mine else None
+            if not tx or not close(tx["floor"], float(words[3])) or not close(tx["ceiling"], float(words[4])):
+                fails.append("%s: expected %s %s at %s %s, got %s" % (t["test_id"], words[1], words[2], words[3], words[4], tx))
         elif words[0] == "candidates":
             if len(cands) != int(words[1]):
                 fails.append("%s: %d candidates, expected %s" % (t["test_id"], len(cands), words[1]))
@@ -352,6 +374,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--products", help="products directory to check")
     ap.add_argument("--tests", action="store_true", help="also run optimization_test.csv")
+    ap.add_argument("--counterfactual", action="store_true", help="also run counterfactual_test.csv")
     a = ap.parse_args()
     fails = []
     if a.products:
@@ -361,6 +384,8 @@ def main():
             print("  " + n)
     if a.tests:
         fails += run_tests(HERE.parent / "optimization_test.csv", HERE.parent / "products")
+    if a.counterfactual:
+        fails += run_tests(HERE.parent / "counterfactual_test.csv", HERE.parent / "products")
     for f in fails:
         print("  ! " + f)
     print("checks: %s" % ("PASSED" if not fails else "%d failed" % len(fails)))

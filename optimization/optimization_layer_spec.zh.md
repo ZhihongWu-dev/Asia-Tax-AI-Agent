@@ -70,6 +70,7 @@ optimization/
 ├── optimization_layer_spec.zh.md
 ├── move.csv                     动作词表（数据）
 ├── optimization_test.csv        金标
+├── counterfactual_test.csv      反事实测试（§7 第 11 项）
 └── tools/
     ├── optimize.py              run | graph | labels | paths | evaluate | fork | transfers | requirements | rank | delta | exposure | one_off | open_items | diff | version   （只读函数 + CLI）
     ├── fx.py                    汇率获取：公开 API → fx.json（每个数带来源、日期）；已实现
@@ -377,6 +378,7 @@ total    = tax + Σ_格 (interest + fine) = Σ_格 (tax_cell + interest + fine) 
 
 9. requirements/ 里任一条件树与现场重跑规则层 `requirements` 不一致；`x-` 路径参与了 ranking 的名次；diff.json 里的任一差异在两轮产物里对不上；
 10. `optimization_test.csv` 任一条不过：`test_id, facts, destinations, date, answers, expect`，expect 为 `<branch 描述> <floor> <ceiling> <rank>` 或 `open <键,键>`，或 `not_kept <路径> <动作> <floor> <ceiling>`（该路径排名最前的分支不照做该动作时多交的税）。
+11. `counterfactual_test.csv` 任一条不过（`check.py --counterfactual`）：`test_id, base, change, expect, basis`。每条在一个基准输入上只改一项事实（`change`：`a.b=<json>;...`，答案固定到只剩一个分支），期望某路径连同其动作的税 `tax <路径> <动作|-> <floor> <ceiling>`，或排第一的结构 `best <路径> <floor> <ceiling>`，按 `basis` 所列法条手算得出，不取自运行结果。不过的条目要么是程序的错，要么是对法条的误读，按原文判定，不为让它通过去改法律表。
 
 **不变量**：同输入同产物（哈希相等）；每个数可回到输出项，再由 `rule/tools/trace.py` 回到条文；候选 0 永远存在；边权非负。
 
@@ -385,7 +387,7 @@ total    = tax + Σ_格 (interest + fine) = Σ_格 (tax_cell + interest + fine) 
 - `python optimization/tools/optimize.py run --facts <facts.json> --destinations '<jur>:<subject>;…' --date YYYY-MM-DD [--mode plan] [--assume …] [--max-hops 3] [--max-moves 3] [--max-labels N] [--exclude jur,jur] [--no-restructure] [--fx fx.json] [--as-of YYYY-MM-DD] [--valuation <valuation.json>] [--payback-max X] --out products/<case>/`（§3 的每项输入各有一个开关；`--valuation` 是净资产、成本、评估值的文件）
 - `python optimization/tools/optimize.py evaluate --products products/<case>/ --path 'cn:company;jp:company;sg:individual' [--moves …]`；`… requirements --products …`；`… diff --products products/<case>/ --against products/<case>-v1/`。
 - `python optimization/tools/check.py --products products/<case>/`：§7 的检查，错误退出码 1。
-- 表：`optimization/move.csv`、`optimization/optimization_test.csv`。
+- 表：`optimization/move.csv`、`optimization/optimization_test.csv`、`optimization/counterfactual_test.csv`。
 - 环境：Python 3.11，只用标准库；只读调用 `rule/tools/eval.py`、`query.py`。
 - 交付 = `optimization/` 整个文件夹。
 
