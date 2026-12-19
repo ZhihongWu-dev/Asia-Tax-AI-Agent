@@ -47,6 +47,7 @@ class Checker:
         self.open_items = op.jload(self.P / "open_items.json")["open_items"]
         self.version = op.jload(self.P / "version.json")
         self.fails = []
+        self.notes = []
 
     def fail(self, msg):
         self.fails.append(msg)
@@ -160,6 +161,8 @@ class Checker:
             L = allab[lid]
             fr.append({"node": L["node"], "w": L["w"], "needs": frozenset(tuple(n) for n in L["needs"]), "hops": L["hops"], "restructure": L["restructure"], "transfers": frozenset(L.get("transfers", [])), "new": L.get("new", 0)})
         front_keys = {key(f) for f in fr}
+        self.notes.append("4: exhaustive search %d paths to the destinations, %d non-dominated; frontier %d, %d in common"
+                          % (len(found), len(base_keys), len(front_keys), len(front_keys & base_keys)))
         if self.labels.get("truncated"):
             if not front_keys <= base_keys:
                 self.fail("4: frontier not a subset of the exhaustive non-dominated set (truncated)")
@@ -352,7 +355,10 @@ def main():
     a = ap.parse_args()
     fails = []
     if a.products:
-        fails += Checker(a.products).run_all()
+        ck = Checker(a.products)
+        fails += ck.run_all()
+        for n in ck.notes:
+            print("  " + n)
     if a.tests:
         fails += run_tests(HERE.parent / "optimization_test.csv", HERE.parent / "products")
     for f in fails:
