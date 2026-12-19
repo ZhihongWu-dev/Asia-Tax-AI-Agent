@@ -116,6 +116,9 @@ def figure_table(case_id, run_id, names, cnames=None):
         x = seq.get(side) or {}
         put("%s.tax" % side.replace("_payment", ""), (x.get("amount") or {}).get("floor"),
             "tax on %s" % ("this dividend" if side == "this_payment" else "each later dividend"), "brief.json")
+    order = seq.get("other_order") or {}
+    if order.get("open") and seq.get("this_payment_to_payee"):      # what the client's choice of the present recipient forgoes or avoids
+        put("order.tax", (order.get("amount") or {}).get("floor"), "tax on this dividend if the restructuring is carried out before it", "brief.json")
     for d in brief.get("diagnosis") or []:
         put("current.%s" % d["kind"], (d.get("amount") or {}).get("floor"), d.get("detail") or d["kind"].replace("_", " "), "brief.json")
     for i, x in enumerate(brief.get("must_state") or []):
@@ -344,8 +347,20 @@ class Parts:
             items.append("- " + w)
         if items:
             out += ["", "What is wrong with that position:", ""] + items
-        if (b.get("sequence") or {}).get("declared_to_payee"):
-            out += ["", "This dividend is already declared to its present recipient, so it follows the present route; the plan applies to later dividends."]
+        seq = b.get("sequence") or {}
+        if seq.get("declared_to_payee"):
+            import report_form
+            on = report_form.date_of({"instructed_on": seq.get("declared_on")}) if seq.get("declared_on") else ""
+            out += ["", "This dividend was declared to its present recipient%s, so it follows the present route; the plan applies to later dividends."
+                    % (" on " + on if on else "")]
+        elif seq.get("this_payment_to_payee"):
+            # 2026-12-18: not declared yet; the client's decision, which the products say what it costs or saves
+            alt = self.f("order.tax")
+            out += ["", "This dividend is not declared yet; at the client's decision it is paid to its present recipient, so it follows the present route "
+                    "and the plan applies to later dividends.%s" % (" Restructuring first would not lower it: paid through the plan before the "
+                                                                     "holding period has run, the tax on it would be %s." % alt if alt and alt == self.f("this.tax") else
+                                                                     " Restructuring first and paying this dividend through the plan before the holding period has run "
+                                                                     "would put the tax on it at %s." % alt if alt else "")]
         return "\n".join(out)
 
     def alternatives(self):

@@ -510,7 +510,8 @@ def earlier_runs(case_id):
 
 
 CONSTRAINT_KEYS = ("exclude", "consider", "allow_restructure", "payback_max", "allowed_subjects",
-                   "receive_at_destination", "this_payment_can_wait", "declared_to_payee")      # the last three: the client's own conduct (2026-11-12)
+                   "receive_at_destination", "this_payment_can_wait", "declared_to_payee",     # the client's own conduct (2026-11-12)
+                   "this_payment_to_payee", "declared_on")                                        # 2026-12-18
 
 
 def fx_table(case_id, facts):
@@ -556,7 +557,7 @@ def run_input(case_id):
     own = facts.get("constraints") if isinstance(facts.get("constraints"), dict) else {}
     merged = {k: v for k, v in cons.items() if k in CONSTRAINT_KEYS} | own        # the client's constraints reach the optimizer
     merged = {k: v for k, v in merged.items() if v is not None}    # null = not stated: the optimizer's default applies (2026-11-12, exclude: null broke the run)
-    merged = {k: v for k, v in merged.items() if k not in CONSTRAINT_KEYS[5:] or isinstance(v, bool)}   # "unknown" = asked, not stated
+    merged = {k: v for k, v in merged.items() if k not in CONSTRAINT_KEYS[5:9] or isinstance(v, bool)}   # "unknown" = asked, not stated
     if merged:
         facts["constraints"] = merged
     if not facts.get("fx"):

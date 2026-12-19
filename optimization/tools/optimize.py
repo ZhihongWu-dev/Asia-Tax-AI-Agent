@@ -100,8 +100,11 @@ def r6(x):
     return None if x is None else round(float(x) + 0.0, 6)
 
 
-CONDUCT_KEYS = ("receive_at_destination", "this_payment_can_wait", "declared_to_payee")   # the client's own conduct (§4.7a)
-CONDUCT_ASK = {"declared_to_payee": "Is this dividend already declared to its present recipient (for example by a shareholders' resolution)?"}
+CONDUCT_KEYS = ("receive_at_destination", "this_payment_can_wait", "declared_to_payee", "this_payment_to_payee")   # the client's own conduct (§4.7a)
+# declared_to_payee is a fact (a declaration already made, on declared_on); this_payment_to_payee the client's decision that
+# this dividend goes to its present recipient although it is not declared yet (2026-12-18: "to be declared to me" is not "declared")
+CONDUCT_ASK = {"declared_to_payee": "Is this dividend already declared to its present recipient (for example by a shareholders' resolution), and on what date?",
+               "this_payment_to_payee": "This dividend is not declared yet: is it to be paid to its present recipient in any case, or may it follow the plan?"}
 PAST_KEYS = ("date", "gross", "payee_share", "withheld", "net_received", "treaty_claimed", "tax_settled", "source",
              "currency", "profit_year", "note", "readings")
 READING_KEYS = ("payee_share", "withheld", "net_received", "gross", "source")
@@ -249,7 +252,8 @@ class Optimizer:
         self.assume = list(inp.get("assume") or [])
         self.limits = dict(DEFAULT_LIMITS, **(inp.get("limits") or {}))
         self.constraints = dict({"exclude": [], "consider": None, "allow_restructure": True, "payback_max": None, "allowed_subjects": None,
-                                 "receive_at_destination": None, "this_payment_can_wait": None, "declared_to_payee": None},
+                                 "receive_at_destination": None, "this_payment_can_wait": None, "declared_to_payee": None,
+                                 "this_payment_to_payee": None, "declared_on": None},
                                 **(inp.get("constraints") or {}))
         for k in CONDUCT_KEYS:
             if self.constraints[k] not in (None, True, False):
@@ -2449,17 +2453,20 @@ class Optimizer:
     def sequence(self, cands, taxes, scen, per_branch, variants, vtaxes):
         """§4.7a: the structure for this payment and the one for later payments, and their order. Later payments take the
         first structure under all favourable answers (a holding period it needs runs before them); this payment takes the
-        first that it can still use: one paying the dividend's declared recipient when the client says it is declared
-        (declared_to_payee), none that waits when the client says it cannot (this_payment_can_wait). No new tax figures."""
+        first that it can still use: one paying the present recipient when the dividend is declared to it (declared_to_payee)
+        or the client decides it goes there (this_payment_to_payee), none that waits when the client says it cannot
+        (this_payment_can_wait). No new tax figures."""
         by_c = {c["cand_id"]: c for c in cands}
         fav = next((r for r in scen["scenarios"] if r["scenario_id"] == "all_favourable"), None)
         if not fav or not fav["first"]:
             return {"same": None, "this_payment": None, "later": None, "note": "no structure ranked"}
         declared, wait_ok = self.constraints.get("declared_to_payee"), self.constraints.get("this_payment_can_wait")
+        chosen = self.constraints.get("this_payment_to_payee")
+        bound = declared is True or chosen is True             # this payment goes to its present recipient
 
         def usable(cid):
             c = by_c[cid]
-            if declared is True and (len(c["path"]) < 2 or c["path"][1] != self.payee_node
+            if bound and (len(c["path"]) < 2 or c["path"][1] != self.payee_node
                                      or any(tr.get("target") == self.source for tr in self.transfers_all.get(cid, []))):
                 return False
             if wait_ok is False and any(str(m).startswith("wait_months") for m in c.get("moves") or []):
@@ -2475,7 +2482,7 @@ class Optimizer:
             v = by_v.get(u["cand_id"])
             if v and str(v.get("move") or "").startswith("wait_months") and u["complete"] and all(x == self.fav(k) for k, x in u["answers_assumed"].items()):
                 vc = dict(v, moves=v["moves"])
-                if declared is True and (vc["path"][1] != self.payee_node or any(tr.get("target") == self.source for tr in self.transfers_all.get(v["variant_of"], []))):
+                if bound and (vc["path"][1] != self.payee_node or any(tr.get("target") == self.source for tr in self.transfers_all.get(v["variant_of"], []))):
                     continue
                 pool.append((u["amount"]["floor"], len(fav["order"]), v["cand_id"], u))
         pool.sort(key=lambda x: (x[0], x[1], x[2]))
@@ -2488,7 +2495,8 @@ class Optimizer:
                         "moves": v["moves"], "restructure": v["restructure"], "branch_id": vt["branch_id"], "amount": vt["amount"], "per_100": vt["per_100"],
                         "one_off_total": (self.one_off_all.get(v["variant_of"]) or {}).get("total"), "saving_per_payment": None,
                         "payback_payments": None, "signature": signature(v)}
-        out = {"declared_to_payee": declared, "this_payment_can_wait": wait_ok,
+        out = {"declared_to_payee": declared, "declared_on": self.constraints.get("declared_on") if declared is True else None,
+               "this_payment_to_payee": chosen, "this_payment_can_wait": wait_ok,
                "later": self.summary(later, fav, per_branch, by_c), "this_payment": this_sum}
         this = this if vt is None else None                # a variant is no candidate: the order question below needs one
         out["same"] = this == later
@@ -2499,7 +2507,8 @@ class Optimizer:
             if declared is True:
                 out["other_order"] = {"open": False, "why": "this dividend is declared to the current recipient, so it is paid before the restructuring"}
             else:
-                # restructuring first: this payment then goes the later route without the wait its holding period needs
+                # restructuring first: this payment then goes the later route without the wait its holding period needs; when
+                # the client chose the present recipient (not declared), this stays open: the products say what it would change
                 alt = None
                 for v in variants:
                     if v["variant_of"] == later and str(v.get("move") or "").startswith("wait_months"):

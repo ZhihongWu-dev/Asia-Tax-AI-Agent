@@ -571,7 +571,11 @@ def frame_strategy(brief, names, cnames, ccy, dest):
         if s.get("same"):
             return ["- %s: this dividend and later dividends both go through **%s** (%s each)." % (label, nm(tp["cand_id"], key), m(tp["amount"]))]
         o = s.get("other_order") or {}
-        why = o.get("why") if o.get("open") is False else ("restructuring before this dividend would cost %s more on it" % m(o.get("cost"))) if o.get("open") else ""
+        cost = (o.get("cost") or {}).get("floor")
+        why = o.get("why") if o.get("open") is False else (("restructuring before this dividend would cost %s more on it" if cost > 0 else
+                                                             "restructuring before this dividend would save %s on it" if cost < 0 else
+                                                             "restructuring before this dividend would leave the tax on it unchanged%s")
+                                                            % (m({k: abs(v) for k, v in o["cost"].items()}) if cost else "")) if o.get("open") and cost is not None else ""
         return ["- %s: this dividend goes through **%s** (%s); later dividends through **%s** (%s each)%s.%s" % (
             label, nm(tp["cand_id"], key), m(tp["amount"]), nm(lt["cand_id"], key), m(lt["amount"]),
             " once the new holder has held the shares for %s months, the period the reduced rate needs" % re.sub(r"\D", "", s["later_from"]) if s.get("later_from") else "",
@@ -582,8 +586,11 @@ def frame_strategy(brief, names, cnames, ccy, dest):
         if c.get("stated") is None and c.get("changes_rank"):
             out += seq_lines(c.get("sequence_if_not_kept"), c["products"].split("/")[-1], "If the money must be brought into %s" % dest)
     s0 = brief.get("sequence") or {}
-    if s0.get("declared_to_payee") is None:
+    if s0.get("declared_to_payee") is None and s0.get("this_payment_to_payee") is None:
         out += ["- Whether this dividend is already declared to its present recipient is not on file; where it is, this dividend cannot follow a restructuring."]
+    elif s0.get("this_payment_to_payee") and not s0.get("declared_to_payee"):
+        out += ["- This dividend is not declared yet; the client has decided it goes to its present recipient. That is the client's choice, not a "
+                "declaration: say so, and say what restructuring first would change (the order line above)."]
     out += ["", "## What is wrong with the position as it stands (Part 2)", ""]
     words = {"as_is_stops_short": "The money stops at the present recipient, short of where the client wants it; the tax as things stand is %s", "as_is_points_at_stake": "Tax resting on points not yet confirmed: %s",
              "conduct_not_stated": "A choice of the group's decides the plan (see above); switching saves %s per payment", "conduct_relied_on": "The recommended figure assumes a step the group must keep; if it does not, the tax is %s",

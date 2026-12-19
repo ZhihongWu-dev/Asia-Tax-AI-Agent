@@ -156,11 +156,29 @@ FACT_KEYS = ("date", "mode", "amount", "currency", "payer", "payee", "payment", 
              "names")                                          # names: legal names for the report diagram, never computed
 
 
-CONDUCT = ("receive_at_destination", "this_payment_can_wait", "declared_to_payee")
+CONDUCT = ("receive_at_destination", "this_payment_can_wait", "declared_to_payee", "this_payment_to_payee")
 CONSTRAINT_KEYS = ("consider", "exclude", "allow_restructure", "payback_max", "allowed_subjects",
-                   "receive_at_destination", "this_payment_can_wait", "declared_to_payee")      # the last three: the client's own conduct (2026-11-12)
+                   "receive_at_destination", "this_payment_can_wait", "declared_to_payee",     # the client's own conduct (2026-11-12)
+                   "this_payment_to_payee", "declared_on")                                        # 2026-12-18
 FACT_EXTRA = ("listed", "exit_assets_cost")              # read by the optimizer beyond rule/variable.csv
 DIVIDEND_SLOTS = ("outbound_wht", "inbound", "final", "residence", "cfc", "anti_abuse")   # optimize.SIX: a node needs all six covered
+
+
+def declared_problems(cons, instructed_on):
+    """2026-12-18 (the supervisor's input bug): "declared" is a declaration already made, with its date; a declaration still
+    to come, such as "the board will declare it to me on 10 December", is the client's choice (this_payment_to_payee)."""
+    if cons.get("declared_to_payee") is not True:
+        return ["constraints.json declared_on is only for a declaration already made (declared_to_payee true)"] if cons.get("declared_on") else []
+    on = str(cons.get("declared_on") or "")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", on):
+        return ["constraints.json declared_to_payee true needs declared_on, the date of the resolution or declaration (YYYY-MM-DD). "
+                "If it is not declared yet and the client wants it paid to its present recipient, record declared_to_payee false "
+                "and this_payment_to_payee true"]
+    if instructed_on and on > str(instructed_on)[:10]:
+        return ["constraints.json declared_on %s is after the client's instruction of %s: a declaration still to come is not one. "
+                "Record declared_to_payee false and, if the client wants this dividend paid to its present recipient, "
+                "this_payment_to_payee true" % (on, str(instructed_on)[:10])]
+    return []
 
 
 def rule_jurisdictions():
@@ -1340,6 +1358,7 @@ class Case:
         for k in CONDUCT:
             if k in cons and cons[k] not in (True, False, "unknown"):
                 problems.append("constraints.json %s is true, false, or \"unknown\" when the client was asked and cannot say" % k)
+        problems += declared_problems(cons, (facts or {}).get("instructed_on") if isinstance(facts, dict) else None)
         previews = sorted((p for p in (it / "products").glob("*/brief.json")), key=lambda p: p.stat().st_mtime) if (it / "products").is_dir() else []
         if previews:                                           # the group's own choices the last preview found to change the plan (§4.7a)
             try:
