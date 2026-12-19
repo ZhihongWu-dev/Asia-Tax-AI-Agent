@@ -172,7 +172,7 @@ def table(rows, size):
 def to_tex(md):
     lines = md.splitlines()
     body, i, in_list = [], 0, False
-    in_front, in_appendix, in_columns = True, False, False
+    in_front, in_appendix, in_columns, summary_page = True, False, False, False
 
     def close_list():
         nonlocal in_list
@@ -231,6 +231,9 @@ def to_tex(md):
             close_front()
             close_columns()
             title = l[3:]
+            if summary_page:
+                body.append(r"\clearpage")                         # the summary is a page of its own
+            summary_page = bool(re.match("^" + W.SUMMARY + r"\s*$", title))
             appendix = re.match("^" + W.APPENDIX, title)
             if appendix and not in_appendix:
                 body.append(r"\begingroup\small")

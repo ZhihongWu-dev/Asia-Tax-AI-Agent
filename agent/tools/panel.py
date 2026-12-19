@@ -28,7 +28,7 @@ DEPENDS = {"strategy": ("points", "plan"), "plan": ("points",), "points": ()}
 DEADLINES = ("legal", "estimate", "none")
 STEP_FIELDS = ("title", "covers", "when", "deadline", "who", "where", "documents", "how", "reason", "sources")
 CARD_FIELDS = ("key", "answer", "provision", "for", "against", "reason", "confirm_by", "how")
-TITLES = {"basis": "Basis of this opinion", "1": S.TITLES["1"], "2": S.TITLES["2"], "3": S.TITLES["3"], "4": S.TITLES["4"],
+TITLES = {"summary": "Summary", "basis": "Basis of this opinion", "1": S.TITLES["1"], "2": S.TITLES["2"], "3": S.TITLES["3"], "4": S.TITLES["4"],
           "5": S.TITLES["5"], "6": S.TITLES["6"], "7": S.TITLES["7"], "A": S.TITLES["A"], "B": S.TITLES["B"]}
 EFFECT = {"exempt": "the dividend is exempt", "credit": "the tax paid abroad is credited", "deduct": "the dividend is deducted",
           "nil": "no tax is charged", "include": "the dividend is taxed"}
@@ -80,8 +80,15 @@ def figure_table(case_id, run_id, names, cnames=None):
         if value is None:
             return
         value = float(value)
-        text = ("%.1f" % value) if kind == "count" else ("%s %s" % (ccy, S.money(value))).strip()
-        out[fid] = {"value": value, "text": text, "why": why, "ref": rel + ref, **extra}
+        text = extra.pop("text", None) or (("%.1f" % value) if kind == "count" else ("%s %s" % (ccy, S.money(value))).strip())
+        out[fid] = {"value": value, "text": text, "why": why, "ref": ref[len("case:"):] if ref.startswith("case:") else rel + ref, **extra}
+
+    def span(a):
+        """An interval as the report prints it: one amount, or the two ends."""
+        lo, hi = (a or {}).get("floor"), (a or {}).get("ceiling")
+        if lo is None or hi is None:
+            return None
+        return ("%s %s" % (ccy, S.money(hi))).strip() if abs(hi - lo) < 0.5 else ("%s %s – %s" % (ccy, S.money(lo), S.money(hi))).strip()
 
     put("dividend", gross, "the dividend this report is about", "tax.json")
     deltas = {d["branch_id"]: d for d in S.jload(pd / "deltas.json")["deltas"]}
@@ -140,7 +147,59 @@ def figure_table(case_id, run_id, names, cnames=None):
         if amt and bfav.get("amount"):
             put("denied.%s" % key, float(amt["ceiling"]) - float(bfav["amount"]["floor"]),
                 "more tax on this dividend through the recommended structure if %s goes against the group" % S.point_words(key), "brief.json")
+    # the summary (2026-12-19): each point of the recommended plan against the group, for the current structure and for the plan
+    cur = brief["as_is"]["cand_id"]
+    for cid in dict.fromkeys((cur, best)):
+        if cid not in names:
+            continue
+        k = slug(names[cid]["name"])
+        fav = (rows.get(cid) or {}).get("all_favourable") or {}
+        own = (by_branch.get(fav.get("branch_id")) or {}).get("answers_about") or {}
+        for key in sorted(bt.get("answers_assumed") or {}):
+            sc = next((x for x in brief.get("scenarios") or [] if x.get("scenario_id") == "against:%s:%s" % (key, own.get(key))), None) if key in own else None
+            amt = ((sc or {}).get("amounts") or {}).get(cid) or fav.get("amount")
+            if amt:
+                put("%s.if.%s" % (k, key), amt["ceiling"], "tax on this dividend through %s if %s goes against the group" % (names[cid]["name"], S.point_words(key)),
+                    "brief.json", text=span(amt))
+        worst = ((rows.get(cid) or {}).get("all_unfavourable") or {}).get("amount")
+        if worst:
+            put(k + ".worst_span", worst["ceiling"], "tax on this dividend through %s if every point goes against the group" % names[cid]["name"], "brief.json", text=span(worst))
+    facts_path = S.CASES / case_id / "intake" / "facts.json"
+    annual, basis = annual_dividends(S.jload(facts_path) if facts_path.exists() else {}, gross, ccy)
+    if annual:
+        put("annual", annual, basis, "case:intake/facts.json")
+    for cid, nm in names.items() if annual else ():
+        k = slug(nm["name"])
+        sv, oo = (out.get(k + ".saving") or {}).get("value"), (out.get(k + ".one_off") or {}).get("value")
+        if sv and sv > 0 and oo:
+            put(k + ".years", oo / (annual * sv / gross), "years of dividends at %s a year that repay the one-off cost of %s, at the same rates"
+                % (out["annual"]["text"], nm["name"]), "deltas.json", "count")
     return out
+
+
+def annual_dividends(facts, gross, ccy):
+    """(amount a year, where it comes from) for the payback in years: the client's own figure (annual_dividend), else the
+    dividends of the twelve months up to and including this one (past_payments in the same currency), else (None, None)."""
+    a = facts.get("annual_dividend")
+    if isinstance(a, (int, float)) and a > 0:
+        return float(a), "the dividends the client expects a year"
+    try:
+        day = datetime.strptime(str(facts.get("date")), "%Y-%m-%d")
+    except ValueError:
+        return None, None
+    seen = []
+    for row in facts.get("past_payments") or []:
+        share = row.get("payee_share") if row.get("payee_share") is not None else next((r.get("payee_share") for r in row.get("readings") or [] if r.get("payee_share") is not None), None)
+        try:
+            when = datetime.strptime(str(row.get("date")), "%Y-%m-%d")
+        except ValueError:
+            continue
+        if share and (row.get("currency") or ccy) == ccy and 0 < (day - when).days < 365:
+            seen.append((when, float(share)))
+    if not seen:
+        return None, None
+    return sum(x for _, x in seen) + float(gross), "the last twelve months' dividends: %s and this one; not a forecast" % (
+        ", ".join(w.strftime("%d %B %Y").lstrip("0") for w, _ in sorted(seen)))
 
 
 def skeleton(case_id, run_id, names):
@@ -301,6 +360,64 @@ class Parts:
             out += ["", "One choice of the group's own decides the plan and is set out both ways in Part 1."]
         return "\n".join(out)
 
+    def executive(self):
+        """The one-page summary (2026-12-19): the recommendation, today against the plan with each point against the group,
+        payback in payments and years, and when the restructuring does not pay. The flowchart follows it."""
+        b = self.brief
+        best, cur = b["best"]["cand_id"], b["as_is"]["cand_id"]
+        nb, nc = self.names.get(best) or {}, self.names.get(cur) or {}
+        kb, kc = slug(nb.get("name", "")), slug(nc.get("name", ""))
+        seq = b.get("sequence") or {}
+        keys = sorted(k for k in self.figs if k.startswith(kb + ".if."))
+        if best == cur:
+            return "Keep %s (%s): no structure compared bears less tax on this dividend than %s." % (nc.get("name"), nc.get("label"), self.f(kc + ".tax"))
+        if seq.get("same") is False and seq.get("this_payment") and seq.get("later"):
+            out = ["This dividend goes through %s at %s; later dividends go through %s (%s) at %s each." % (
+                self.name(seq["this_payment"]["cand_id"]), self.f("this.tax"), nb.get("name"), nb.get("label"), self.f("later.tax"))]
+        else:
+            out = ["Move to %s (%s): it bears %s on each dividend instead of %s." % (nb.get("name"), nb.get("label"), self.f(kb + ".tax"), self.f(kc + ".tax"))]
+        dash = lambda x: x or "–"
+        rows = ["| Per dividend of %s | %s (today) | %s (recommended) |" % (self.f("dividend"), nc.get("name"), nb.get("name")), "|---|---|---|",
+                "| Tax, every point in the group's favour | %s | %s |" % (self.f(kc + ".tax"), self.f(kb + ".tax"))]
+        same = {}                                              # points with the same figures share a row
+        for fid in keys:
+            key = fid[len(kb) + 4:]
+            same.setdefault((dash(self.f("%s.if.%s" % (kc, key))), self.f(fid)), []).append(S.point_words(key))
+        for (a, c), pts in same.items():
+            rows.append("| Tax if %s goes against the group | %s | %s |" % (pts[0] if len(pts) == 1 else ", ".join(pts[:-1]) + " or " + pts[-1], a, c))
+        rows.append("| Tax if every point goes against the group | %s | %s |" % (dash(self.f(kc + ".worst_span")), dash(self.f(kb + ".worst_span"))))
+        rows.append("| Saving per payment | – | %s |" % dash(self.f(kb + ".saving")))
+        rows.append("| One-off cost | none | %s |" % (self.f(kb + ".one_off") or ("none" if not nb.get("restructure") else "not yet quantifiable")))
+        pay, years = self.f(kb + ".payback"), self.f(kb + ".years")
+        rows.append("| Payback | – | %s |" % ((pay + " payments" + ("; about %s years" % years if years else "")) if pay else "–"))
+        out += ["", "\n".join(rows)]
+        notes = []
+        if pay:
+            if years:
+                notes.append("%s repays its one-off cost after %s payments of this size, about %s years at %s a year (%s). If the payer is sold or "
+                             "wound up, its dividends cut or stopped, or the money sent elsewhere within that time, the restructuring does not pay: "
+                             "keep %s." % (nb.get("name"), pay, years, self.f("annual"), self.figs["annual"]["why"], nc.get("name")))
+            else:
+                notes.append("%s repays its one-off cost after %s payments of this size; how many years that is depends on how often and how much "
+                             "the payer pays, which the client has not stated. If fewer payments are expected, the restructuring does not pay: keep %s."
+                             % (nb.get("name"), pay, nc.get("name")))
+        today = self.figs.get(kc + ".tax")
+        lost = [fid for fid in keys if today and self.figs[fid]["value"] >= today["value"] - 0.5]   # a denial that takes the whole saving
+        if lost:
+            pts = [S.point_words(fid[len(kb) + 4:]) for fid in lost]
+            for fid in lost:
+                self.f(fid)
+            notes.append("If %s goes against the group, %s bears no less on each dividend than the %s paid today: the saving is lost and the "
+                         "one-off cost spent. Settle %s (Appendix A) before restructuring." % (
+                             pts[0] if len(pts) == 1 else pts[0] + " or " + pts[1] if len(pts) == 2 else "any of the %d points in the table" % len(pts),
+                             nb.get("name"), self.f(kc + ".tax"), "it" if len(pts) == 1 else "them"))
+        wb, wc = self.figs.get(kb + ".worst_span"), self.figs.get(kc + ".worst_span")
+        if wb and wc and wb["value"] <= wc["value"] + 0.5:
+            notes.append("Even if every point goes against the group, %s bears no more on each dividend than %s would on the same answers." % (nb.get("name"), nc.get("name")))
+        if notes:
+            out += ["", "When it does not pay:", ""] + ["- " + n for n in notes]
+        return "\n".join(out)
+
     def current(self):
         b = self.brief
         as_is = b["as_is"]
@@ -373,7 +490,8 @@ class Parts:
             rows.append("| %s | %s | %s | %s | %s | %s | %s |" % (
                 nm["name"], nm["label"], ", ".join(nm["restructure"]) or "none", self.f(k + ".tax"), self.f(k + ".saving") or "–",
                 self.f(k + ".one_off") or ("none" if not nm["restructure"] else "not yet quantifiable"),
-                ("%s payments" % self.f(k + ".payback")) if self.figs.get(k + ".payback") else "–"))
+                ("%s payments%s" % (self.f(k + ".payback"), " (about %s years)" % self.f(k + ".years") if self.figs.get(k + ".years") else ""))
+                if self.figs.get(k + ".payback") else "–"))
         out = ["The structures compared, each under the same answers in the group's favour:", ""] + rows
         others = b.get("others") or {}
         if others.get("count"):
@@ -757,13 +875,13 @@ def build(case_id, run_id, facts=None):
     labels = clause_labels()
     r = Render(parts.figs, parts.used)
     blocks = {b: read_block(case_id, run_id, b) for b in AI}
-    program = {"basis": parts.basis(facts), "2": parts.current(), "3": parts.alternatives(), "4": parts.optimal(),
+    program = {"summary": parts.executive(), "basis": parts.basis(facts), "2": parts.current(), "3": parts.alternatives(), "4": parts.optimal(),
                "5": parts.comparison(), "6": parts.requirements(labels)}
     agent = {"1": r(blocks["strategy"]) if blocks["strategy"] else None,
              "7": render_plan(blocks["plan"], r) if blocks["plan"] else None,
              "A": render_points(blocks["points"], r, parts.figs, _assumed(parts.pd, parts.brief)) if blocks["points"] else None}
     missing = [b for b in AI if blocks[b] is None]
-    order = [("basis", "## %s" % TITLES["basis"]), ("1", "## " + TITLES["1"]), ("2", "## " + TITLES["2"]), ("3", "## " + TITLES["3"]),
+    order = [("summary", "## %s" % TITLES["summary"]), ("basis", "## %s" % TITLES["basis"]), ("1", "## " + TITLES["1"]), ("2", "## " + TITLES["2"]), ("3", "## " + TITLES["3"]),
              ("4", "## " + TITLES["4"]), ("5", "## " + TITLES["5"]), ("6", "## " + TITLES["6"]), ("7", "## " + TITLES["7"]), ("A", "## " + TITLES["A"])]
     rows = sources(case_id, run_id, parts, blocks)
     draft = None
@@ -828,9 +946,9 @@ def panel_doc(case_id, run_id, facts, program, agent, blocks, rows, parts):
     plan = blocks.get("plan")
     points = blocks.get("points")
     out = [
-        {"id": "summary", "kind": "program", "figures": summary(parts)},
+        {"id": "summary", "kind": "program", "title": TITLES["summary"], "md": p(program["summary"]), "flow": flow},
         {"id": "basis", "kind": "program", "title": TITLES["basis"], "md": p(program["basis"])},
-        {"id": "1", "kind": "agent", "block": "strategy", "title": TITLES["1"], "md": p(agent["1"]), "flow": flow,
+        {"id": "1", "kind": "agent", "block": "strategy", "title": TITLES["1"], "md": p(agent["1"]),
          "tables": [plain(tables["choices_table"])] if "choices_table" in tables else []},
         {"id": "2", "kind": "program", "title": TITLES["2"], "md": p(program["2"])},
         {"id": "3", "kind": "program", "title": TITLES["3"], "md": p(program["3"])},
@@ -865,14 +983,6 @@ def card_view(c, r, figs):
             "if_denied": figs[fid]["text"] if fid in figs else None}
 
 
-def summary(parts):
-    b = parts.brief
-    best = b["best"]["cand_id"]
-    nm = parts.names.get(best) or {}
-    k = slug(nm.get("name", ""))
-    g = lambda fid: (parts.figs.get(fid) or {}).get("text")
-    return {"plan": nm.get("name"), "route": nm.get("label"), "saving": g(k + ".saving"), "one_off": g(k + ".one_off"),
-            "payback": g(k + ".payback"), "this_tax": g("this.tax") or g(k + ".tax")}
 
 
 def view(case_id, run_id, status, running=None):

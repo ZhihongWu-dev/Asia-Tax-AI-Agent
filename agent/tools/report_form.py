@@ -153,7 +153,7 @@ def date_of(facts):
 
 
 def split_parts(text):
-    """(head, [(key, heading line, body lines)]) on the '## ' headings: key 1-7, A, B or None."""
+    """(head, [(key, heading line, body lines)]) on the '## ' headings: key 1-7, A, B, S (the summary) or None."""
     head, parts, cur = [], [], None
     for line in text.splitlines():
         m = re.match(r"^##\s+(.+)$", line)
@@ -161,7 +161,8 @@ def split_parts(text):
             h = m.group(1).strip()
             ap = re.match(r"^" + W.APPENDIX + r"\s*([AB])\b", h)
             num = re.match(r"^(?:Part\s+)?([1-7])(?:" + W.LIST_MARK + "|" + W.COLON + r"|\s)", h)
-            cur = [ap.group(1) if ap else num.group(1) if num else None, line, []]
+            sm = re.match("^" + W.SUMMARY + r"\s*$", h)
+            cur = [ap.group(1) if ap else num.group(1) if num else "S" if sm else None, line, []]
             parts.append(cur)
         elif cur is None:
             head.append(line)
@@ -192,9 +193,18 @@ def client_text(draft, rd, case_id, run_id, facts, rows):
             out += ["", blocks["robustness_table"], ""]
         if key == "A" and "assumptions_table" in blocks and "assumptions_table" not in used:
             out += ["", blocks["assumptions_table"], ""]
+        if key == "S" and flow.exists():                                    # the flowchart: after the recommendation, before the table
+            first = next((i for i, x in enumerate(body) if x.strip()), 0)
+            cut = next((i for i in range(first, len(body)) if not body[i].strip()), len(body))
+            spec = json.loads(flow.read_text(encoding="utf-8"))
+            spec.pop("steps_title", None), spec.pop("steps", None)              # the moves go to Part 4, the summary stays one page
+            body = body[:cut] + ["", "```flow", json.dumps(spec, ensure_ascii=False, indent=1), "```", ""] + body[cut:]
+        if key == "4" and flow.exists():
+            spec = json.loads(flow.read_text(encoding="utf-8"))
+            if spec.get("steps"):
+                moves = [x.rstrip(".") for x in spec["steps"]]
+                body = body + ["", "**%s:** %s." % (spec.get("steps_title", "Moves"), "; ".join(moves[:1] + [m[:1].lower() + m[1:] for m in moves[1:]]))]
         out += body
-        if key == "1" and flow.exists():
-            out += ["", "```flow", flow.read_text(encoding="utf-8").strip(), "```", ""]
         if key == "1" and "choices_table" in blocks and "choices_table" not in used:
             out += ["", blocks["choices_table"], ""]
         if key == "A" and "gaps_list" in blocks and "gaps_list" not in used:

@@ -1,6 +1,7 @@
 {
  "_note": "The words the programs read in reports and checklists, per language (2026-11-25: English is the source, other languages are entries here). agent/tools/words.py builds the patterns from them. Each list holds the English word first; a new language adds its words to each list.",
  "appendix": ["Appendix", "附录"],
+ "summary": ["Summary", "摘要"],
  "date": ["Date", "日期"],
  "list_marks": [".", "、"],
  "colons": [":", "："],

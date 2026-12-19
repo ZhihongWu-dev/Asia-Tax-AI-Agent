@@ -153,7 +153,8 @@ def passed(path, which, since):
 
 FACT_KEYS = ("date", "mode", "amount", "currency", "payer", "payee", "payment", "assume", "entities", "destinations", "valuation",
              "as_of", "fx", "limits", "constraints", "case", "note", "instructed_on", "past_payments", "answers",
-             "names")                                          # names: legal names for the report diagram, never computed
+             "names", "annual_dividend")                       # names: legal names for the report diagram, never computed; annual_dividend: the
+                                                               # dividends the client expects a year, for the payback in years, never computed
 
 
 CONDUCT = ("receive_at_destination", "this_payment_can_wait", "declared_to_payee", "this_payment_to_payee")
@@ -212,6 +213,9 @@ def shape_problems(facts):
     odd = sorted(k for k in facts if k not in FACT_KEYS)
     if odd:
         out.append("facts.json: top-level keys the optimizer does not read: %s. Facts of the payment go inside payment, of a company inside its facts; see optimization/examples/case001.json" % ", ".join(odd))
+    if "annual_dividend" in facts and not (isinstance(facts["annual_dividend"], (int, float)) and not isinstance(facts["annual_dividend"], bool)
+                                           and facts["annual_dividend"] > 0):
+        out.append("facts.json: annual_dividend is the gross amount the client expects the payer to pay this payee a year, in the payment's currency, a number above 0; leave it out when the client has not said")
     if isinstance(facts.get("payment"), dict) and "past_payments" in facts["payment"]:
         out.append("facts.json: past_payments is a top-level list, not inside payment")
     if "destinations" not in facts:

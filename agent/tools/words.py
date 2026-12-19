@@ -13,6 +13,7 @@ def alt(words, escape=True):
 
 APPENDIX = "(?:%s)" % alt(W["appendix"])                      # "Appendix" in any listed language
 DATE = "(?:%s)" % alt(W["date"])
+SUMMARY = "(?:%s)" % alt(W["summary"])                        # the one-page summary heading
 COLON = "[%s]" % "".join(re.escape(c) for c in W["colons"])
 LIST_MARK = "[%s]" % "".join(re.escape(c) for c in W["list_marks"])
 NONE = "(?:%s)" % alt(W["none"], escape=False)
