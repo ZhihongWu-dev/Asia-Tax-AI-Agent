@@ -1361,3 +1361,9 @@ sg-ae.inbound.credit_underlying.2,sg|company|inbound|ae,2026-01-01,received_in_j
 sg-ae.inbound.credit_underlying.3,sg|company|inbound|ae,2026-01-01,received_in_jurisdiction=true;payee_resident=true,,credit_underlying 100 U:tiers,authored
 jp.restructure.surtax.individual.1,jp|individual|restructure|*,2026-01-01,transferor_resident=true,,surtax 15.315 T,authored
 jp.restructure.surtax.individual.2,jp|individual|restructure|*,2026-01-01,target_in_jurisdiction=true;transferor_resident=false;holding_pct=100;transferred_pct=100,,surtax 15.315 T,authored
+kr.exit.departure.1,kr|individual|exit|*,2026-08-01,years_resident_last_10=8;payer_listed=false;holding_pct=10;exit_assets_value=2000000000;other_taxable_income=0;amount_payee_ccy=400000000,,schedule 21.25 T,authored
+kr.exit.departure.2,kr|individual|exit|*,2026-08-01,years_resident_last_10=3;payer_listed=false;holding_pct=10;exit_assets_value=2000000000;other_taxable_income=0;amount_payee_ccy=400000000,,schedule - F,authored
+kr.exit.departure.3,kr|individual|exit|*,2026-08-01,years_resident_last_10=8;payer_listed=false;holding_pct=2;exit_assets_value=500000000;other_taxable_income=0;amount_payee_ccy=400000000,,schedule - F,authored
+kr.exit.departure.4,kr|individual|exit|*,2026-08-01,years_resident_last_10=8;payer_listed=true;holding_pct=0.5;exit_assets_value=6000000000;other_taxable_income=0;amount_payee_ccy=100000000,,schedule 20 T,authored
+kr.exit.departure.5,kr|individual|exit|*,2026-08-01,years_resident_last_10=8;payer_listed=false;other_taxable_income=0;amount_payee_ccy=400000000,,schedule 21.25 U,authored
+cn.exit.company.liquidation.1,cn|company|exit|*,2026-08-01,,,rate 25 T,authored

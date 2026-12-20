@@ -174,7 +174,44 @@ def figure_table(case_id, run_id, names, cnames=None):
         if sv and sv > 0 and oo:
             put(k + ".years", oo / (annual * sv / gross), "years of dividends at %s a year that repay the one-off cost of %s, at the same rates"
                 % (out["annual"]["text"], nm["name"]), "deltas.json", "count")
+    relocation_figures(pd, put, span, out, annual, gross)
     return out
+
+
+def per100(x):
+    return ("%.2f" % x).rstrip("0").rstrip(".")
+
+
+def relocation_figures(pd, put, span, out, annual, gross):
+    """Figures of the study of moving the paying company (optimizer spec §4.11), on tax per 100 of pre-tax profit."""
+    if not (pd / "relocation.json").exists():
+        return
+    rl = S.jload(pd / "relocation.json")
+    for r in rl.get("rows") or []:
+        where = S.JUR.get(r["to"], r["to"].upper())
+        k = "reloc.%s" % ("stay" if r["kind"] == "stay" else r["to"])
+        fav, unf = r["per_100_profit"]["favourable"], r["per_100_profit"]["unfavourable"]
+        if fav:
+            put(k + ".profit", fav["floor"], "tax per 100 of pre-tax profit with the business in %s, every point in the group's favour" % where,
+                "relocation.json", "count", text="%s per 100" % per100(fav["floor"]))
+        if unf:
+            put(k + ".profit_worst", unf["ceiling"], "tax per 100 of pre-tax profit with the business in %s, every point against the group" % where,
+                "relocation.json", "count", text="%s per 100" % per100(unf["ceiling"]))
+        if r["kind"] == "stay":
+            continue
+        if r.get("one_off"):
+            put(k + ".one_off", r["one_off"]["ceiling"], "one-off cost of moving the business to %s: leaving, and any restructuring after" % where,
+                "relocation.json", text=span(r["one_off"]))
+        sv = (r.get("saving_per_payment_vs_stay") or {}).get("floor")
+        put(k + ".saving", sv, "saving per payment of moving the business to %s against the best structure without moving" % where, "relocation.json")
+        put(k + ".payback", r.get("payback_payments_vs_stay"), "payments of the same size that repay the cost of moving to %s" % where, "relocation.json", "count")
+        if annual and sv and sv > 0 and r.get("one_off"):
+            put(k + ".years", r["one_off"]["ceiling"] / (annual * sv / gross), "years of dividends at %s a year that repay the cost of moving to %s"
+                % (out["annual"]["text"], where), "relocation.json", "count")
+    leave = rl.get("leaving") or {}
+    if leave.get("total"):
+        put("reloc.leave", leave["total"]["ceiling"], "one-off tax of leaving %s: the company's tax on its liquidation income (the holder's share) "
+            "and the holder's tax on what it receives" % S.JUR.get(rl["from"], rl["from"]), "relocation.json", text=span(leave["total"]))
 
 
 def annual_dividends(facts, gross, ccy):
@@ -370,7 +407,9 @@ class Parts:
         seq = b.get("sequence") or {}
         keys = sorted(k for k in self.figs if k.startswith(kb + ".if."))
         if best == cur:
-            return "Keep %s (%s): no structure compared bears less tax on this dividend than %s." % (nc.get("name"), nc.get("label"), self.f(kc + ".tax"))
+            keep = "Keep %s (%s): no structure compared bears less tax on this dividend than %s." % (nc.get("name"), nc.get("label"), self.f(kc + ".tax"))
+            line = self.relocation_line()
+            return keep + ("\n\n" + line if line else "")
         if seq.get("same") is False and seq.get("this_payment") and seq.get("later"):
             out = ["This dividend goes through %s at %s; later dividends go through %s (%s) at %s each." % (
                 self.name(seq["this_payment"]["cand_id"]), self.f("this.tax"), nb.get("name"), nb.get("label"), self.f("later.tax"))]
@@ -391,6 +430,9 @@ class Parts:
         pay, years = self.f(kb + ".payback"), self.f(kb + ".years")
         rows.append("| Payback | – | %s |" % ((pay + " payments" + ("; about %s years" % years if years else "")) if pay else "–"))
         out += ["", "\n".join(rows)]
+        line = self.relocation_line()
+        if line:
+            out += ["", line]
         notes = []
         if pay:
             if years:
@@ -497,7 +539,66 @@ class Parts:
         if others.get("count"):
             out += ["", "%d further route%s %s examined and set aside: each bears more tax on this dividend than the structures above." % (
                 others["count"], "s" if others["count"] != 1 else "", "were" if others["count"] != 1 else "was")]
-        return "\n".join(out)
+        return "\n".join(out + self.relocation())
+
+    def relocation_line(self):
+        """One sentence of the summary on moving the paying company's business (§4.11)."""
+        if not (self.pd / "relocation.json").exists():
+            return None
+        rl = S.jload(self.pd / "relocation.json")
+        moves = [r for r in rl.get("rows") or [] if r["kind"] != "stay" and self.figs.get("reloc.%s.profit" % r["to"])]
+        if not moves or not self.figs.get("reloc.stay.profit"):
+            return None
+        top = moves[0]
+        k, where = "reloc.%s" % top["to"], S.JUR.get(top["to"], top["to"].upper())
+        if rl["rows"][0]["kind"] == "stay":
+            return ("Moving the business of the paying company abroad does not lower the tax: the plan bears %s of pre-tax profit; the best move, "
+                    "to %s, %s (Part 3)." % (self.f("reloc.stay.profit"), where, self.f(k + ".profit")))
+        pay = self.f(k + ".payback")
+        return ("Moving the business of the paying company %s %s would lower the tax to %s of pre-tax profit, against %s if it stays%s. "
+                "The comparison is in Part 3." % ("into the group's company in" if top["kind"] == "merge" else "to", where, self.f(k + ".profit"), self.f("reloc.stay.profit"),
+                "; it costs %s once and repays that after %s payments%s" % (self.f(k + ".one_off"), pay, " (about %s years)" % self.f(k + ".years")
+                if self.figs.get(k + ".years") else "") if pay and self.figs.get(k + ".one_off") else ""))
+
+    def relocation(self):
+        """Part 3 continued: moving the paying company's business, compared on tax per 100 of pre-tax profit (§4.11)."""
+        if not (self.pd / "relocation.json").exists():
+            return []
+        rl = S.jload(self.pd / "relocation.json")
+        home = S.JUR.get(rl["from"], rl["from"].upper())
+        out = ["", "**Moving the business of the paying company.** A move changes where the profit is taxed, so these structures are "
+               "compared on the tax per 100 of pre-tax profit: the paying company's own tax and the tax on the way to the destination.", "",
+               "| Business in | Route from there | Tax per 100 of profit | If every point goes against | One-off cost | Saving per payment against staying | Payback |",
+               "|---|---|---|---|---|---|---|"]
+        for r in rl.get("rows") or []:
+            k = "reloc.%s" % ("stay" if r["kind"] == "stay" else r["to"])
+            stay = r["kind"] == "stay"
+            pay = self.f(k + ".payback")
+            where = S.JUR.get(r["to"], r["to"].upper())
+            route = r.get("label") or ("kept by the group's %s company, where the money is meant to end" % where if r.get("kept") else "–")
+            out.append("| %s%s | %s | %s | %s | %s | %s | %s |" % (
+                where, " (stays)" if stay else " (into the group's company there)" if r["kind"] == "merge" else " (new company)", route, self.f(k + ".profit") or "–",
+                self.f(k + ".profit_worst") or "–", (self.f(k + ".one_off") or "not yet quantifiable") if not stay else (self.f(slug(self.name(self.brief["best"]["cand_id"])) + ".one_off") or "none"),
+                "–" if stay else (self.f(k + ".saving") or "–"),
+                "–" if stay or not pay else "%s payments%s" % (pay, " (about %s years)" % self.f(k + ".years") if self.figs.get(k + ".years") else "")))
+        if self.figs.get("reloc.leave"):
+            out += ["", "Leaving %s costs %s once: the company is taxed as liquidated on the gain in its assets, and the holder is taxed on the "
+                    "dividend part and the gain part of what it receives." % (home, self.f("reloc.leave"))]
+        elif (rl.get("leaving") or {}).get("missing"):
+            out += ["", "The cost of leaving %s is not yet quantifiable: the company's figures %s are needed." % (home, ", ".join(rl["leaving"]["missing"]))]
+        moved = [r for r in rl.get("rows") or [] if r["kind"] != "stay"]
+        pem = [S.JUR.get(r["to"], r["to"].upper()) for r in moved if any(p["key"] == "managed_in" for p in r.get("points") or [])]
+        if pem:
+            out += ["", "The company that carries on the business must be managed and staffed where it is. Managed from %s, it would stay "
+                    "resident of %s and bear at least what staying costs: the column of every point going against shows this for %s." % (home, home, ", ".join(pem))]
+        rates = [S.JUR.get(r["to"], r["to"].upper()) for r in moved if any(p["key"] == "corporate_tax" for p in r.get("points") or [])]
+        if rates:
+            out += ["", "In %s the corporate tax rate depends on facts not yet stated (such as the company's capital, turnover or kind of "
+                    "business): the tax per 100 takes the rate in the group's favour, the column of every point going against the other." % ", ".join(rates)]
+        skipped = [x for x in rl.get("skipped") or []]
+        if skipped:
+            out += ["", "Not studied: " + "; ".join("%s (%s)" % (S.JUR.get(x["to"], x["to"].upper()), x["why"]) for x in skipped) + "."]
+        return out
 
     def optimal(self):
         b = self.brief

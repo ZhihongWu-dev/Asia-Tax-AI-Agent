@@ -40,6 +40,8 @@ import eval as ev  # noqa: E402
 from common import read_csv, split_list  # noqa: E402
 from query import Query, cells_for_flow  # noqa: E402
 from common import leaves as _leaves  # noqa: E402
+sys.path.insert(1, str(HERE))
+import relocate  # noqa: E402
 
 
 def leaves_vars(rule):
@@ -54,7 +56,7 @@ SUBJECTS = ("company", "individual")
 # ranked a route through it at a government's treaty rate (2026-11-12, the savings map: Indonesia to the UAE at 0%).
 NEW_COMPANY = {"payee_is_government": False, "payee_listed_in_partner": False, "payee_listed": False, "payer_listed": False}
 DEFAULT_LIMITS = {"max_hops": 3, "max_moves": 3, "max_labels": 50, "max_fork_keys": 3}
-ENTITY_KEYS = {"facts", "holds", "holding_pct", "holding_months", "name", "note"}   # one known entity (spec §5); name, note: for people
+ENTITY_KEYS = {"facts", "holds", "holding_pct", "holding_months", "name", "note", "residence_after_move"}   # one known entity (spec §5); name, note, residence_after_move: for people
 CCY_ALIAS = {"RMB": "CNY"}     # as in fx.py: the payment currency as written -> the ISO code of jurisdiction.csv and fx.json
 FORK_ROUNDS = 3
 # A plan's own conduct when an assumed treatment is later denied (spec 4.7, exposure): the claim was reported as the rules
@@ -71,7 +73,8 @@ FLAG_QUESTIONS = {                                         # one-off inputs, ask
     "holder_unknown": "Who holds the shares of {company} today (the shareholder register)?",
     "fx_missing": "An exchange rate for the one-off cost is missing (fx.json); not a question for the client.",
     "exit_inputs_missing": "What is the value of the securities the individual holds at the time of moving, and what did they cost (in the currency of the jurisdiction left)?",
-    "exit_person_unknown": "Which of the known individuals would move?"}
+    "exit_person_unknown": "Which of the known individuals would move?",
+    "residence_unconfirmed": "After the move, {question}"}
 TERMS = {                                                  # the words of the products, for whoever writes from them
     "structure": "a candidate: a holding path from the paying company to a destination, with the share transfers or moves it needs; c0 is the as-is structure",
     "scenario": "one set of answers to the judgment points, the same for every structure: all favourable, one point against the client, all against",
@@ -259,6 +262,7 @@ class Optimizer:
             if self.constraints[k] not in (None, True, False):
                 raise ValueError("constraints.%s is true, false or absent (not stated), not %r" % (k, self.constraints[k]))
         self.is_child = False
+        self.slim = False                                 # a relocation sub-run (§4.11): summary products only
         self.payer = inp["payer"]
         self.payee = inp["payee"]
         self.payment = dict(inp.get("payment") or {})
@@ -673,9 +677,27 @@ class Optimizer:
             return None
         return {"to": last, "from": split_node(p)[0], "person": p}
 
+    def residence_left(self, reloc):
+        """§4.7 (2026-12-19): whether the person who moves stops being resident of the jurisdiction left. The residence cell of
+        that jurisdiction is evaluated on the facts after the move (residence_after_move of the person's entry, read as that
+        jurisdiction's rule reads them: days_present = days spent there). left / kept / unknown, with what is missing."""
+        p, cj = reloc.get("person"), reloc.get("from")
+        if not p or not cj:
+            return None
+        ent = self.entities.get(p) or (self.payee if p == self.payee_node else {})
+        after = {k: v for k, v in (ent.get("residence_after_move") or {}).items() if v is not None}
+        item = strip_items([ev.eval_cell(self.rs, "%s|individual|residence|*" % cj, self.date, after, self.answers, self.mode)])[0]
+        lo, hi = bool(item["floor"]["value"]), bool(item["ceiling"]["value"])
+        state = "kept" if lo and hi else "left" if not lo and not hi else "unknown"
+        return {"jur": cj, "person": p, "state": state, "facts": after, "needs": [list(n) for n in item["needs"]],
+                "rules": sorted(set(item["rules_applied"]["floor"]) | set(item["rules_applied"]["ceiling"]))}
+
     def exit_cost(self, reloc):
         """§4.7: the exit tax of the jurisdiction the person leaves (cell <jur>|individual|exit|*), on the gain
-        exit_assets_value - exit_assets_cost of that person's facts, in the payment currency."""
+        exit_assets_value - exit_assets_cost of that person's facts, less the jurisdiction's exit basic deduction
+        (<jur>.exit.basic_deduction) where there is one, in the payment currency. The cell reads the person's stake in
+        the payer (holding_pct, payer_listed) and, for a progressive schedule, the taxable gain on its own
+        (amount_payee_ccy, other_taxable_income 0)."""
         row = {"kind": "exit", "target": None, "transferor": reloc.get("person"), "transferee": reloc["to"], "pct": None,
                "from": reloc.get("from"), "needs": [], "derived": {}, "items": []}
         flags = set()
@@ -692,6 +714,18 @@ class Optimizer:
                 row["note"] = "no exit rules and no absence record for %s" % cj
                 flags.add("exit_slot_missing")
             return row, flags
+        stake = self.payment if p == self.payee_node else self.entities.get(p) or {}
+        for k in ("holding_pct", "payer_listed"):
+            if stake.get(k) is not None:
+                facts.setdefault(k, stake[k])
+        value, cost = facts.get("exit_assets_value"), facts.get("exit_assets_cost")
+        known = all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (value, cost))
+        gain = max(float(value) - float(cost), 0.0) if known else None
+        ded_id = "%s.exit.basic_deduction" % cj
+        deduction = float(self.rs.pvalue(ded_id)) if ded_id in self.rs.lib.params else 0.0
+        base = max(gain - deduction, 0.0) if known else None
+        if known:
+            facts.update(amount_payee_ccy=base, other_taxable_income=0)   # the exit gain is taxed on its own
         item = strip_items([ev.eval_cell(self.rs, "%s|individual|exit|*" % cj, self.date, facts, self.answers, self.mode)])[0]
         row["items"] = [item]
         row["needs"] = [list(n) for n in item["needs"]]
@@ -700,17 +734,21 @@ class Optimizer:
         if not rate["ceiling"]:
             row["in_payment_currency"] = {"floor": 0.0, "ceiling": 0.0}
             return row, flags
-        value, cost = facts.get("exit_assets_value"), facts.get("exit_assets_cost")
-        if not all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (value, cost)):
+        if not known:
             row["in_payment_currency"] = None
             row["note"] = "exit_assets_value and exit_assets_cost of %s are needed for the gain" % p
             return row, flags | {"exit_inputs_missing"}
         ccy = self.jur_ccy(cj)
         fxr = self.fx_rate(ccy)
-        gain = max(float(value) - float(cost), 0.0)
-        local = {s: gain * rate[s] / 100 for s in SIDES}
+        local = {s: base * rate[s] / 100 for s in SIDES}
+        for s in SIDES:                                    # a progressive schedule: its tax on the gain, not the rounded rate
+            sched = [r for r in self.rs.rules if r["id"] in item["rules_applied"][s] and r["eff"] == "schedule"]
+            if len(sched) == 1 and len(item["rules_applied"][s]) == 1:
+                local[s] = ev.schedule_tax(self.rs.schedule(sched[0]["param"]), base)
         row.update(currency=ccy, gain=r6(gain), tax=local and {s: r6(local[s]) for s in SIDES},
                    in_payment_currency=None if not fxr else {s: r6(local[s] / fxr) for s in SIDES})
+        if deduction:
+            row.update(deduction=r6(deduction), deduction_param=ded_id, taxable=r6(base))
         if not fxr:
             flags.add("fx_missing")
         return row, flags
@@ -1294,8 +1332,12 @@ class Optimizer:
             pm = self.constraints.get("payback_max")
             pb = (per_branch.get(t["branch_id"]) or {}).get("payback_payments")
             filtered = pm is not None and c["restructure"] and (pb is None or pb > pm)
+            kept = next((x.get("residence_after_move") for x in (one_off.get(t["cand_id"]) or {}).get("transfers", [])
+                         if (x.get("residence_after_move") or {}).get("state") == "kept"), None)
             if c.get("requested"):
                 incomplete.append((t, "requested path: not ranked"))
+            elif kept:
+                incomplete.append((t, "the move leaves %s resident of %s (%s): it saves nothing" % (kept["person"], kept["jur"], ", ".join(kept["rules"]))))
             elif k is None:
                 incomplete.append((t, "incomplete"))
             elif filtered:
@@ -1972,6 +2014,10 @@ class Optimizer:
         if reloc:
             xr, xf = self.exit_cost(reloc)
             flags |= xf
+            rl = self.residence_left(reloc)
+            if rl:
+                xr["residence_after_move"] = rl                 # a move that keeps the person resident there saves nothing
+                flags |= {"kept": {"residence_kept"}, "unknown": {"residence_unconfirmed"}}.get(rl["state"], set())
             rows.append(xr)
             if xr.get("in_payment_currency"):
                 for s in total:
@@ -2197,6 +2243,17 @@ class Optimizer:
                                                          holder=self.client_name(holder) if holder else "its current shareholder"),
                                     "client_supplies": fl != "fx_missing",
                                     "blocks": [d["branch_id"]], "changes_rank": False, "narrows_best": False, "factor_vars": []})
+            for x in oo.get("transfers", []):                 # what decides whether the person who moves stops being resident there
+                rl = x.get("residence_after_move") or {}
+                if rl.get("state") != "unknown":
+                    continue
+                for need, v in rl.get("needs", []):
+                    q = (vars_.get(v) or {}).get("question") or v
+                    out.append({"kind": "one_off", "need": need, "key": "residence_after_move.%s" % v, "about": rl["person"],
+                                "jur": rl["jur"], "question": FLAG_QUESTIONS["residence_unconfirmed"].format(question=q[:1].lower() + q[1:]) +
+                                " This decides whether the move ends residence in %s, without which it saves nothing." % next(
+                                    (x.get("name") for x in self.lib.juris if x["code"] == rl["jur"] and x.get("name")), rl["jur"].upper()),
+                                "client_supplies": True, "blocks": [d["branch_id"]], "changes_rank": False, "narrows_best": False, "factor_vars": []})
             ex = d.get("exposure_if_denied") or {}
             if ex:
                 for v in sorted({"concealment", "negligence", "voluntary_payment", "return_filed"} - set(PLAN_CONDUCT)):
@@ -2349,7 +2406,15 @@ class Optimizer:
         self.graph = self.build_graph()
         lab, allab = self.labels(self.graph)
         cands = self.paths(lab, allab, self.graph)
-        return self.products(out, cands, lab)
+        res = self.products(out, cands, lab)
+        rel = relocate.study(self, out)                   # §4.11: the paying company moves (only with input relocation)
+        if rel is not None:
+            jdump(rel, out / "relocation.json")
+            brief = jload(out / "brief.json")
+            brief["relocation"] = {k: rel.get(k) for k in ("from", "basis", "best", "notes", "flags")}
+            brief["relocation"]["product"] = "relocation.json"
+            jdump(brief, out / "brief.json")
+        return res
 
     def products(self, out, cands, lab=None, extra_only=False):
         self.cands = cands
@@ -2395,27 +2460,30 @@ class Optimizer:
         deltas = self.deltas(taxes, ranking, one_off_all, exposure, per_branch, variants, vtaxes)
         open_items = self.scenario_items(self.open_items(taxes, ranking, deltas), scen, per_branch, cands)
         # ---- write
-        if lab is not None:
+        if lab is not None and not self.slim:
             jdump(dict(version=version["inputs_sha256"], **self.graph), out / "graph.json")
             jdump({"version": version["inputs_sha256"], "labels": lab["labels"], "frontier": lab["frontier"], "truncated": lab["truncated"]}, out / "labels.json")
             jdump({"version": version["inputs_sha256"], "fields": {"pop": ["label"], "label": ["label", "from", "edge", "node", "w_floor"],
                                                                   "dominated": ["label", "from", "edge", "node", "w_floor", "by"],
                                                                   "replaced": ["label", "by"], "cut": ["label"]},
                    "limits": self.limits, "events": lab["trace"]}, out / "search.json")
-        jdump({"version": version["inputs_sha256"], "candidates": cands}, out / "paths.json")
-        jdump({"version": version["inputs_sha256"], "branches": [{k: v for k, v in b.items() if k != "hops"} | {"hops_ref": "hops/%s.json" % b["branch_id"]} for b in branches_all]}, out / "branches.json")
+        if not self.slim:
+            jdump({"version": version["inputs_sha256"], "candidates": cands}, out / "paths.json")
+            jdump({"version": version["inputs_sha256"], "branches": [{k: v for k, v in b.items() if k != "hops"} | {"hops_ref": "hops/%s.json" % b["branch_id"]} for b in branches_all]}, out / "branches.json")
         jdump({"version": version["inputs_sha256"], "amount": self.amount, "currency": self.currency, "taxes": taxes}, out / "tax.json")
         jdump({"version": version["inputs_sha256"], "key": "per_100, then payback_payments", "ranking": ranking}, out / "ranking.json")
         jdump({"version": version["inputs_sha256"], "deltas": deltas}, out / "deltas.json")
-        jdump({"version": version["inputs_sha256"], "variants": variants, "taxes": vtaxes}, out / "variants.json")
+        if not self.slim:
+            jdump({"version": version["inputs_sha256"], "variants": variants, "taxes": vtaxes}, out / "variants.json")
         jdump(dict(version=version["inputs_sha256"], **scen), out / "scenarios.json")
         jdump({"version": version["inputs_sha256"], "score_key": "per_100", "open_items": open_items}, out / "open_items.json")
-        jdump(dict(version=version["inputs_sha256"], **self.gap(self.graph)), out / "gap.json")
+        if not self.slim:
+            jdump(dict(version=version["inputs_sha256"], **self.gap(self.graph)), out / "gap.json")
         if self.fx:
             jdump(self.fx, out / "fx.json")
-        for cid, req in requirements.items():
+        for cid, req in requirements.items() if not self.slim else []:
             jdump({"version": version["inputs_sha256"], "cand_id": cid, "requirements": req}, out / "requirements" / ("%s.json" % cid))
-        for ref, items in self.hops_store.items():
+        for ref, items in self.hops_store.items() if not self.slim else []:
             if self.is_child and ref.startswith("edges/"):
                 continue                                  # a conduct run's edges are the main run's, filtered; only check.py reads them
             jdump({"version": version["inputs_sha256"], "items": items}, out / ref)

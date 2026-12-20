@@ -1,0 +1,61 @@
+{
+ "case": "EX-RELOCATE-CN",
+ "note": "Fictitious, after a common real structure. A Shanghai trading company, wholly owned by a Mainland resident individual who founded it, could move its business to a new company abroad. The figures are illustrative. Relocation figures in CNY.",
+ "date": "2026-08-01",
+ "mode": "record",
+ "amount": 10000000,
+ "currency": "CNY",
+ "fx": "optimization/examples/fx_case001.json",
+ "payer": {
+  "jur": "cn",
+  "facts": {
+   "incorporated_in": "cn",
+   "managed_in": "cn",
+   "listed": false
+  }
+ },
+ "payee": {
+  "jur": "cn",
+  "subject": "individual",
+  "facts": {
+   "domicile_in": "cn",
+   "listed": false,
+   "years_resident_last_10": 10
+  }
+ },
+ "payment": {
+  "holding_pct": 100,
+  "holding_months": 96,
+  "payer_listed": false,
+  "payer_tax_rate": 25,
+  "payer_income_taxed": true,
+  "payer_jur": "cn"
+ },
+ "answers": {
+  "bo": "yes",
+  "ppt": "no",
+  "gaar": "no"
+ },
+ "assume": [],
+ "destinations": [
+  [
+   "cn",
+   "individual"
+  ]
+ ],
+ "valuation": {
+  "cn:company": {
+   "net_assets": 60000000,
+   "cost_base": 10000000,
+   "currency": "CNY"
+  }
+ },
+ "relocation": {
+  "currency": "CNY",
+  "assets_value": 80000000,
+  "assets_tax_basis": 60000000,
+  "liabilities": 20000000,
+  "liquidation_costs": 1000000,
+  "retained_earnings": 30000000
+ }
+}

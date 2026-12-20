@@ -48,7 +48,7 @@ EFFECTS = {
     "credit_underlying": (("inbound", "cfc"), False, "fav"),   # the credit also covers the tax borne by the profits the dividend is paid from
     "include": (("cfc",), False, "unfav"),
     "deny": (("anti_abuse",), False, "unfav"),
-    "schedule": (("final", "restructure", "cfc"), True, "unfav"),
+    "schedule": (("final", "restructure", "cfc", "exit"), True, "unfav"),
     "stamp": (("restructure",), True, "unfav"),           # stamp duty on a share transfer, % of the consideration; stamp rules add up           # progressive schedule; the parameter is <base>_bracket_1_rate (spec §2.2)
     "interest": (("penalty",), True, "unfav"),         # late-payment interest / surcharge; period from the parameter name (spec §2.2)
     "interest_cap": (("penalty",), True, "unfav"),

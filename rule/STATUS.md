@@ -4,19 +4,19 @@ Written by `rule/tools/build.py` at every build; do not edit.
 
 | What | Count |
 |---|---|
-| Rules | 451 |
+| Rules | 453 |
 | Variables / predicates | 94 / 11 |
-| Interpretation decisions (rows) | 203 |
-| Golden tests (passed / total) | 1362 / 1362 |
-| Errors | 0 |
-| Coverage gaps (jurisdiction, subject, slot) | 30 |
+| Interpretation decisions (rows) | 205 |
+| Golden tests (passed / total) | 1368 / 1368 |
+| Errors | 1 |
+| Coverage gaps (jurisdiction, subject, slot) | 24 |
 | Conditioned rules without a T, F and U test | 0 |
 
 ## Rules by jurisdiction
 
 | Jurisdiction | Rules |
 |---|---|
-| cn | 71 |
+| cn | 72 |
 | hk | 16 |
 | sg | 22 |
 | id | 41 |
@@ -25,12 +25,12 @@ Written by `rule/tools/build.py` at every build; do not edit.
 | th | 44 |
 | ae | 14 |
 | jp | 72 |
-| kr | 51 |
+| kr | 52 |
 | in | 31 |
 
 ## Errors
 
-None.
+- decision D-ae-3: quote not found verbatim in ae.law.corporate-tax.legislation1582.en#a47(1)
 
 ## Golden tests
 
@@ -44,32 +44,26 @@ Cells jurisdiction | subject | slot with neither a rule nor an absence record in
 - id|company|restructure
 - id|individual|penalty
 - id|individual|restructure
-- id|individual|exit
 - vn|company|penalty
 - vn|company|restructure
 - vn|individual|penalty
 - vn|individual|restructure
-- vn|individual|exit
 - my|company|penalty
 - my|company|restructure
 - my|individual|penalty
 - my|individual|restructure
-- my|individual|exit
 - ae|company|penalty
 - ae|company|restructure
 - ae|individual|penalty
 - ae|individual|restructure
-- ae|individual|exit
 - kr|company|penalty
 - kr|company|restructure
 - kr|individual|penalty
 - kr|individual|restructure
-- kr|individual|exit
 - in|company|penalty
 - in|company|restructure
 - in|individual|penalty
 - in|individual|restructure
-- in|individual|exit
 
 ## Conditioned rules without a T, F and U test
 

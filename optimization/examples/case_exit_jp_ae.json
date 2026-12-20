@@ -1,0 +1,56 @@
+{
+ "case": "EX-EXIT-JP-AE",
+ "note": "Fictitious, after a common real structure. A Japanese resident founder owns all of an unlisted Japanese company and considers moving to the United Arab Emirates and receiving the dividends there. Japan's exit tax (ITA 60-2) applies to securities of JPY 100 million or more. Figures illustrative.",
+ "date": "2026-08-01",
+ "mode": "record",
+ "amount": 100000000,
+ "currency": "JPY",
+ "payer": {
+  "jur": "jp",
+  "facts": {
+   "incorporated_in": "jp",
+   "managed_in": "jp",
+   "listed": false
+  }
+ },
+ "payee": {
+  "jur": "jp",
+  "subject": "individual",
+  "facts": {
+   "domicile_in": "jp",
+   "listed": false,
+   "other_taxable_income": 20000000,
+   "exit_assets_value": 1500000000,
+   "exit_assets_cost": 100000000,
+   "years_resident_last_10": 10
+  },
+  "residence_after_move": {
+   "domicile_in": "ae",
+   "residence_years": 0
+  }
+ },
+ "payment": {
+  "holding_pct": 100,
+  "holding_months": 120,
+  "payer_listed": false,
+  "payer_tax_rate": 30.62,
+  "payer_income_taxed": true,
+  "payer_jur": "jp"
+ },
+ "answers": {
+  "bo": "yes",
+  "ppt": "no",
+  "gaar": "no"
+ },
+ "assume": [],
+ "destinations": [
+  [
+   "jp",
+   "individual"
+  ],
+  [
+   "ae",
+   "individual"
+  ]
+ ]
+}

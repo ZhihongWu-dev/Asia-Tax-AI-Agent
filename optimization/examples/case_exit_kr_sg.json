@@ -1,0 +1,56 @@
+{
+ "case": "EX-EXIT-KR-SG",
+ "note": "Fictitious, after a common real structure. A Korean resident major shareholder holds 10% of an unlisted Korean company and considers moving to Singapore. Korea's departure tax (ITA 118-9) applies to major shareholders resident 5 of the last 10 years. Figures illustrative.",
+ "date": "2026-08-01",
+ "mode": "record",
+ "amount": 1000000000,
+ "currency": "KRW",
+ "payer": {
+  "jur": "kr",
+  "facts": {
+   "incorporated_in": "kr",
+   "managed_in": "kr",
+   "listed": false
+  }
+ },
+ "payee": {
+  "jur": "kr",
+  "subject": "individual",
+  "facts": {
+   "domicile_in": "kr",
+   "listed": false,
+   "other_taxable_income": 50000000,
+   "exit_assets_value": 2500000000,
+   "exit_assets_cost": 2000000000,
+   "years_resident_last_10": 10
+  },
+  "residence_after_move": {
+   "domicile_in": "sg",
+   "days_present": 20
+  }
+ },
+ "payment": {
+  "holding_pct": 10,
+  "holding_months": 60,
+  "payer_listed": false,
+  "payer_tax_rate": 24,
+  "payer_income_taxed": true,
+  "payer_jur": "kr"
+ },
+ "answers": {
+  "bo": "yes",
+  "ppt": "no",
+  "gaar": "no"
+ },
+ "assume": [],
+ "destinations": [
+  [
+   "kr",
+   "individual"
+  ],
+  [
+   "sg",
+   "individual"
+  ]
+ ]
+}

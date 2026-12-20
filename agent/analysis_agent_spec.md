@@ -52,7 +52,7 @@ From the three blocks the program renders `briefing.md` and `briefing.sources.js
 | Basis of this opinion | program | the facts it rests on and the points taken in the group's favour, each with its Appendix A item |
 | 1. Strategy | agent (`strategy`) | a summary in a fixed order: what the client wants, including the group's own choices the plan turns on (one the client has not stated is written both ways); how this dividend is paid; how later dividends are paid and what is done first; what it is worth (saving per dividend against the baseline, one-off cost, the payments that repay it); what it rests on and what the group does to make it stronger. The program adds the table of the group's choices |
 | 2. Current State | program | the structure as it is, the tax this payment bears, what is wrong with it |
-| 3. Alternatives | program | the structures compared, their tax, restructuring, one-off cost and payback; the routes set aside |
+| 3. Alternatives | program | the structures compared, their tax, restructuring, one-off cost and payback; the routes set aside; when the products have `relocation.json`, the study of moving the paying company's business, on tax per 100 of pre-tax profit, with the cost of leaving (and one sentence of it in the Summary) |
 | 4. Optimal | program | why the plan is built on the first structure, what it rests on and what it asks of the group, and the moves from the current to the recommended structure |
 | 5. Tax Comparison | program | the tax table and the table of what each figure rests on |
 | 6. Requirements | program | the reliefs the plan relies on, their provisions and conditions, deadlines; judgment conditions as "see Appendix A item n" |

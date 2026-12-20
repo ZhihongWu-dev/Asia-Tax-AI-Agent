@@ -153,7 +153,7 @@ def passed(path, which, since):
 
 FACT_KEYS = ("date", "mode", "amount", "currency", "payer", "payee", "payment", "assume", "entities", "destinations", "valuation",
              "as_of", "fx", "limits", "constraints", "case", "note", "instructed_on", "past_payments", "answers",
-             "names", "annual_dividend")                       # names: legal names for the report diagram, never computed; annual_dividend: the
+             "names", "annual_dividend", "relocation")         # names: legal names for the report diagram, never computed; annual_dividend: the
                                                                # dividends the client expects a year, for the payback in years, never computed
 
 
@@ -197,6 +197,9 @@ def variable_names():
         return {r["name"] for r in csv.DictReader(f)} | set(FACT_EXTRA)
 
 
+RELOCATION_KEYS = ("currency", "assets_value", "assets_tax_basis", "liabilities", "liquidation_costs", "retained_earnings", "to", "company_facts",
+                   "payer_facts", "source", "note")
+RELOCATION_FIGURES = ("assets_value", "assets_tax_basis", "liabilities", "liquidation_costs", "retained_earnings")
 VALUATION_KEYS = ("net_assets", "cost_base", "cost_currency", "appraised_value", "property_rich_ratio", "currency", "as_of", "source", "note")
 
 
@@ -216,6 +219,16 @@ def shape_problems(facts):
     if "annual_dividend" in facts and not (isinstance(facts["annual_dividend"], (int, float)) and not isinstance(facts["annual_dividend"], bool)
                                            and facts["annual_dividend"] > 0):
         out.append("facts.json: annual_dividend is the gross amount the client expects the payer to pay this payee a year, in the payment's currency, a number above 0; leave it out when the client has not said")
+    if "relocation" in facts:                                          # the paying company's figures for a move abroad (optimizer spec §4.11)
+        rel = facts["relocation"] if isinstance(facts["relocation"], dict) else {}
+        odd = sorted(k for k in rel if k not in RELOCATION_KEYS)
+        bad = [k for k in RELOCATION_FIGURES if k in rel and not (isinstance(rel[k], (int, float)) and not isinstance(rel[k], bool) and rel[k] >= 0)]
+        bad += [k for k in ("company_facts", "payer_facts") if k in rel and not isinstance(rel[k], dict)]
+        if not isinstance(facts["relocation"], dict) or odd or bad:
+            out.append("facts.json: relocation is an object of the paying company's figures in one currency: %s (numbers, 0 or more), with currency, "
+                       "and optionally to (jurisdictions the client would move to), company_facts and payer_facts (objects of rule variables that "
+                       "decide the corporate tax rate, such as paid_in_capital, of the company after and before the move), source, note%s"
+                       % (", ".join(RELOCATION_FIGURES), "; not read: " + ", ".join(odd + bad) if odd or bad else ""))
     if isinstance(facts.get("payment"), dict) and "past_payments" in facts["payment"]:
         out.append("facts.json: past_payments is a top-level list, not inside payment")
     if "destinations" not in facts:
@@ -230,6 +243,16 @@ def shape_problems(facts):
     names = variable_names()
     places = [(role, obj(facts.get(role)).get("facts")) for role in ("payer", "payee")] + [("payment", facts.get("payment"))]
     places += [("entities." + n, obj(e).get("facts")) for n, e in entities.items()]
+    people = [("payee", obj(facts.get("payee")))] + [("entities." + n, obj(e)) for n, e in entities.items()]
+    for where, e in people:                                           # the facts after a move, read by the residence cell of the jurisdiction left
+        if "residence_after_move" not in e:
+            continue
+        if not str(e.get("subject") if where == "payee" else where.split(":")[-1]).endswith("individual"):
+            out.append("facts.json: %s.residence_after_move is for an individual who may move; a company carries none" % where)
+        elif not isinstance(e["residence_after_move"], dict):
+            out.append('facts.json: %s.residence_after_move is an object of residence variables after the move, such as {"domicile_in": "sg", "days_present": 20}' % where)
+        else:
+            places.append((where + ".residence_after_move", e["residence_after_move"]))
     for where, fs in places:
         odd = sorted(k for k in (fs or {}) if k not in names and k != "past_payments") if isinstance(fs, dict) else []
         if odd:

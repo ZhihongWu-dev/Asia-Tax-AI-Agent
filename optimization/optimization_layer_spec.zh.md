@@ -121,7 +121,7 @@ optimization/
 | 重组的作价 | 可选：被转让公司最近审计报表的所有者权益（`net_assets`，客户事实，带出处）、持股成本（`cost_base`）和币种（`currency`，缺则按该公司所在地币种）；成本另用一种币种时写 `cost_currency`，按 fx.json 换算并标 `cost_converted`（法定的折算日期另由规则决定）；有评估报告时 `appraised_value` 替代净资产作对价。缺净资产则该候选的一次性成本整项 MISSING，候选仍在，只是一次性成本未知。成本缺失只在某一侧真对转让所得征税时才列为未决项 |
 | 过往股息 | `past_payments`：此前每笔股息一行（date、gross、payee_share、withheld、net_received、treaty_claimed、tax_settled、source；payee_share 是这笔股息分给收款人的金额，不是持股比例，比例式的值报错；tax_settled 是税款结算日，有它时退税期限从它起算；单据和客户说法不一致时，`readings` 列出各方的口径 {payee_share, withheld, net_received, gross, source}，各算一遍；其他键名报错，此前拼错的键会被悄悄忽略），见产物 `past_payments.json` |
 | 已知实体 | `entities`：payee 事实里的 parent_jur、parent_holding_pct 自动算一个已知实体，向它分红不算重组；集团里已存在的公司和个人（如母公司、最终股东），各带事实、持有谁、持股比例和期限。它们决定哪些持股变化是转让、间接转让的集团关系比例，以及个人终点的居民事实 |
-| CFC 与迁居的事实 | 中间公司或留存公司作为付款方的 `payer_etr`（实际税负）、`specified_cfc`，写在该实体的 facts 里；迁居个人的 `exit_assets_value`、`exit_assets_cost`（迁出地币种）、`years_resident_last_10`。终点集合里的个人节点不在已知实体中、而已知个人住在别处时，按"此人迁居"处理（§4.7） |
+| CFC 与迁居的事实 | 中间公司或留存公司作为付款方的 `payer_etr`（实际税负）、`specified_cfc`，写在该实体的 facts 里；迁居个人 facts 里的 `exit_assets_value`、`exit_assets_cost`（迁出地币种）、`years_resident_last_10`，以及 facts 旁的 `residence_after_move`（迁居后的居民身份变量，由迁出地的 residence 格读，days_present 为此后仍在迁出地停留的天数）。终点集合里的个人节点不在已知实体中、而已知个人住在别处时，按"此人迁居"处理（§4.7） |
 | 回本上限 | 可选硬约束：回本次数 > X 次的重组候选过滤掉；客户没给就不设 |
 
 新插入的中间实体没有事实：它的 client_fact 变量只有动作设过的才有值，其余 MISSING；structure 变量为 PLAN。优化层不替它编事实，缺的进 needs。新公司有它的设立本身决定的事实：它是集团自己的私人持股公司，所以 `payee_is_government`、`payee_listed_in_partner`、`payee_listed`、`payer_listed` 为 false（2026-11-12：此前留作 MISSING，有利侧把每家新公司都当成政府，省税地图因此把印尼 → 阿联酋排成政府才享有的 0%）。
@@ -270,7 +270,9 @@ payback_payments = one_off.floor / saving.floor（有利侧：一次性成本取
 
 排序：主键是每次付款的税（floor），税相同时按回本次数（短的先，不重组为 0，一次性成本未知的排后），回本上限 X 作过滤。回本另算一份相对“最好的不重组完整分支”（同样假设下）的 `vs_best_no_restructure`。候选的 restructure 标记由它蕴含的转让决定（transfer / acquire / holder_unknown），不由动作表决定。一次性成本的输入（净资产、成本、评估值、汇率）都带来源或假设标记，进产物；net_assets、cost_base 缺失作为 open_items（kind = one_off）列出。一次性成本只算直接触发、当时就要缴的税；restructure 格的 DISCRETION（如合理商业目的被否后的间接转让税）在 floor 取有利答案，ceiling 带出被否时的数，进 open_items（kind = one_off），报告把它写成假设，不写成成本区间。
 
-**离境税**：终点集合里的个人节点不在已知个人的居住地时，视为此人迁居：restructure 记 `relocate`，此人持有的股权不算转让；一次性成本加迁出地 exit 格（`<jur>|individual|exit|*`）的税：(exit_assets_value − exit_assets_cost) × 税率，按迁出地币种换算成款项币种。输入缺失标 `exit_inputs_missing`；迁出地没有 exit 规则时按缺项记录取 0；已知个人不止一个时标 `exit_person_unknown`。
+**离境税**：终点集合里的个人节点不在已知个人的居住地时，视为此人迁居：restructure 记 `relocate`，此人持有的股权不算转让；一次性成本加迁出地 exit 格（`<jur>|individual|exit|*`）的税：应税所得（exit_assets_value − exit_assets_cost，库里有 `<jur>.exit.basic_deduction` 时再减去）× 税率，按迁出地币种换算成款项币种。该格读此人对付款公司的持股（`holding_pct`、`payer_listed`）；累进税率表时把应税所得单独计算（`amount_payee_ccy` = 应税所得，`other_taxable_income` = 0）。输入缺失标 `exit_inputs_missing`；迁出地没有 exit 规则时按缺项记录取 0；已知个人不止一个时标 `exit_person_unknown`。
+
+**迁居后的居民身份**（2026-12-19）：只有此人不再是迁出地居民，迁居才省税。用 `residence_after_move` 评迁出地的 residence 格（`<jur>|individual|residence|*`）：两侧都为真 = `kept`（该候选不排名：迁居省不了税，标 `residence_kept`）；两侧都为假 = `left`；否则 `unknown`（标 `residence_unconfirmed`；open_items 对每个缺的变量出一问，键为 `residence_after_move.<变量>`，client_supplies 为 true）。状态记在一次性成本的 exit 行上。
 
 **暴露额**（exposure_if_denied）：一条分支里以 yes 假设取得的待遇（协定上限、免税、抵免）若事后被否，要补多少。对每个这样的分支 b 和它的全不利分支 b⁻：
 
@@ -314,6 +316,17 @@ total    = tax + Σ_格 (interest + fine) = Σ_格 (tax_cell + interest + fine) 
 - **指定路径**（`evaluate --path <node;node;…> [--moves …]`）：调用者给一条路径（可以不在前沿，可以是客户自己的想法），本层按 §4.1 的方式建它的边、按 §4.5 算税、按 §4.6 分支、按 §4.7 算差额、暴露额、一次性成本，产物格式与前沿候选完全相同，cand_id 以 `x-` 开头并写进 paths.json（标 `requested`），参与 deltas 但不改变 ranking 的名次（排名只对前沿和候选 0）；路径用到的法域没有六格齐全则报错不猜。
 - **执行要件**（`requirements`）：对每条候选（含 `x-` 路径）每跳，取该跳输出项里取用的有利效果（cap、exempt、share、credit、协定口径），调规则层 `requirements(slot_key, effect)` 得条件树（变量、参数、谓词、procedure 原句）和 `reference_params`（期限、证明年度、门槛），原样落 `requirements/<cand_id>.json`，每项带 cite_ids。不排步骤、不算日期；报告的行动清单从这里取，和税额同版本。
 - **两轮差异**（`diff --against <另一产物目录>`）：对两轮产物按 cand_id / branch_id 对齐，列出：排名变化（谁上谁下、新出现、消失）、每个分支两侧区间的变化、未决项的新增 / 消失 / 分辨力变化、一次性成本与暴露额的变化、version.json 里哪些输入项的哈希变了，以及 `engine_changed`（optimize.py、rule.csv、param.csv、doc.csv 各自是否变了；version.json 记 `engine_sha256`），使输入不变时的换位有来由。只列差异，不解释原因。两轮 move.csv 或规则层版本不同时标 `incomparable` 并仍输出。
+
+### 4.11 迁移付款公司（2026-12-19）
+
+只在输入带 `relocation` 时运行，即付款公司迁往境外的数字，全部用同一币种：`assets_value`（全部资产可变现价值）、`assets_tax_basis`（资产计税基础）、`liabilities`（负债）、`liquidation_costs`（清算费用，含职工工资、社会保险费和法定补偿金）、`retained_earnings`（累计未分配利润和累计盈余公积）、`currency`，可选 `to`（客户愿意考虑的地区）、`company_facts` 和 `payer_facts`（决定公司税率的规则变量，如 paid_in_capital、营业额，分别是迁移后和迁移前的公司）。股东投资成本取 `valuation.<付款公司>.cost_base`。代码：`optimization/tools/relocate.py`。
+
+- **迁出。** 付款方所在地公司的 exit 格（`<jur>|company|exit|*`）给出清算所得的税率。内地（D-cn-11）：清算所得 = assets_value − assets_tax_basis − liquidation_costs；剩余资产 = assets_value − liquidation_costs − 清算所得税 − liabilities；股东分得的剩余资产中，不超过其按比例享有的 retained_earnings 加税后清算所得的部分为股息，按现状一跳（c0）的下限和上限计税；其余超过投资成本的部分为投资转让所得，按股东转让付款公司股权走 restructure 格计税。迁出的一次性成本 = 股东按比例承担的公司清算所得税 + 股息部分的税 + 转让所得部分的税，折成款项币种（缺数字标 `relocation_inputs_missing`）。付款方所在地没有公司 exit 规则时，标 `company_exit_not_covered` 并停止。
+- **公司税。** 任何地区公司的公司税都从规则层读，不读单个参数：取 `<jur>|company|final|*` 格里的征税规则（rate、schedule、surtax），不含该格的股息减免，按该地区币种的利润计算（分档税率得出实际税率）。条件未定的减低税率是一个判断点：下限取对集团有利的税率，上限取另一个（`points` 键 `corporate_tax`，附所需事实）。往这个格里加的制度（中小企业税率、部分免税、带条件的优惠）不改代码就进入比较。本次付款背后的税前利润按付款方的下限税率从金额倒推（客户给了 payment.payer_tax_rate 时用它）。
+- **当地的公司。** 对图里付款方以外的每个公司所在地 X（给了 `to` 时只看其中的）：集团在 X 没有公司时，设一家新公司（kind `relocate`），在 X 注册并管理、非上市，股东和持股比例不变而 holding_months 为 0；集团在 X 已有公司（收款方或某个实体）时，业务并入该公司（kind `merge`）：由它付款，写明持有它的一方收款，持股比例和持有期照原样，集团其余部分不变；如果该公司本身就是目的地，利润就留在那里（`kept`，没有股息）。两种情况下，优化器都以该公司为付款方、plan 模式再跑一次，payer_tax_rate = 它的标准税率，去掉客户关于本次付款的行为条件，金额 = 交完公司税后剩下的利润。`relocation/<X>/` 只写汇总产物（brief、tax、ranking、deltas、scenarios、open_items、sequence、premises）；图、搜索记录、paths、branches、variants、gap 以及逐候选、逐分支的文件都不写，因为比较只读 brief。以下情况跳过 X 并写明原因：该格没有征税规则；X 的公司税本身已不低于不迁出的最优结构；集团在当地的公司没有写明由谁持有。
+- **在原地管理。** 读迁出地的居民判定格：公司在 X 注册、在迁出地管理时是否为迁出地居民。是的话，该行带判断点 `managed_in` 及其规则，全不利时的数字至少等于不迁出的数字。
+- **比较口径。** 研究里所有行都按每 100 税前利润的税比较：付款公司的实际公司税率 + (100 − 该税率) × 其第一名结构的 per_100；全有利用下限税率，全不利用上限税率。"不迁出"那一行用付款方的税率和主运行的第一名结构。每次节省 = 本次股息背后的税前利润× 每 100 的差额 / 100，分别对比不迁出和现状；回本次数 = 一次性成本（上限：迁出加新结构所需的重组）/ 对比不迁出的节省（下限）。每行写明条件：当地的公司在 X 有管理和人员。
+- **产物。** `relocation.json`（各行按全有利下限排序，迁出成本及其组成，跳过的地区）；`brief.json` 增加 `relocation`（from、basis、best、notes、flags）。主排名不变：没有公司迁移时仍按每笔股息口径。
 
 ## 5. 产物
 

@@ -307,7 +307,10 @@ def run_tests(path, products_root):
     """optimization_test.csv: test_id, input, expect. expect: `best <path> <floor> <ceiling>` | `open <key,key>` | `candidates <n>`
     | `not_kept <path> <move> <floor> <ceiling>` (the extra tax, in the payment currency, when that move is not kept)
     | `conduct <key> <first path> <saving>` | `sequence <this payment's path> <later payments' path>` (§4.7a)
-    | `tax <path> <moves|-> <floor> <ceiling>` (that path with those moves, its best-ranked branch). counterfactual_test.csv: base, change, expect, basis,
+    | `tax <path> <moves|-> <floor> <ceiling>` (that path with those moves, its best-ranked branch)
+    | `exit <destination node> <floor> <ceiling>` (the exit tax of the move, payment currency, on the best-ranked branch ending there) | `unranked <path>` (no branch ranked)
+    | `leaving <floor> <ceiling>` | `relocation <to> <floor> <ceiling>` (tax per 100 of pre-tax profit, favourable) | `relocation_worst <to> <floor> <ceiling>` (every point against) | `relocation_best <to>` (§4.11).
+    counterfactual_test.csv: base, change, expect, basis,
     where change is `a.b=<json>;...` applied to the base input and basis the law the expected value is read from."""
     fails = []
     for t in read_csv(path):
@@ -362,6 +365,34 @@ def run_tests(path, products_root):
             tx = mine[0]["per_100"] if mine else None
             if not tx or not close(tx["floor"], float(words[3])) or not close(tx["ceiling"], float(words[4])):
                 fails.append("%s: expected %s %s at %s %s, got %s" % (t["test_id"], words[1], words[2], words[3], words[4], tx))
+        elif words[0] in ("exit", "unranked"):
+            rank = {r["branch_id"]: r["rank"] for r in ranking}
+            hit = (lambda c: c["path"][-1] == words[1]) if words[0] == "exit" else (lambda c: "->".join(c["path"]) == words[1])
+            mine = sorted((x for x in taxes.values() if hit(cands[x["cand_id"]])),
+                          key=lambda x: (rank.get(x["branch_id"]) is None, rank.get(x["branch_id"]) or 0))
+            if words[0] == "unranked":
+                if not mine or any(rank.get(x["branch_id"]) for x in mine):
+                    fails.append("%s: expected %s unranked, got ranks %s" % (t["test_id"], words[1], [rank.get(x["branch_id"]) for x in mine]))
+                continue
+            deltas = {d["branch_id"]: d for d in op.jload(out / "deltas.json")["deltas"]}
+            rows = ((deltas.get(mine[0]["branch_id"]) or {}).get("one_off_cost") or {}).get("transfers", []) if mine else []
+            got = next((r.get("in_payment_currency") for r in rows if r.get("kind") == "exit"), None)
+            if not got or not close(got["floor"], float(words[2])) or not close(got["ceiling"], float(words[3])):
+                fails.append("%s: expected exit tax on %s %s %s, got %s" % (t["test_id"], words[1], words[2], words[3], got))
+        elif words[0] in ("leaving", "relocation", "relocation_worst", "relocation_best"):
+            rl = op.jload(out / "relocation.json") if (out / "relocation.json").exists() else {}
+            if words[0] == "leaving":
+                got = (rl.get("leaving") or {}).get("total")
+                ok = got and close(got["floor"], float(words[1])) and close(got["ceiling"], float(words[2]))
+            elif words[0] in ("relocation", "relocation_worst"):
+                row = next((r for r in rl.get("rows") or [] if r["to"] == words[1]), None)
+                got = row and row["per_100_profit"]["favourable" if words[0] == "relocation" else "unfavourable"]
+                ok = got and close(got["floor"], float(words[2])) and close(got["ceiling"], float(words[3]))
+            else:
+                got = rl.get("best")
+                ok = got and got.get("to") == words[1]
+            if not ok:
+                fails.append("%s: expected %s, got %s" % (t["test_id"], t["expect"], got))
         elif words[0] == "candidates":
             if len(cands) != int(words[1]):
                 fails.append("%s: %d candidates, expected %s" % (t["test_id"], len(cands), words[1]))

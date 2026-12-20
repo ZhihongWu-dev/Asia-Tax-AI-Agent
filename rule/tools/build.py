@@ -368,7 +368,7 @@ def coverage(by_id, lib):
             if (j.get(col) or "yes").lower() not in ("yes", "y", "1", "true"):
                 continue
             for slot in SLOTS:
-                if slot == "exit" and s == "company":           # an individual leaving; relocating companies is out of scope
+                if slot == "exit" and s == "company":           # a company leaving is studied only where the library has its rules (cn, D-cn-11); elsewhere it is no gap
                     continue
                 if (j["code"], s, slot) not in covered:
                     gaps.append("%s|%s|%s" % (j["code"], s, slot))

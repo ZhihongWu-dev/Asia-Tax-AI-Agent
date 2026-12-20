@@ -75,7 +75,7 @@ csv 只有作者填的列；构建生成的列只进 `rule.sqlite`。作者填�
 | final、restructure | `schedule:<p>` | 累进税率表（个人累进表，也包括香港两级税率和日本中小公司税率这类公司分档）；p 是表的第一档税率参数（`<表名>_bracket_1_rate`，一地一类主体一张表，放在 final 槽位，restructure 规则可引用），求值器按表名取整张表。格的税率 = 这笔股息（restructure 格：这笔转让所得）叠在收款方其他应税所得之上的有效税率，读变量 `other_taxable_income` 与 `amount_payee_ccy`（都按收款方地区币种，换算是调用者的事）；二者缺一则 floor 取最低档、ceiling 取最高档，并待定 MISSING。它与 `rate` 是同一个值的备选：有条件的 `rate`（如上市股息 15%、泰国 10% 选择）成立时优先 | 不利 |
 | cfc | `include` | 条件成立则未分配利润归入股东 | 不利 |
 | cfc | `rate:<p>`、`surtax:<p>`、`schedule:<p>`、`credit`、`credit_underlying` | 归入后股东一侧的税率、附加税、累进表（引 final 槽位的表）和外国税抵免：`credit` 只抵受控公司自己负担的税（日本第 66 条之 7），`credit_underlying` 还抵下层公司的税（内地第 24 条）；只在 include 成立的一侧取用 | 税率不利，credit 有利 |
-| exit | `rate:<p>`、`surtax:<p>` | 个人迁出时视同转让持有资产的所得税率；税基按参数 `gain_base`（text）由调用者算。只对个人：迁移公司不在范围内（`目标.md` §6） | 不利 |
+| exit | `rate:<p>`、`surtax:<p>`、`schedule:<p>` | 个人迁出时视同转让持有资产的所得税率；税基按参数 `gain_base`（text）由调用者算；累进税率表把应税所得作 `amount_payee_ccy`、`other_taxable_income` 取 0 来读。只对个人：迁移公司不在范围内（`目标.md` §6） | 不利 |
 | anti_abuse | `deny` | 条件成立则压制 `overrides` 列出的优惠 | 不利 |
 | restructure | `rate:<p>`、`exempt`、`cap:<p>`、`credit` | 转让股权的所得税：对转让所得（转让收入 − 成本）的税率；`exempt` 用于协定第 13 条的仅居住国征税、安全港；叠加同 outbound_wht。格的事实里 `target_in_jurisdiction`（被转让公司在本地区）、`transferor_resident`（转让方是本地区居民）由 `eval_transfer` 带入：来源地规则条件写 `target_in_jurisdiction = true and transferor_resident = false`，居住地规则写 `transferor_resident = true` | 不利 / 有利 |
 | restructure | `stamp:<p>` | 股权转让印花税，对价（或净资产孰高）的 p%；取用的 stamp 规则相加（双方各付的写两条或一条合计，见 note）；不参与 rate 的叠加，格值里单列 `stamp` | 不利 |
