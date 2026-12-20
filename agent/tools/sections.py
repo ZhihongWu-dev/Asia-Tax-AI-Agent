@@ -313,7 +313,8 @@ def flow_spec(case_id, pd, names, brief, by_branch, gross, ccy):
                        "result": "Tax on this dividend: %s %s" % (ccy, money(tax)) if tax is not None else ""}
 
     as_is, best = brief["as_is"]["cand_id"], brief["best"]["cand_id"]
-    now, current = panel(as_is, "Current structure")
+    today = baseline_cand(pd)                          # the route the money takes today, as the summary's table (2026-12-20)
+    now, current = panel(today if today in paths else as_is, "Current structure")
     then, target = panel(best, "Recommended structure: %s" % names.get(best, {}).get("name", ""))
     moves = []
     for up, down in zip(then, then[1:]):

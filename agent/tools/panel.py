@@ -67,6 +67,13 @@ def write_if_changed(path, text):
 
 
 # ------------------------------------------------------------ the figures the report may state
+def today_cand(pd, brief, names):
+    """The structure the summary sets against the plan: the route the money takes today, which the savings are measured against
+    (deltas baseline). It differs from the as-is hop when the money goes on beyond the present recipient (2026-12-20)."""
+    base = S.baseline_cand(pd)
+    return base if base in names else brief["as_is"]["cand_id"]
+
+
 def figure_table(case_id, run_id, names, cnames=None):
     """{id: {value, text, why, ref}}: every amount the report states, from the products. Part 1 cites them as {{fig:<id>}};
     the program's parts take theirs from the same table, so every figure of the report has its source row."""
@@ -148,7 +155,7 @@ def figure_table(case_id, run_id, names, cnames=None):
             put("denied.%s" % key, float(amt["ceiling"]) - float(bfav["amount"]["floor"]),
                 "more tax on this dividend through the recommended structure if %s goes against the group" % S.point_words(key), "brief.json")
     # the summary (2026-12-19): each point of the recommended plan against the group, for the current structure and for the plan
-    cur = brief["as_is"]["cand_id"]
+    cur = today_cand(pd, brief, names)
     for cid in dict.fromkeys((cur, best)):
         if cid not in names:
             continue
@@ -401,7 +408,8 @@ class Parts:
         """The one-page summary (2026-12-19): the recommendation, today against the plan with each point against the group,
         payback in payments and years, and when the restructuring does not pay. The flowchart follows it."""
         b = self.brief
-        best, cur = b["best"]["cand_id"], b["as_is"]["cand_id"]
+        best, cur = b["best"]["cand_id"], today_cand(self.pd, b, self.names)
+        onward = cur != b["as_is"]["cand_id"]                  # today's route goes on beyond the present recipient
         nb, nc = self.names.get(best) or {}, self.names.get(cur) or {}
         kb, kc = slug(nb.get("name", "")), slug(nc.get("name", ""))
         seq = b.get("sequence") or {}
@@ -414,9 +422,11 @@ class Parts:
             out = ["This dividend goes through %s at %s; later dividends go through %s (%s) at %s each." % (
                 self.name(seq["this_payment"]["cand_id"]), self.f("this.tax"), nb.get("name"), nb.get("label"), self.f("later.tax"))]
         else:
-            out = ["Move to %s (%s): it bears %s on each dividend instead of %s." % (nb.get("name"), nb.get("label"), self.f(kb + ".tax"), self.f(kc + ".tax"))]
+            out = ["Move to %s (%s): it bears %s on each dividend instead of %s%s." % (nb.get("name"), nb.get("label"), self.f(kb + ".tax"), self.f(kc + ".tax"),
+                   " through %s, the route the money takes today" % nc.get("name") if onward else "")]
         dash = lambda x: x or "–"
-        rows = ["| Per dividend of %s | %s (today) | %s (recommended) |" % (self.f("dividend"), nc.get("name"), nb.get("name")), "|---|---|---|",
+        col = "%s, the route the money takes today" % nc.get("name") if onward else "%s (today)" % nc.get("name")
+        rows = ["| Per dividend of %s | %s | %s (recommended) |" % (self.f("dividend"), col, nb.get("name")), "|---|---|---|",
                 "| Tax, every point in the group's favour | %s | %s |" % (self.f(kc + ".tax"), self.f(kb + ".tax"))]
         same = {}                                              # points with the same figures share a row
         for fid in keys:
