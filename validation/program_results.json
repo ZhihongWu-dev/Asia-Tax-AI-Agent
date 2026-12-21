@@ -1,0 +1,44 @@
+{
+ "note": "Case 1 takes the program's figures from the delivered report: the products of run 20261113-1004b09b of CASE-20261125-a1b2c3 and its figures table, rebuilt on 2026-12-20 with commit 865cb44. Cases 2 to 4 take them from a fresh run of each example input on 2026-12-20 at commit 865cb44 with the local library (it holds the Korean exit-tax parameters, not yet in git or on the remote).",
+ "jp_sg": {
+  "source": "Run 20261113-1004b09b (brief.json, deltas.json) and the report's figures table (frame/figures.json)",
+  "figures": {
+   "current_structure.tax": 30000000.0,
+   "plan_a.tax": 10000000.0,
+   "plan_a.saving": 20000000.0,
+   "plan_a.one_off": 275670000.0,
+   "plan_a.payback": 13.7835,
+   "plan_a.years": 5.5134,
+   "plan_a.without_wait": 30000000.0,
+   "current_structure.if.bo@jp": 40840000.0,
+   "annual": 500000000.0
+  }
+ },
+ "cn_reloc": {
+  "source": "Run of the example input on 2026-12-20 with the code at commit 865cb44 and the local library (tax_db=folder), version 25bec203a2e689d9: relocation.json",
+  "leaving_total": 13600000.0,
+  "rows": {
+   "ae": 26.832242,
+   "hk": 32.336954,
+   "sg": 33.6,
+   "kr": 35.44519,
+   "th": 36.0,
+   "vn": 36.0,
+   "id": 37.6,
+   "in": 37.6,
+   "jp": 38.472069,
+   "my": 38.73558,
+   "cn": 40.0
+  },
+  "ae_saving": 1755701.066667,
+  "ae_payback": 7.746193
+ },
+ "jp_ae": {
+  "source": "Run of the example input on 2026-12-20 with the code at commit 865cb44 and the local library (tax_db=folder), version 25bec203a2e689d9: deltas.json, exit tax of the best-ranked branch ending at ae:individual",
+  "exit_tax": 214410000.0
+ },
+ "kr_sg": {
+  "source": "Run of the example input on 2026-12-20 with the code at commit 865cb44 and the local library (tax_db=folder), version 25bec203a2e689d9: deltas.json, exit tax of the best-ranked branch ending at sg:individual",
+  "exit_tax": 109375000.0
+ }
+}
