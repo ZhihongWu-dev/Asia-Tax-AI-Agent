@@ -1,0 +1,27 @@
+acceptance om: NOT PASSED (errors=4 gaps=20)
+  ! error: doc intl.arab-economic-unity.tax-convention.1997.ar: no text (scanned_or_empty)
+  ! error: doc om.taxauthority.income-tax-law.2017.ar: Arabic text layer garbled (letters reversed or missing); register the page of uaelegislation.gov.ae or another source whose text copies correctly
+  ! error: doc om.mjla.top-up-tax-amendment.101-2026.ar: Arabic text layer garbled (letters reversed or missing); register the page of uaelegislation.gov.ae or another source whose text copies correctly
+  ! error: doc om.mjla.top-up-tax-law.70-2024.ar: Arabic text layer garbled (letters reversed or missing); register the page of uaelegislation.gov.ae or another source whose text copies correctly
+  ! gap: category om|3
+  ! gap: category om|5
+  ! gap: slot om|company|cfc without a parameter
+  ! gap: slot om|company|exit without a parameter
+  ! gap: slot om|individual|inbound without a parameter
+  ! gap: slot om|individual|final without a parameter
+  ! gap: slot om|individual|cfc without a parameter
+  ! gap: slot om|individual|anti_abuse without a parameter
+  ! gap: slot om|individual|penalty without a parameter
+  ! gap: slot om|individual|restructure without a parameter
+  ! gap: slot om|individual|exit without a parameter
+  ! gap: treaty list om: its treaty list is not in treaty_list.csv
+  ! gap: pair ae-om: no treaty row; the treaty list of ae/om is not yet in treaty_list.csv
+  ! gap: pair bd-om: no treaty row; the treaty list of bd/om is not yet in treaty_list.csv
+  ! gap: pair hk-om: no treaty row; the treaty list of hk/om is not yet in treaty_list.csv
+  ! gap: pair id-om: no treaty row; the treaty list of id/om is not yet in treaty_list.csv
+  ! gap: pair il-om: no treaty row; the treaty list of il/om is not yet in treaty_list.csv
+  ! gap: pair kw-om: no treaty row; the treaty list of om is not yet in treaty_list.csv
+  ! gap: pair my-om: no treaty row; the treaty list of my/om is not yet in treaty_list.csv
+  ! gap: pair om-sa: no treaty row; the treaty list of om is not yet in treaty_list.csv
+/opt/anaconda3/envs/tax/lib/python3.11/site-packages/openpyxl/reader/drawings.py:67: UserWarning: wmf image format is not supported so the image is being dropped
+  warn(msg)

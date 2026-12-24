@@ -1,0 +1,26 @@
+﻿code,name,currency,company_in_scope,individual_in_scope,added_on
+cn,Mainland China,CNY,yes,yes,2026-10-23
+hk,Hong Kong,HKD,yes,yes,2026-10-23
+sg,Singapore,SGD,yes,yes,2026-10-23
+id,Indonesia,IDR,yes,yes,2026-10-23
+vn,Vietnam,VND,yes,yes,2026-10-23
+my,Malaysia,MYR,yes,yes,2026-10-23
+th,Thailand,THB,yes,yes,2026-10-23
+ae,United Arab Emirates,AED,yes,yes,2026-10-23
+jp,Japan,JPY,yes,yes,2026-10-23
+kr,Korea,KRW,yes,yes,2026-10-23
+in,India,INR,yes,yes,2026-10-23
+bd,Bangladesh,BDT,yes,yes,2026-11-30
+bh,Bahrain,BHD,yes,yes,2026-11-30
+il,Israel,ILS,yes,yes,2026-11-29
+iq,Iraq,IQD,yes,yes,2026-12-12
+jo,Jordan,JOD,yes,yes,2026-12-08
+kw,Kuwait,KWD,yes,yes,2026-11-27
+lb,Lebanon,LBP,yes,yes,2026-12-12
+om,Oman,OMR,yes,yes,2026-12-01
+pk,Pakistan,PKR,yes,yes,2026-11-30
+qa,Qatar,QAR,yes,yes,2026-11-29
+sa,Saudi Arabia,SAR,yes,yes,2026-11-21
+mv,Maldives,MVR,yes,yes,2026-12-14
+bt,Bhutan,BTN,yes,yes,2026-12-15
+np,Nepal,NPR,yes,yes,2026-12-20

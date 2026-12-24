@@ -1,0 +1,17 @@
+acceptance qa: NOT PASSED (errors=2 gaps=14)
+  ! error: doc intl.arab-economic-unity.tax-convention.1997.ar: no text (scanned_or_empty)
+  ! error: doc treaty.jo-qa.2004.original.ar: Arabic text layer garbled (letters reversed or missing); register the page of uaelegislation.gov.ae or another source whose text copies correctly
+  ! gap: treaty list qa: its treaty list is not in treaty_list.csv
+  ! gap: pair ae-qa: no treaty row; the treaty list of ae/qa is not yet in treaty_list.csv
+  ! gap: pair cn-qa: no treaty row; the treaty list of cn/qa is not yet in treaty_list.csv
+  ! gap: pair hk-qa: no treaty row; the treaty list of hk/qa is not yet in treaty_list.csv
+  ! gap: pair id-qa: no treaty row; the treaty list of id/qa is not yet in treaty_list.csv
+  ! gap: pair in-qa: no treaty row; the treaty list of in/qa is not yet in treaty_list.csv
+  ! gap: pair jp-qa: no treaty row; the treaty list of jp/qa is not yet in treaty_list.csv
+  ! gap: pair kr-qa: no treaty row; the treaty list of kr/qa is not yet in treaty_list.csv
+  ! gap: pair kw-qa: no treaty row; the treaty list of qa is not yet in treaty_list.csv
+  ! gap: pair my-qa: no treaty row; the treaty list of my/qa is not yet in treaty_list.csv
+  ! gap: pair qa-sa: no treaty row; the treaty list of qa is not yet in treaty_list.csv
+  ! gap: pair qa-sg: no treaty row; the treaty list of qa/sg is not yet in treaty_list.csv
+  ! gap: pair qa-th: no treaty row; the treaty list of qa/th is not yet in treaty_list.csv
+  ! gap: pair qa-vn: no treaty row; the treaty list of qa/vn is not yet in treaty_list.csv

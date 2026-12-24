@@ -1,0 +1,11 @@
+acceptance kw: NOT PASSED (errors=2 gaps=8)
+  ! error: doc intl.arab-economic-unity.tax-convention.1997.ar: no text (scanned_or_empty)
+  ! error: doc treaty.kw-lb.2001.original.ar: no text (scanned_or_empty)
+  ! gap: pair ae-kw: no treaty row; the treaty list of ae is not yet in treaty_list.csv
+  ! gap: pair id-kw: no treaty row; the treaty list of id is not yet in treaty_list.csv
+  ! gap: pair in-kw: no treaty row; the treaty list of in is not yet in treaty_list.csv
+  ! gap: pair kw-my: no treaty row; the treaty list of my is not yet in treaty_list.csv
+  ! gap: download not resolved: treaty.jo-kw.2001.original.ar (HTTP 451 Unavailable For Legal Reasons for official treaty PDF)
+  ! gap: download not resolved: treaty.id-kw.1997.en (Complete 25-page official BPK attachment visible in a web index. The direct collector fetch returned HTTP 403. No official file bytes obtained.)
+  ! gap: download not resolved: treaty.kw-my.2003.en (Malaysia Inland Revenue Board search results still index the full treaty text and the official treaty list records it as in force, but both indexed PDF filenames returned HTTP 404 in the standard collector. No official file bytes were obtained.)
+  ! gap: download not resolved: treaty.in-kw.2006.en (The official Income Tax Department page is indexed with the treaty text, 2007-10-17 entry into force and later-protocol notice, but direct collector requests returned HTTP 403. No official file bytes were obtained.)

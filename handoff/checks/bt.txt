@@ -1,0 +1,37 @@
+acceptance bt: NOT PASSED (errors=4 gaps=32)
+  ! error: doc bt.gmc.income-tax-act.2025.en: url https://gmc-image-storage.s3.ap-southeast-1.amazonaws.com/legislatioin/pqz64hdf69sas5jh9juir41z.pdf is not on an official host (fetch.py OFFICIAL); register the official address and say in note where the copy came from
+  ! error: doc bt.gmc.income-tax-commencement.2026.en: url https://gmc-image-storage.s3.ap-southeast-1.amazonaws.com/legislatioin/sub-items/vwlxf32fqiniteyc2o1m1mbg-1790855117739.pdf is not on an official host (fetch.py OFFICIAL); register the official address and say in note where the copy came from
+  ! error: doc treaty.bt-sg.2026.gmc-order.en: url https://gmc-image-storage.s3.ap-southeast-1.amazonaws.com/legislatioin/sub-items/o8ev7e9c0kxclm1umj5ybcdp-1797591623140.pdf is not on an official host (fetch.py OFFICIAL); register the official address and say in note where the copy came from
+  ! error: doc intl.arab-economic-unity.tax-convention.1997.ar: no text (scanned_or_empty)
+  ! gap: category bt|3
+  ! gap: category bt|5
+  ! gap: category bt|6
+  ! gap: category bt|7
+  ! gap: category bt|8
+  ! gap: category bt|page_treaties
+  ! gap: slot bt|company|inbound without a parameter
+  ! gap: slot bt|company|final without a parameter
+  ! gap: slot bt|company|cfc without a parameter
+  ! gap: slot bt|individual|inbound without a parameter
+  ! gap: slot bt|individual|cfc without a parameter
+  ! gap: treaty list bt: its treaty list is not in treaty_list.csv
+  ! gap: pair ae-bt: no treaty row; the treaty list of ae/bt is not yet in treaty_list.csv
+  ! gap: pair bh-bt: no treaty row; the treaty list of bt is not yet in treaty_list.csv
+  ! gap: pair bt-cn: no treaty row; the treaty list of bt/cn is not yet in treaty_list.csv
+  ! gap: pair bt-hk: no treaty row; the treaty list of bt/hk is not yet in treaty_list.csv
+  ! gap: pair bt-id: no treaty row; the treaty list of bt/id is not yet in treaty_list.csv
+  ! gap: pair bt-il: no treaty row; the treaty list of bt/il is not yet in treaty_list.csv
+  ! gap: pair bt-iq: no treaty row; the treaty list of bt is not yet in treaty_list.csv
+  ! gap: pair bt-jo: no treaty row; the treaty list of bt is not yet in treaty_list.csv
+  ! gap: pair bt-jp: no treaty row; the treaty list of bt/jp is not yet in treaty_list.csv
+  ! gap: pair bt-kr: no treaty row; the treaty list of bt/kr is not yet in treaty_list.csv
+  ! gap: pair bt-kw: no treaty row; the treaty list of bt is not yet in treaty_list.csv
+  ! gap: pair bt-lb: no treaty row; the treaty list of bt is not yet in treaty_list.csv
+  ! gap: pair bt-mv: no treaty row; the treaty list of bt is not yet in treaty_list.csv
+  ! gap: pair bt-my: no treaty row; the treaty list of bt/my is not yet in treaty_list.csv
+  ! gap: pair bt-om: no treaty row; the treaty list of bt/om is not yet in treaty_list.csv
+  ! gap: pair bt-pk: no treaty row; the treaty list of bt is not yet in treaty_list.csv
+  ! gap: pair bt-qa: no treaty row; the treaty list of bt/qa is not yet in treaty_list.csv
+  ! gap: pair bt-sa: no treaty row; the treaty list of bt is not yet in treaty_list.csv
+  ! gap: pair bt-th: no treaty row; the treaty list of bt/th is not yet in treaty_list.csv
+  ! gap: pair bt-vn: no treaty row; the treaty list of bt/vn is not yet in treaty_list.csv

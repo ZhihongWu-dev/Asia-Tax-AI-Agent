@@ -1,0 +1,25 @@
+acceptance il: NOT PASSED (errors=4 gaps=20)
+  ! error: doc intl.arab-economic-unity.tax-convention.1997.ar: no text (scanned_or_empty)
+  ! error: doc treaty.il-jp.1993.original.en: no text (scanned_or_empty)
+  ! error: doc treaty.il-vn.2009.original.en: no text (scanned_or_empty)
+  ! error: doc treaty.il-th.1996.ratification.en: no text (scanned_or_empty)
+  ! gap: category il|8
+  ! gap: category il|page_treaties
+  ! gap: slot il|company|outbound_wht without a parameter
+  ! gap: slot il|individual|outbound_wht without a parameter
+  ! gap: treaty list il: its treaty list is not in treaty_list.csv
+  ! gap: pair ae-il: no treaty row; the treaty list of ae/il is not yet in treaty_list.csv
+  ! gap: pair hk-il: no treaty row; the treaty list of hk/il is not yet in treaty_list.csv
+  ! gap: pair id-il: no treaty row; the treaty list of id/il is not yet in treaty_list.csv
+  ! gap: pair il-in: no treaty row; the treaty list of il/in is not yet in treaty_list.csv
+  ! gap: pair il-kr: no treaty row; the treaty list of il/kr is not yet in treaty_list.csv
+  ! gap: pair il-kw: no treaty row; the treaty list of il is not yet in treaty_list.csv
+  ! gap: pair il-my: no treaty row; the treaty list of il/my is not yet in treaty_list.csv
+  ! gap: pair il-qa: no treaty row; the treaty list of il/qa is not yet in treaty_list.csv
+  ! gap: pair il-sa: no treaty row; the treaty list of il is not yet in treaty_list.csv
+  ! gap: pair il-th: no treaty row; the treaty list of il/th is not yet in treaty_list.csv
+  ! gap: pair il-vn: no treaty row; the treaty list of il/vn is not yet in treaty_list.csv
+  ! gap: download not resolved: il.mof.treaties-index (Government host refuses direct requests; web-indexed view is a dynamic shell without treaty records)
+  ! gap: download not resolved: treaty.il-in.1996.original.en (Official Indian original treaty page returned HTTP 403 on direct download)
+  ! gap: download not resolved: treaty.il-in.2015.protocol.en (Indian tax authority and Israel government PDF URLs returned HTTP 403; alternate India Code endpoint failed TLS)
+  ! gap: download not resolved: treaty.ae-il.2021.uae-ratification.ar (Official UAE legislation portal returned HTTP 403 for PDF and HTML; indexed text identifies ratification and signature but is not a downloaded original.)

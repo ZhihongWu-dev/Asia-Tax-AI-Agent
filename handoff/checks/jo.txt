@@ -1,0 +1,28 @@
+acceptance jo: NOT PASSED (errors=4 gaps=23)
+  ! error: doc jo.uk.hmrc.treaty-relief-claim.en: url https://www.gov.uk/hmrc-internal-manuals/double-taxation-relief/dt10862 is not on an official host (fetch.py OFFICIAL); register the official address and say in note where the copy came from
+  ! error: doc intl.arab-economic-unity.tax-convention.1997.ar: no text (scanned_or_empty)
+  ! error: doc treaty.jo-qa.2004.original.ar: Arabic text layer garbled (letters reversed or missing); register the page of uaelegislation.gov.ae or another source whose text copies correctly
+  ! error: doc treaty.jo-lb.2002.original.ar: no text (scanned_or_empty)
+  ! gap: category jo|5
+  ! gap: category jo|6
+  ! gap: category jo|8
+  ! gap: category jo|page_rates
+  ! gap: category jo|page_deadlines
+  ! gap: slot jo|company|cfc without a parameter
+  ! gap: slot jo|company|exit without a parameter
+  ! gap: slot jo|individual|cfc without a parameter
+  ! gap: slot jo|individual|exit without a parameter
+  ! gap: pair ae-jo: no treaty row; the treaty list of ae is not yet in treaty_list.csv
+  ! gap: pair bd-jo: no treaty row; the treaty list of bd is not yet in treaty_list.csv
+  ! gap: pair cn-jo: no treaty row; the treaty list of cn is not yet in treaty_list.csv
+  ! gap: pair il-jo: no treaty row; the treaty list of il is not yet in treaty_list.csv
+  ! gap: pair in-jo: no treaty row; the treaty list of in is not yet in treaty_list.csv
+  ! gap: pair jo-jp: no treaty row; the treaty list of jp is not yet in treaty_list.csv
+  ! gap: pair jo-kw: named by the treaty list of jo (in_force), kw (in_force); register the treaty (§4.2)
+  ! gap: pair jo-om: no treaty row; the treaty list of om is not yet in treaty_list.csv
+  ! gap: pair jo-th: no treaty row; the treaty list of th is not yet in treaty_list.csv
+  ! gap: pair jo-vn: no treaty row; the treaty list of vn is not yet in treaty_list.csv
+  ! gap: download not resolved: jo.istd.treaty-relief-form.ar-en (HTTP 451 Unavailable For Legal Reasons when retrieving official PDF; indexed preview visible but original bytes not obtained)
+  ! gap: download not resolved: treaty.jo-kw.2001.original.ar (HTTP 451 Unavailable For Legal Reasons for official treaty PDF)
+  ! gap: download not resolved: treaty.ae-jo.2016.original.ar (Official PDF connection failed during TLS handshake; original bytes not obtained)
+  ! gap: download not resolved: treaty.in-jo.1999.original.en (India official PDF HTTP 403; Jordan treaty original SSL handshake failure)

@@ -1,0 +1,18 @@
+acceptance bd: NOT PASSED (errors=1 gaps=16)
+  ! error: doc intl.arab-economic-unity.tax-convention.1997.ar: no text (scanned_or_empty)
+  ! gap: treaty list bd: its treaty list is not in treaty_list.csv
+  ! gap: pair ae-bd: no treaty row; the treaty list of ae/bd is not yet in treaty_list.csv
+  ! gap: pair bd-bh: no treaty row; the treaty list of bd is not yet in treaty_list.csv
+  ! gap: pair bd-cn: no treaty row; the treaty list of bd/cn is not yet in treaty_list.csv
+  ! gap: pair bd-hk: no treaty row; the treaty list of bd/hk is not yet in treaty_list.csv
+  ! gap: pair bd-id: no treaty row; the treaty list of bd/id is not yet in treaty_list.csv
+  ! gap: pair bd-il: no treaty row; the treaty list of bd/il is not yet in treaty_list.csv
+  ! gap: pair bd-in: no treaty row; the treaty list of bd/in is not yet in treaty_list.csv
+  ! gap: pair bd-jp: no treaty row; the treaty list of bd/jp is not yet in treaty_list.csv
+  ! gap: pair bd-kr: no treaty row; the treaty list of bd/kr is not yet in treaty_list.csv
+  ! gap: pair bd-kw: no treaty row; the treaty list of bd is not yet in treaty_list.csv
+  ! gap: pair bd-my: no treaty row; the treaty list of bd/my is not yet in treaty_list.csv
+  ! gap: pair bd-pk: no treaty row; the treaty list of bd is not yet in treaty_list.csv
+  ! gap: pair bd-qa: no treaty row; the treaty list of bd/qa is not yet in treaty_list.csv
+  ! gap: pair bd-th: no treaty row; the treaty list of bd/th is not yet in treaty_list.csv
+  ! gap: pair bd-vn: no treaty row; the treaty list of bd/vn is not yet in treaty_list.csv

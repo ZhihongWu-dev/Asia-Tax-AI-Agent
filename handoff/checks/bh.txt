@@ -1,0 +1,15 @@
+acceptance bh: NOT PASSED (errors=1 gaps=13)
+  ! error: doc intl.arab-economic-unity.tax-convention.1997.ar: no text (scanned_or_empty)
+  ! gap: pair ae-bh: no treaty row; the treaty list of ae is not yet in treaty_list.csv
+  ! gap: pair bh-cn: no treaty row; the treaty list of cn is not yet in treaty_list.csv
+  ! gap: pair bh-hk: no treaty row; the treaty list of hk is not yet in treaty_list.csv
+  ! gap: pair bh-id: no treaty row; the treaty list of id is not yet in treaty_list.csv
+  ! gap: pair bh-il: no treaty row; the treaty list of il is not yet in treaty_list.csv
+  ! gap: pair bh-in: no treaty row; the treaty list of in is not yet in treaty_list.csv
+  ! gap: pair bh-jp: no treaty row; the treaty list of jp is not yet in treaty_list.csv
+  ! gap: pair bh-kr: no treaty row; the treaty list of kr is not yet in treaty_list.csv
+  ! gap: pair bh-my: no treaty row; the treaty list of my is not yet in treaty_list.csv
+  ! gap: pair bh-qa: no treaty row; the treaty list of qa is not yet in treaty_list.csv
+  ! gap: pair bh-sg: no treaty row; the treaty list of sg is not yet in treaty_list.csv
+  ! gap: pair bh-th: no treaty row; the treaty list of th is not yet in treaty_list.csv
+  ! gap: pair bh-vn: no treaty row; the treaty list of vn is not yet in treaty_list.csv

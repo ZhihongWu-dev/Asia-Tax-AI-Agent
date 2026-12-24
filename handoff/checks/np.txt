@@ -1,0 +1,27 @@
+acceptance np: NOT PASSED (errors=4 gaps=22)
+  ! error: doc intl.arab-economic-unity.tax-convention.1997.ar: no text (scanned_or_empty)
+  ! error: doc np.ird.finance-act.2083.ne: no text (scanned_or_empty)
+  ! error: doc np.gazette.finance-ordinance.2083.ne: no text (scanned_or_empty)
+  ! error: doc np.gazette.share-gains-relief.2083.ne: no text (scanned_or_empty)
+  ! gap: category np|5
+  ! gap: category np|7
+  ! gap: slot np|company|exit without a parameter
+  ! gap: slot np|individual|exit without a parameter
+  ! gap: treaty list np: its treaty list is not in treaty_list.csv
+  ! gap: pair ae-np: no treaty row; the treaty list of ae/np is not yet in treaty_list.csv
+  ! gap: pair bh-np: no treaty row; the treaty list of np is not yet in treaty_list.csv
+  ! gap: pair bt-np: no treaty row; the treaty list of bt/np is not yet in treaty_list.csv
+  ! gap: pair hk-np: no treaty row; the treaty list of hk/np is not yet in treaty_list.csv
+  ! gap: pair id-np: no treaty row; the treaty list of id/np is not yet in treaty_list.csv
+  ! gap: pair il-np: no treaty row; the treaty list of il/np is not yet in treaty_list.csv
+  ! gap: pair iq-np: no treaty row; the treaty list of np is not yet in treaty_list.csv
+  ! gap: pair jo-np: no treaty row; the treaty list of np is not yet in treaty_list.csv
+  ! gap: pair jp-np: no treaty row; the treaty list of jp/np is not yet in treaty_list.csv
+  ! gap: pair kw-np: no treaty row; the treaty list of np is not yet in treaty_list.csv
+  ! gap: pair lb-np: no treaty row; the treaty list of np is not yet in treaty_list.csv
+  ! gap: pair mv-np: no treaty row; the treaty list of np is not yet in treaty_list.csv
+  ! gap: pair my-np: no treaty row; the treaty list of my/np is not yet in treaty_list.csv
+  ! gap: pair np-om: no treaty row; the treaty list of np/om is not yet in treaty_list.csv
+  ! gap: pair np-sa: no treaty row; the treaty list of np is not yet in treaty_list.csv
+  ! gap: pair np-sg: no treaty row; the treaty list of np/sg is not yet in treaty_list.csv
+  ! gap: pair np-vn: no treaty row; the treaty list of np/vn is not yet in treaty_list.csv

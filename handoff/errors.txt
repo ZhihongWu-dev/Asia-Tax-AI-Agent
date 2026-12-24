@@ -1,0 +1,21 @@
+- doc jo.uk.hmrc.treaty-relief-claim.en: url https://www.gov.uk/hmrc-internal-manuals/double-taxation-relief/dt10862 is not on an official host (fetch.py OFFICIAL); register the official address and say in note where the copy came from
+- doc bt.gmc.income-tax-act.2025.en: url https://gmc-image-storage.s3.ap-southeast-1.amazonaws.com/legislatioin/pqz64hdf69sas5jh9juir41z.pdf is not on an official host (fetch.py OFFICIAL); register the official address and say in note where the copy came from
+- doc bt.gmc.income-tax-commencement.2026.en: url https://gmc-image-storage.s3.ap-southeast-1.amazonaws.com/legislatioin/sub-items/vwlxf32fqiniteyc2o1m1mbg-1790855117739.pdf is not on an official host (fetch.py OFFICIAL); register the official address and say in note where the copy came from
+- doc treaty.bt-sg.2026.gmc-order.en: url https://gmc-image-storage.s3.ap-southeast-1.amazonaws.com/legislatioin/sub-items/o8ev7e9c0kxclm1umj5ybcdp-1797591623140.pdf is not on an official host (fetch.py OFFICIAL); register the official address and say in note where the copy came from
+- doc intl.arab-economic-unity.tax-convention.1997.ar: no text (scanned_or_empty)
+- doc treaty.il-jp.1993.original.en: no text (scanned_or_empty)
+- doc treaty.il-vn.2009.original.en: no text (scanned_or_empty)
+- doc treaty.il-th.1996.ratification.en: no text (scanned_or_empty)
+- doc treaty.jo-qa.2004.original.ar: Arabic text layer garbled (letters reversed or missing); register the page of uaelegislation.gov.ae or another source whose text copies correctly
+- doc lb.pcm.budget-law.40.2026.ar: no text (scanned_or_empty)
+- doc treaty.jo-lb.2002.original.ar: no text (scanned_or_empty)
+- doc treaty.kw-lb.2001.original.ar: no text (scanned_or_empty)
+- doc treaty.ae-lb.1998.original.ar: no text (scanned_or_empty)
+- doc lb.mof.treaty-refund-form.d14.ar: no text (scanned_or_empty)
+- doc lb.mof.budget-law.144.2019.ar: Arabic text layer garbled (letters reversed or missing); register the page of uaelegislation.gov.ae or another source whose text copies correctly
+- doc om.taxauthority.income-tax-law.2017.ar: Arabic text layer garbled (letters reversed or missing); register the page of uaelegislation.gov.ae or another source whose text copies correctly
+- doc om.mjla.top-up-tax-amendment.101-2026.ar: Arabic text layer garbled (letters reversed or missing); register the page of uaelegislation.gov.ae or another source whose text copies correctly
+- doc om.mjla.top-up-tax-law.70-2024.ar: Arabic text layer garbled (letters reversed or missing); register the page of uaelegislation.gov.ae or another source whose text copies correctly
+- doc np.ird.finance-act.2083.ne: no text (scanned_or_empty)
+- doc np.gazette.finance-ordinance.2083.ne: no text (scanned_or_empty)
+- doc np.gazette.share-gains-relief.2083.ne: no text (scanned_or_empty)

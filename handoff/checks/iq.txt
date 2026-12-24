@@ -1,0 +1,40 @@
+acceptance iq: NOT PASSED (errors=1 gaps=38)
+  ! error: doc intl.arab-economic-unity.tax-convention.1997.ar: no text (scanned_or_empty)
+  ! gap: category iq|3
+  ! gap: category iq|4
+  ! gap: category iq|5
+  ! gap: category iq|6
+  ! gap: category iq|7
+  ! gap: category iq|8
+  ! gap: category iq|page_rates
+  ! gap: category iq|page_deadlines
+  ! gap: slot iq|company|outbound_wht without a parameter
+  ! gap: slot iq|company|inbound without a parameter
+  ! gap: slot iq|company|cfc without a parameter
+  ! gap: slot iq|company|anti_abuse without a parameter
+  ! gap: slot iq|company|restructure without a parameter
+  ! gap: slot iq|company|exit without a parameter
+  ! gap: slot iq|individual|outbound_wht without a parameter
+  ! gap: slot iq|individual|cfc without a parameter
+  ! gap: slot iq|individual|anti_abuse without a parameter
+  ! gap: slot iq|individual|restructure without a parameter
+  ! gap: slot iq|individual|exit without a parameter
+  ! gap: pair bd-iq: no treaty row; the treaty list of bd is not yet in treaty_list.csv
+  ! gap: pair bh-iq: neither treaty list names the other; run python database/tools/pairs.py to write the no-treaty row
+  ! gap: pair cn-iq: no treaty row; the treaty list of cn is not yet in treaty_list.csv
+  ! gap: pair hk-iq: no treaty row; the treaty list of hk is not yet in treaty_list.csv
+  ! gap: pair id-iq: no treaty row; the treaty list of id is not yet in treaty_list.csv
+  ! gap: pair il-iq: no treaty row; the treaty list of il is not yet in treaty_list.csv
+  ! gap: pair in-iq: no treaty row; the treaty list of in is not yet in treaty_list.csv
+  ! gap: pair iq-jo: neither treaty list names the other; run python database/tools/pairs.py to write the no-treaty row
+  ! gap: pair iq-jp: no treaty row; the treaty list of jp is not yet in treaty_list.csv
+  ! gap: pair iq-kr: no treaty row; the treaty list of kr is not yet in treaty_list.csv
+  ! gap: pair iq-kw: neither treaty list names the other; run python database/tools/pairs.py to write the no-treaty row
+  ! gap: pair iq-lb: neither treaty list names the other; run python database/tools/pairs.py to write the no-treaty row
+  ! gap: pair iq-my: no treaty row; the treaty list of my is not yet in treaty_list.csv
+  ! gap: pair iq-pk: neither treaty list names the other; run python database/tools/pairs.py to write the no-treaty row
+  ! gap: pair iq-qa: no treaty row; the treaty list of qa is not yet in treaty_list.csv
+  ! gap: pair iq-sa: neither treaty list names the other; run python database/tools/pairs.py to write the no-treaty row
+  ! gap: pair iq-sg: no treaty row; the treaty list of sg is not yet in treaty_list.csv
+  ! gap: pair iq-th: no treaty row; the treaty list of th is not yet in treaty_list.csv
+  ! gap: pair iq-vn: no treaty row; the treaty list of vn is not yet in treaty_list.csv

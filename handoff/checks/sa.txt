@@ -1,0 +1,2 @@
+acceptance sa: NOT PASSED (errors=1 gaps=0)
+  ! error: doc intl.arab-economic-unity.tax-convention.1997.ar: no text (scanned_or_empty)

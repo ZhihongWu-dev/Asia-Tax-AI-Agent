@@ -1,0 +1,40 @@
+acceptance mv: NOT PASSED (errors=1 gaps=38)
+  ! error: doc intl.arab-economic-unity.tax-convention.1997.ar: no text (scanned_or_empty)
+  ! gap: category mv|5
+  ! gap: slot mv|company|outbound_wht without a parameter
+  ! gap: slot mv|company|inbound without a parameter
+  ! gap: slot mv|company|final without a parameter
+  ! gap: slot mv|company|residence without a parameter
+  ! gap: slot mv|company|cfc without a parameter
+  ! gap: slot mv|company|anti_abuse without a parameter
+  ! gap: slot mv|company|penalty without a parameter
+  ! gap: slot mv|company|restructure without a parameter
+  ! gap: slot mv|company|exit without a parameter
+  ! gap: slot mv|individual|outbound_wht without a parameter
+  ! gap: slot mv|individual|inbound without a parameter
+  ! gap: slot mv|individual|final without a parameter
+  ! gap: slot mv|individual|residence without a parameter
+  ! gap: slot mv|individual|cfc without a parameter
+  ! gap: slot mv|individual|anti_abuse without a parameter
+  ! gap: slot mv|individual|penalty without a parameter
+  ! gap: slot mv|individual|restructure without a parameter
+  ! gap: slot mv|individual|exit without a parameter
+  ! gap: pair bh-mv: neither treaty list names the other; run python database/tools/pairs.py to write the no-treaty row
+  ! gap: pair cn-mv: no treaty row; the treaty list of cn is not yet in treaty_list.csv
+  ! gap: pair id-mv: no treaty row; the treaty list of id is not yet in treaty_list.csv
+  ! gap: pair il-mv: no treaty row; the treaty list of il is not yet in treaty_list.csv
+  ! gap: pair iq-mv: neither treaty list names the other; run python database/tools/pairs.py to write the no-treaty row
+  ! gap: pair jo-mv: neither treaty list names the other; run python database/tools/pairs.py to write the no-treaty row
+  ! gap: pair jp-mv: no treaty row; the treaty list of jp is not yet in treaty_list.csv
+  ! gap: pair kr-mv: no treaty row; the treaty list of kr is not yet in treaty_list.csv
+  ! gap: pair kw-mv: neither treaty list names the other; run python database/tools/pairs.py to write the no-treaty row
+  ! gap: pair lb-mv: neither treaty list names the other; run python database/tools/pairs.py to write the no-treaty row
+  ! gap: pair mv-om: no treaty row; the treaty list of om is not yet in treaty_list.csv
+  ! gap: pair mv-pk: neither treaty list names the other; run python database/tools/pairs.py to write the no-treaty row
+  ! gap: pair mv-qa: no treaty row; the treaty list of qa is not yet in treaty_list.csv
+  ! gap: pair mv-sa: neither treaty list names the other; run python database/tools/pairs.py to write the no-treaty row
+  ! gap: pair mv-sg: no treaty row; the treaty list of sg is not yet in treaty_list.csv
+  ! gap: pair mv-th: no treaty row; the treaty list of th is not yet in treaty_list.csv
+  ! gap: pair mv-vn: no treaty row; the treaty list of vn is not yet in treaty_list.csv
+  ! gap: download not resolved: mv.mira.nwt-return-guide.26-1.en (MIRA direct download returns Cloudflare HTTP 403; Internet Archive has no snapshot; web index can display text but cannot provide the original file locally.)
+  ! gap: download not resolved: mv.mira.cfe-schedule5.26-1.en (MIRA direct download HTTP 403; archive CDX has no snapshot; original form unavailable.)
