@@ -91,7 +91,7 @@ The full product runs locally only. The cloud deployment (Render) runs a light e
 | Long runs | keep going when the page is closed | the free plan sleeps after 15 minutes without requests: keep the page open during a run |
 | Sign-in | one local user | Supabase email accounts, cases kept per user |
 
-The tax computation (library, rules, optimizer) and the three agents are the same in both; both run the agents on the Codex CLI with qwen, which on the cloud means a Linux Codex CLI installed by the build (`deploy_guide.en.md`, step 4). The full product on the cloud
+The tax computation (library, rules, optimizer) and the three agents are the same in both; both run the agents on the Codex CLI with qwen, which on the cloud means a Linux Codex CLI installed by the build. The full product on the cloud
 needs a larger Render plan.
 
 ## API

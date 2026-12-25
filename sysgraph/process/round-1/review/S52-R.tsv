@@ -1,0 +1,165 @@
+n	src	type	dst	callee_depth	callee_that_holds_it	cut	where
+1	sym:optimization/tools/optimize.py::Optimizer.run	writes	pat:cases/<case>/intake/products/<run>/transfers/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2409
+2	sym:optimization/tools/optimize.py::Optimizer.evaluate	writes	pat:cases/<case>/intake/products/<run>/gap.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2741
+3	sym:optimization/tools/optimize.py::Optimizer.evaluate	writes	pat:cases/<case>/intake/products/<run>/requirements/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2741
+4	sym:optimization/tools/optimize.py::Optimizer.run	writes	pat:cases/<case>/intake/products/<run>/brief.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2416
+5	sym:optimization/tools/optimize.py::Optimizer.products	writes	pat:cases/<case>/intake/products/<run>/penalty/<id>.json	2	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/optimize.py:2489
+6	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/gap.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:156
+7	sym:optimization/tools/mcp_server.py::State.run	reads	file:database/param.csv	3	sym:optimization/tools/optimize.py::Optimizer.candidate_hops	cut	optimization/tools/mcp_server.py:143
+8	sym:optimization/tools/optimize.py::Optimizer.products	writes	pat:cases/<case>/intake/products/<run>/hops/<id>.json	2	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/optimize.py:2489
+9	sym:optimization/tools/savings_map.py::main	reads	file:database/jurisdiction.csv	2	sym:optimization/tools/savings_map.py::standard_input	cut	optimization/tools/savings_map.py:79
+10	sym:optimization/tools/check.py::run_tests	reads	pat:cases/<case>/intake/products/<run>/tax.json	2	sym:optimization/tools/relocate.py::study		optimization/tools/check.py:324
+11	sym:rule/tools/build.py::main	writes	file:rule/rule.sqlite	1	sym:rule/tools/build.py::write_sqlite		rule/tools/build.py:441
+12	sym:optimization/tools/mcp_server.py::State.evaluate	writes	pat:cases/<case>/intake/products/<run>/branches.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/mcp_server.py:176
+13	sym:optimization/tools/optimize.py::main	writes	pat:cases/<case>/intake/products/<run>/paths.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/optimize.py:2815
+14	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/relocation/<id>/	2	sym:optimization/tools/relocate.py::study		optimization/tools/mcp_server.py:156
+15	sym:optimization/tools/optimize.py::Optimizer.run	writes	pat:cases/<case>/intake/products/<run>/requirements/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2409
+16	sym:optimization/tools/optimize.py::Optimizer.products	writes	pat:cases/<case>/intake/products/<run>/ranking.json	2	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/optimize.py:2474
+17	sym:optimization/tools/optimize.py::Optimizer.evaluate	writes	pat:cases/<case>/intake/products/<run>/ranking.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2741
+18	sym:optimization/tools/optimize.py::Optimizer.__init__	reads	file:optimization/move.csv	1	sym:optimization/tools/optimize.py::load_moves		optimization/tools/optimize.py:280
+19	sym:optimization/tools/optimize.py::Optimizer.products	writes	pat:cases/<case>/intake/products/<run>/tax.json	2	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/optimize.py:2473
+20	sym:optimization/tools/optimize.py::Optimizer.products	writes	pat:cases/<case>/intake/products/<run>/brief.json	2	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/optimize.py:2502
+21	sym:optimization/tools/optimize.py::Optimizer.evaluate	writes	pat:cases/<case>/intake/products/<run>/scenarios.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2741
+22	sym:optimization/tools/mcp_server.py::State.evaluate	writes	pat:cases/<case>/intake/products/<run>/transfers/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/mcp_server.py:176
+23	sym:optimization/tools/relocate.py::study	reads	file:rule/rule.csv	2	sym:optimization/tools/optimize.py::Optimizer.one_off		optimization/tools/relocate.py:244
+24	sym:optimization/tools/mcp_server.py::State.evaluate	writes	pat:cases/<case>/intake/products/<run>/version.json	2	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/mcp_server.py:176
+25	sym:optimization/tools/mcp_server.py::State.evaluate	writes	pat:cases/<case>/intake/products/<run>/gap.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/mcp_server.py:176
+26	sym:optimization/tools/mcp_server.py::State.evaluate	reads	pat:cases/<case>/intake/products/<run>/tax.json	5	sym:optimization/tools/relocate.py::study		optimization/tools/mcp_server.py:181
+27	sym:rule/tools/build.py::main	reads	file:rule/variable.csv	1	sym:rule/tools/eval.py::RuleSet		rule/tools/build.py:441
+28	sym:optimization/tools/optimize.py::Optimizer.evaluate	writes	pat:cases/<case>/intake/products/<run>/transfers/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2741
+29	sym:optimization/tools/mcp_server.py::State.evaluate	writes	pat:cases/<case>/intake/products/<run>/requirements/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/mcp_server.py:176
+30	sym:optimization/tools/mcp_server.py::State.evaluate	writes	pat:cases/<case>/intake/products/<run>/open_items.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/mcp_server.py:176
+31	sym:optimization/tools/mcp_server.py::State.evaluate	writes	pat:cases/<case>/intake/products/<run>/hops/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/mcp_server.py:176
+32	sym:optimization/tools/optimize.py::main	writes	pat:cases/<case>/intake/products/<run>/fx.json	2	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2815
+33	sym:optimization/tools/optimize.py::main	writes	pat:cases/<case>/intake/products/<run>/variants.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/optimize.py:2815
+34	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/scenarios.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:156
+35	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/deltas.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:156
+36	sym:optimization/tools/optimize.py::Optimizer.products	writes	pat:cases/<case>/intake/products/<run>/labels.json	2	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/optimize.py:2465
+37	sym:optimization/tools/optimize.py::Optimizer.one_off	reads	file:rule/rule.csv	1	sym:optimization/tools/optimize.py::Optimizer.exit_cost		optimization/tools/optimize.py:2067
+38	sym:optimization/tools/optimize.py::Optimizer.products	writes	pat:cases/<case>/intake/products/<run>/graph.json	2	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/optimize.py:2464
+39	sym:optimization/tools/mcp_server.py::State.evaluate	writes	pat:cases/<case>/intake/products/<run>/ranking.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/mcp_server.py:176
+40	sym:optimization/tools/mcp_server.py::State.version_of	reads	pat:cases/<case>/intake/products/<run>/version.json	1	sym:optimization/tools/mcp_server.py::State.stamp		optimization/tools/mcp_server.py:222
+41	sym:optimization/tools/optimize.py::Optimizer.run	writes	pat:cases/<case>/intake/products/<run>/edges/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2409
+42	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/transfers/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:156
+43	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/brief.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:156
+44	sym:optimization/tools/optimize.py::Optimizer.open_items	reads	file:database/jurisdiction.csv	1	sym:optimization/tools/optimize.py::Optimizer.client_name	cut	optimization/tools/optimize.py:2255
+45	sym:optimization/tools/optimize.py::main	writes	pat:cases/<case>/intake/products/<run>/hops/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/optimize.py:2815
+46	sym:optimization/tools/optimize.py::main	writes	pat:cases/<case>/intake/products/<run>/scenarios.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/optimize.py:2815
+47	sym:optimization/tools/optimize.py::Optimizer.evaluate	writes	pat:cases/<case>/intake/products/<run>/tax.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2741
+48	sym:optimization/tools/optimize.py::main	reads	pat:cases/<case>/intake/products/<run>/graph.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/optimize.py:2817
+49	sym:rule/tools/eval.py::treaty_rate	reads	file:database/param.csv	1	sym:rule/tools/eval.py::RuleSet.pvalue	cut	rule/tools/eval.py:587
+50	sym:optimization/tools/optimize.py::Optimizer.products	writes	pat:cases/<case>/intake/products/<run>/gap.json	2	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/optimize.py:2481
+51	sym:rule/tools/trace.py::Tracer.trace_item	reads	file:database/doc.csv	1	sym:rule/tools/trace.py::Tracer.check_cite	cut	rule/tools/trace.py:130
+52	sym:optimization/tools/optimize.py::Optimizer.exit_cost	reads	file:database/param.csv	1	sym:rule/tools/eval.py::RuleSet.pvalue	cut	optimization/tools/optimize.py:725
+53	sym:optimization/tools/optimize.py::Optimizer.products	writes	pat:cases/<case>/intake/products/<run>/premises.json	2	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/optimize.py:2495
+54	sym:optimization/tools/check.py::run_tests	reads	pat:cases/<case>/intake/products/<run>/brief.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/check.py:349
+55	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/conduct/<name>/	3	sym:optimization/tools/optimize.py::Optimizer.conduct_runs		optimization/tools/mcp_server.py:156
+56	sym:optimization/tools/optimize.py::Optimizer.run	writes	pat:cases/<case>/intake/products/<run>/open_items.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2409
+57	sym:optimization/tools/optimize.py::main	reads	pat:cases/<case>/intake/products/<run>/paths.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/optimize.py:2818
+58	sym:optimization/tools/optimize.py::Optimizer.run	writes	pat:cases/<case>/intake/products/<run>/labels.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2409
+59	sym:optimization/tools/optimize.py::Optimizer.evaluate	writes	pat:cases/<case>/intake/products/<run>/paths.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2741
+60	sym:optimization/tools/optimize.py::Optimizer.products	writes	pat:cases/<case>/intake/products/<run>/deltas.json	2	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/optimize.py:2475
+61	sym:optimization/tools/mcp_server.py::State.evaluate	writes	pat:cases/<case>/intake/products/<run>/deltas.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/mcp_server.py:176
+62	sym:optimization/tools/optimize.py::Optimizer.candidate_hops	reads	file:database/param.csv	1	sym:optimization/tools/optimize.py::Optimizer.owner_safe_harbour	cut	optimization/tools/optimize.py:1167
+63	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/fx.json	2	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/mcp_server.py:156
+64	sym:optimization/tools/optimize.py::main	writes	pat:cases/<case>/intake/products/<run>/branches.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/optimize.py:2815
+65	sym:optimization/tools/optimize.py::Optimizer.run	writes	pat:cases/<case>/intake/products/<run>/tax.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2409
+66	sym:rule/tools/query.py::Query.expand	reads	file:database/param.csv	1	sym:rule/tools/query.py::Query.operand	cut	rule/tools/query.py:83
+67	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/input.json	2	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/mcp_server.py:156
+68	sym:optimization/tools/optimize.py::Optimizer.past_one	reads	file:rule/predicate.csv	2	sym:optimization/tools/optimize.py::Optimizer.fav		optimization/tools/optimize.py:1626
+69	sym:optimization/tools/fx.py::fetch	reads	env:bot_api_key	1	sym:optimization/tools/fx.py::bot_reference		optimization/tools/fx.py:243
+70	sym:optimization/tools/optimize.py::Optimizer.products	writes	pat:cases/<case>/intake/products/<run>/edges/<id>.json	2	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/optimize.py:2489
+71	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/labels.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:156
+72	sym:rule/tools/eval.py::Context.eval	reads	file:database/param.csv	2	sym:rule/tools/eval.py::RuleSet.pvalue	cut	rule/tools/eval.py:212
+73	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/edges/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:156
+74	sym:optimization/tools/optimize.py::Optimizer.run	writes	pat:cases/<case>/intake/products/<run>/sequence.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2409
+75	sym:optimization/tools/optimize.py::Optimizer.evaluate	writes	pat:cases/<case>/intake/products/<run>/variants.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2741
+76	sym:optimization/tools/optimize.py::Optimizer.evaluate	writes	pat:cases/<case>/intake/products/<run>/branches.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2741
+77	sym:optimization/tools/optimize.py::main	writes	pat:cases/<case>/intake/products/<run>/deltas.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/optimize.py:2815
+78	sym:optimization/tools/mcp_server.py::State.evaluate	reads	pat:cases/<case>/intake/products/<run>/paths.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/mcp_server.py:179
+79	sym:optimization/tools/optimize.py::main	writes	pat:cases/<case>/intake/products/<run>/transfers/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/optimize.py:2815
+80	sym:rule/tools/build.py::main	writes	file:rule/STATUS.md	1	sym:rule/tools/build.py::write_status		rule/tools/build.py:441
+81	sym:optimization/tools/optimize.py::Optimizer.run	writes	pat:cases/<case>/intake/products/<run>/paths.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2409
+82	sym:optimization/tools/optimize.py::main	writes	pat:cases/<case>/intake/products/<run>/penalty/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/optimize.py:2815
+83	sym:optimization/tools/optimize.py::diff	reads	pat:cases/<case>/intake/products/<run>/tax.json	1	sym:optimization/tools/optimize.py::branch_keys		optimization/tools/optimize.py:2761
+84	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/requirements/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:156
+85	sym:optimization/tools/optimize.py::Optimizer.conduct_runs	reads	file:optimization/move.csv	2	sym:optimization/tools/optimize.py::Optimizer.build_graph		optimization/tools/optimize.py:2641
+86	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/premises.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:156
+87	sym:optimization/tools/optimize.py::Optimizer.evaluate	writes	pat:cases/<case>/intake/products/<run>/hops/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2741
+88	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/open_items.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:156
+89	sym:optimization/tools/optimize.py::main	writes	pat:cases/<case>/intake/products/<run>/open_items.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/optimize.py:2815
+90	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/tax.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:156
+91	sym:optimization/tools/optimize.py::Optimizer.products	writes	pat:cases/<case>/intake/products/<run>/branches.json	2	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/optimize.py:2472
+92	sym:optimization/tools/optimize.py::Optimizer.products	writes	pat:cases/<case>/intake/products/<run>/requirements/<id>.json	2	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/optimize.py:2485
+93	sym:optimization/tools/optimize.py::Optimizer.products	writes	pat:cases/<case>/intake/products/<run>/search.json	2	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/optimize.py:2469
+94	sym:optimization/tools/check.py::main	reads	file:optimization/optimization_test.csv	1	sym:optimization/tools/check.py::run_tests		optimization/tools/check.py:417
+95	sym:rule/tools/build.py::main	reads	file:rule/predicate.csv	1	sym:rule/tools/eval.py::RuleSet		rule/tools/build.py:441
+96	sym:optimization/tools/optimize.py::main	writes	pat:cases/<case>/intake/products/<run>/tax.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/optimize.py:2815
+97	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:148
+98	sym:optimization/tools/mcp_server.py::State.evaluate	writes	pat:cases/<case>/intake/products/<run>/tax.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/mcp_server.py:176
+99	sym:optimization/tools/optimize.py::Optimizer.evaluate	writes	pat:cases/<case>/intake/products/<run>/deltas.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2741
+100	sym:optimization/tools/mcp_server.py::State.evaluate	writes	pat:cases/<case>/intake/products/<run>/penalty/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/mcp_server.py:176
+101	sym:optimization/tools/optimize.py::Optimizer.run	writes	pat:cases/<case>/intake/products/<run>/deltas.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2409
+102	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/branches.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:156
+103	sym:optimization/tools/optimize.py::Optimizer.run	writes	pat:cases/<case>/intake/products/<run>/gap.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2409
+104	sym:optimization/tools/mcp_server.py::State.evaluate	writes	pat:cases/<case>/intake/products/<run>/paths.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/mcp_server.py:176
+105	sym:optimization/tools/optimize.py::Optimizer.run	reads	pat:cases/<case>/intake/products/<run>/brief.json	1	sym:optimization/tools/relocate.py::study		optimization/tools/optimize.py:2413
+106	sym:optimization/tools/check.py::main	reads	file:optimization/counterfactual_test.csv	1	sym:optimization/tools/check.py::run_tests		optimization/tools/check.py:419
+107	sym:optimization/tools/optimize.py::Optimizer.run	writes	pat:cases/<case>/intake/products/<run>/branches.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2409
+108	sym:optimization/tools/optimize.py::Optimizer.products	reads	file:optimization/examples/fx_case001.json	1	sym:optimization/tools/optimize.py::Optimizer.version		optimization/tools/optimize.py:2483
+109	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/sequence.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:156
+110	sym:optimization/tools/test_mcp_server.py::main	reads	pat:cases/<case>/intake/products/<run>/input.json	2	sym:optimization/tools/mcp_server.py::State.evaluate		optimization/tools/test_mcp_server.py:108
+111	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/variants.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:156
+112	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/version.json	2	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/mcp_server.py:156
+113	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/graph.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:156
+114	sym:optimization/tools/optimize.py::main	writes	pat:cases/<case>/intake/products/<run>/requirements/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/optimize.py:2821
+115	sym:optimization/tools/mcp_server.py::State.evaluate	writes	pat:cases/<case>/intake/products/<run>/scenarios.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/mcp_server.py:176
+116	sym:optimization/tools/optimize.py::main	writes	pat:cases/<case>/intake/products/<run>/input.json	2	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2815
+117	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/relocation.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:156
+118	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/ranking.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:156
+119	sym:optimization/tools/optimize.py::Optimizer.run	writes	pat:cases/<case>/intake/products/<run>/premises.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2409
+120	sym:optimization/tools/optimize.py::Optimizer.run	writes	pat:cases/<case>/intake/products/<run>/hops/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2409
+121	sym:optimization/tools/optimize.py::Optimizer.requirements	reads	file:rule/rule.csv	2	sym:rule/tools/rule_tool.py::RuleTool.rule_rows		optimization/tools/optimize.py:2105
+122	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/paths.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:156
+123	sym:optimization/tools/optimize.py::main	writes	pat:cases/<case>/intake/products/<run>/version.json	2	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2815
+124	sym:optimization/tools/optimize.py::Optimizer.products	writes	pat:cases/<case>/intake/products/<run>/sequence.json	2	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/optimize.py:2494
+125	sym:optimization/tools/optimize.py::Optimizer.run	writes	pat:cases/<case>/intake/products/<run>/graph.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2409
+126	sym:rule/tools/test_mcp_server.py::main	reads	file:rule/rule_test.csv	1	sym:rule/tools/query.py::Query.version		rule/tools/test_mcp_server.py:56
+127	sym:optimization/tools/optimize.py::Optimizer.products	writes	pat:cases/<case>/intake/products/<run>/transfers/<id>.json	2	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/optimize.py:2489
+128	sym:optimization/tools/optimize.py::Optimizer.run	writes	pat:cases/<case>/intake/products/<run>/scenarios.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2409
+129	sym:optimization/tools/mcp_server.py::State.evaluate	writes	pat:cases/<case>/intake/products/<run>/fx.json	2	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/mcp_server.py:176
+130	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/search.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:156
+131	sym:optimization/tools/relocate.py::study	reads	pat:cases/<case>/intake/products/<run>/brief.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/relocate.py:260
+132	sym:optimization/tools/mcp_server.py::State.run	reads	file:optimization/tools/optimize.py	3	sym:optimization/tools/optimize.py::Optimizer.version		optimization/tools/mcp_server.py:143
+133	sym:optimization/tools/mcp_server.py::State.run	reads	file:rule/rule.csv	2	sym:optimization/tools/relocate.py::study		optimization/tools/mcp_server.py:143
+134	sym:optimization/tools/test_mcp_server.py::main	reads	pat:cases/<case>/intake/products/<run>/deltas.json	2	sym:optimization/tools/mcp_server.py::State.deltas		optimization/tools/test_mcp_server.py:79
+135	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/past_payments.json	2	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/mcp_server.py:156
+136	sym:rule/tools/build.py::main	reads	file:rule/rule.csv	1	sym:rule/tools/eval.py::RuleSet		rule/tools/build.py:441
+137	sym:optimization/tools/mcp_server.py::State.validate_input	reads	file:optimization/examples/fx_case001.json	2	sym:optimization/tools/optimize.py::Optimizer.__init__		optimization/tools/mcp_server.py:131
+138	sym:rule/tools/build.py::main	reads	file:database/decision.csv	1	sym:rule/tools/build.py::check_rules	cut	rule/tools/build.py:451
+139	sym:optimization/tools/optimize.py::Optimizer.candidate_hops	reads	file:database/jurisdiction.csv	2	sym:optimization/tools/optimize.py::Optimizer.jur_ccy	cut	optimization/tools/optimize.py:1177
+140	sym:rule/tools/build.py::check_rules	reads	file:database/param.csv	2	sym:rule/tools/build.py::operand_type	cut	rule/tools/build.py:232
+141	sym:optimization/tools/optimize.py::Optimizer.run	writes	pat:cases/<case>/intake/products/<run>/search.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2409
+142	sym:optimization/tools/optimize.py::Optimizer.products	writes	pat:cases/<case>/intake/products/<run>/variants.json	2	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/optimize.py:2477
+143	sym:optimization/tools/optimize.py::Optimizer.evaluate	writes	pat:cases/<case>/intake/products/<run>/penalty/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2741
+144	sym:optimization/tools/optimize.py::main	writes	pat:cases/<case>/intake/products/<run>/gap.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/optimize.py:2815
+145	sym:optimization/tools/optimize.py::Optimizer.retention_hop	reads	file:rule/rule.csv	2	sym:optimization/tools/optimize.py::Optimizer.no_law		optimization/tools/optimize.py:632
+146	sym:optimization/tools/optimize.py::Optimizer.products	writes	pat:cases/<case>/intake/products/<run>/open_items.json	2	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/optimize.py:2479
+147	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/hops/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:156
+148	sym:optimization/tools/optimize.py::Optimizer.evaluate	writes	pat:cases/<case>/intake/products/<run>/open_items.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2741
+149	sym:optimization/tools/optimize.py::main	writes	pat:cases/<case>/intake/products/<run>/ranking.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/optimize.py:2815
+150	sym:optimization/tools/test_mcp_server.py::main	reads	pat:cases/<case>/intake/products/<run>/tax.json	2	sym:optimization/tools/mcp_server.py::State.evaluate		optimization/tools/test_mcp_server.py:80
+151	sym:optimization/tools/test_mcp_server.py::main	reads	pat:cases/<case>/intake/products/<run>/paths.json	2	sym:optimization/tools/mcp_server.py::State.evaluate		optimization/tools/test_mcp_server.py:107
+152	sym:optimization/tools/test_mcp_server.py::main	reads	pat:cases/<case>/intake/products/<run>/ranking.json	2	sym:optimization/tools/mcp_server.py::State.paths		optimization/tools/test_mcp_server.py:78
+153	sym:optimization/tools/optimize.py::Optimizer.run	writes	pat:cases/<case>/intake/products/<run>/ranking.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2409
+154	sym:optimization/tools/optimize.py::Optimizer.products	writes	pat:cases/<case>/intake/products/<run>/scenarios.json	2	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/optimize.py:2478
+155	sym:optimization/tools/optimize.py::Optimizer.products	writes	pat:cases/<case>/intake/products/<run>/paths.json	2	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/optimize.py:2471
+156	sym:rule/tools/build.py::main	reads	file:database/clause.csv	1	sym:rule/tools/build.py::check_decisions	cut	rule/tools/build.py:436
+157	sym:optimization/tools/optimize.py::Optimizer.candidate_hops	reads	file:rule/rule.csv	1	sym:optimization/tools/optimize.py::Optimizer.retention_hop		optimization/tools/optimize.py:1203
+158	sym:optimization/tools/mcp_server.py::State.evaluate	writes	pat:cases/<case>/intake/products/<run>/variants.json	1	sym:optimization/tools/optimize.py::Optimizer.evaluate		optimization/tools/mcp_server.py:176
+159	sym:optimization/tools/mcp_server.py::State.evaluate	writes	pat:cases/<case>/intake/products/<run>/input.json	2	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/mcp_server.py:176
+160	sym:rule/tools/eval.py::RuleSet.schedule	reads	file:database/param.csv	1	sym:rule/tools/eval.py::RuleSet.pvalue	cut	rule/tools/eval.py:91
+161	sym:optimization/tools/optimize.py::Optimizer.run	writes	pat:cases/<case>/intake/products/<run>/penalty/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2409
+162	sym:optimization/tools/mcp_server.py::State.run	writes	pat:cases/<case>/intake/products/<run>/penalty/<id>.json	1	sym:optimization/tools/optimize.py::Optimizer.run		optimization/tools/mcp_server.py:156
+163	sym:optimization/tools/optimize.py::Optimizer.open_items	reads	file:rule/rule.csv	1	sym:optimization/tools/optimize.py::Optimizer.flip_values		optimization/tools/optimize.py:2271
+164	sym:optimization/tools/optimize.py::Optimizer.run	writes	pat:cases/<case>/intake/products/<run>/variants.json	1	sym:optimization/tools/optimize.py::Optimizer.products		optimization/tools/optimize.py:2409

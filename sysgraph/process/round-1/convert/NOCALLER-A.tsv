@@ -1,0 +1,14 @@
+symbol	where	tested_or_checked
+sym:agent/tools/reasons.py::unchanged_from	agent/tools/reasons.py:206	
+sym:agent/tools/sections.py::scenario_words	agent/tools/sections.py:72	
+sym:agent/tools/test_codex.py::AdapterTests.test_argument_binding_and_optimizer_paths	agent/tools/test_codex.py:109	
+sym:agent/tools/test_codex.py::AdapterTests.test_concurrent_claude_overrides_do_not_change_shared_models	agent/tools/test_codex.py:117	
+sym:agent/tools/test_codex.py::AdapterTests.test_credentials_and_parent_identity_are_not_inherited	agent/tools/test_codex.py:84	
+sym:agent/tools/test_codex.py::AdapterTests.test_files_enforce_roles_and_resolved_paths	agent/tools/test_codex.py:93	
+sym:agent/tools/test_codex.py::AdapterTests.test_jsonl_success_and_failure	agent/tools/test_codex.py:22	
+sym:agent/tools/test_codex.py::AdapterTests.test_model_catalog_and_compaction	agent/tools/test_codex.py:33	
+sym:agent/tools/test_codex.py::AdapterTests.test_node_over_role_over_default	agent/tools/test_codex.py:76	
+sym:agent/tools/test_codex.py::AdapterTests.test_resume_fork_and_schema_commands	agent/tools/test_codex.py:45	
+sym:agent/tools/test_codex.py::AdapterTests.test_session_scope_and_fallbacks	agent/tools/test_codex.py:59	
+sym:agent/tools/test_codex.py::NativeTests.test_stdio_role_write_and_read_denial	agent/tools/test_codex.py:140	
+sym:agent/tools/test_orchestrate.py::fake_optimizer	agent/tools/test_orchestrate.py:84	

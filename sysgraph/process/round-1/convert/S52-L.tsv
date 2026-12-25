@@ -1,0 +1,21 @@
+src	type	dst	callee_depth	callee_that_holds_it	cut	where
+sym:database/tools/build.py::main	reads	file:database/superseded.csv	2	sym:database/tools/build.py::drop_superseded		database/tools/build.py:2254
+sym:database/tools/build.py::main	reads	set:database/ocr/**	3	sym:database/tools/build.py::ocr_pages		database/tools/build.py:2284
+sym:database/tools/build.py::main	reads	set:database/raw/**	1	sym:database/tools/build.py::check_docs		database/tools/build.py:2284
+sym:database/tools/build.py::slice_all	reads	set:database/raw/**	1	sym:database/tools/build.py::slice_doc		database/tools/build.py:2169
+sym:database/tools/build.py::to_text	reads	set:database/raw/**	1	sym:database/tools/build.py::ocr_pages		database/tools/build.py:278
+sym:database/tools/dbsource.py::Remote.clause	reads	ext:supabase	2	sym:database/tools/dbsource.py::Remote.meta		database/tools/dbsource.py:114
+sym:database/tools/dbsource.py::Remote.digest	reads	ext:supabase	3	sym:database/tools/dbsource.py::Remote.meta		database/tools/dbsource.py:186
+sym:database/tools/dbsource.py::Remote.rows	reads	ext:supabase	1	sym:database/tools/dbsource.py::Remote.object		database/tools/dbsource.py:95
+sym:database/tools/fetch.py::main	reads	file:database/doc.csv	1	sym:database/tools/fetch.py::save		database/tools/fetch.py:357
+sym:database/tools/mcp_server.py::Library.__init__	reads	file:database/clause.csv	1	sym:database/tools/mcp_server.py::Library._load_clauses		database/tools/mcp_server.py:67
+sym:database/tools/mcp_server.py::Library.absent	reads	file:database/decision.csv	1	sym:database/tools/mcp_server.py::Library._absent		database/tools/mcp_server.py:184
+sym:database/tools/mcp_server.py::Library.params_for	reads	file:database/decision.csv	1	sym:database/tools/mcp_server.py::Library._absent		database/tools/mcp_server.py:176
+sym:database/tools/ocr.py::main	reads	set:database/raw/**	1	sym:database/tools/ocr.py::ocr_doc		database/tools/ocr.py:101
+sym:database/tools/pull.py::main	reads	file:database/doc.csv	1	sym:database/tools/pull.py::update		database/tools/pull.py:328
+sym:database/tools/upload.py::main	reads	env:database_url	2	sym:database/tools/upload.py::generated_files		database/tools/upload.py:429
+sym:database/tools/upload.py::main	reads	env:supabase_key	2	sym:database/tools/upload.py::generated_files		database/tools/upload.py:430
+sym:database/tools/upload.py::main	reads	env:supabase_url	2	sym:database/tools/upload.py::generated_files		database/tools/upload.py:430
+sym:database/tools/upload.py::upload_all	reads	ext:supabase	1	sym:database/tools/upload.py::remote_columns		database/tools/upload.py:667
+sym:database/tools/upload.py::upload_all	writes	ext:supabase	1	sym:database/tools/upload.py::Bucket.delete		database/tools/upload.py:732
+sym:database/tools/upload.py::upload_jur	writes	ext:supabase	1	sym:database/tools/upload.py::Bucket.delete		database/tools/upload.py:571

@@ -1,0 +1,17 @@
+role,meaning
+code,Program source that is part of the system
+test,A test or check script
+spec,A specification or task sheet: the master text
+spec_translation,The translation of a spec
+doc,"README, guide, status or other documentation"
+memo,A memo or working note kept by the owner's decision
+prompt,An agent prompt or agent definition
+config,Configuration read by code or tools
+schema,A machine-readable schema
+table,"A data table: law content, tests, mappings, coverage lists"
+example,An example input
+expected,A recorded expected output
+asset,"An image, font, binary document or other static asset"
+lockfile,A dependency lock or pin file
+log,A session log or history record
+secret,"Holds credentials: existence only, never opened"

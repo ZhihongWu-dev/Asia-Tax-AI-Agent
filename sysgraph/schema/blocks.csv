@@ -1,0 +1,6 @@
+block,name,prefixes,note
+T,graph tools,sysgraph/,"The toolsmith: the build, the query tool, every mechanical dimension over the whole repository"
+L,library and export,database/;export/;.cache/,The law library (tracked reader side and the local-only collector kit) and the export
+R,"rule, optimization, validation",rule/;optimization/;validation/,"The rule layer, the optimizer and the hand calculation"
+A,agents and orchestration,agent/;.claude/;.codex/;.mcp.json;cases/,"The agents, their specs and prompts, orchestration, case and retrieval servers, report building, the runtime case folder"
+W,web apps and project level,apps/;case_end2end/;case_end2end_jp/;ui/;*,"The web host and UI, the end-to-end cases, and everything at the root: AGENTS.md, goals, requirements, conventions, environment (the catch-all block)"

@@ -1,0 +1,21 @@
+src	type	dst	callee_depth	callee_that_holds_it	cut	where
+sym:apps/api/atlas.py::clause	reads	file:database/doc.csv	1	sym:database/tools/mcp_server.py::Library.clause	cut	apps/api/atlas.py:252
+sym:apps/api/atlas.py::country	reads	file:database/doc.csv	1	sym:database/tools/mcp_server.py::Library.treaty	cut	apps/api/atlas.py:180
+sym:apps/api/atlas.py::country	reads	file:database/param.csv	1	sym:apps/api/atlas.py::pair_params	cut	apps/api/atlas.py:176
+sym:apps/api/server.py::ClaudeTurn.__init__	reads	env:qwen_key	1	sym:agent/tools/orchestrate.py::qwen_key		apps/api/server.py:251
+sym:apps/api/server.py::CodexTurn.outcome	writes	pat:cases/<case>/log/runs.jsonl	1	sym:agent/tools/orchestrate.py::log_row	cut	apps/api/server.py:224
+sym:apps/api/server.py::CodexTurn.payload	reads	pat:cases/<case>/log/runs/<id>-<node>.jsonl	1	sym:apps/api/feed.py::Tail.read	cut	apps/api/server.py:215
+sym:apps/api/server.py::blocks_of	reads	env:qwen_key	1	sym:agent/tools/orchestrate.py::qwen_key		apps/api/server.py:594
+sym:apps/api/server.py::client_prompt	writes	pat:cases/<case>/intake/documents/<name>	1	sym:agent/tools/case_server.py::Case.put_document	cut	apps/api/server.py:717
+sym:apps/api/server.py::client_prompt	writes	pat:cases/<case>/log/replaced/<id>-<name>	1	sym:apps/api/server.py::withdraw		apps/api/server.py:719
+sym:apps/api/server.py::create_case	writes	pat:cases/<case>/	1	sym:agent/tools/case_server.py::Case.case_new	cut	apps/api/server.py:659
+sym:apps/api/server.py::panel_state	reads	pat:cases/<case>/report/<run>/panel.json	1	sym:agent/tools/panel.py::view	cut	apps/api/server.py:977
+sym:apps/api/server.py::remove_document	writes	pat:cases/<case>/intake/documents/<name>	1	sym:agent/tools/case_server.py::Case.remove_document	cut	apps/api/server.py:949
+sym:apps/api/server.py::remove_document	writes	pat:cases/<case>/intake/withdrawn/<name>	1	sym:agent/tools/case_server.py::Case.remove_document	cut	apps/api/server.py:949
+sym:apps/api/server.py::send_message	writes	pat:cases/<case>/intake/dialogue.md	1	sym:agent/tools/case_server.py::Case.client_said	cut	apps/api/server.py:772
+sym:apps/api/server.py::send_message	writes	pat:cases/<case>/log/replaced/<id>-<name>	1	sym:apps/api/server.py::client_prompt		apps/api/server.py:829
+sym:apps/api/server.py::settle	reads	pat:cases/<case>/log/runs.jsonl	1	sym:agent/tools/orchestrate.py::last_stop	cut	apps/api/server.py:402
+sym:apps/api/server.py::snapshot	reads	pat:cases/<case>/report/<run>/panel.json	2	sym:apps/api/server.py::relay	cut	apps/api/server.py:626
+sym:apps/api/server.py::stop_run	writes	pat:cases/<case>/log/runs.jsonl	1	sym:agent/tools/orchestrate.py::log_row	cut	apps/api/server.py:938
+sym:apps/api/server.py::withdraw	writes	pat:cases/<case>/intake/documents/<name>	1	sym:agent/tools/case_server.py::Case.remove_document	cut	apps/api/server.py:736
+sym:apps/api/server.py::withdraw	writes	pat:cases/<case>/intake/withdrawn/<name>	1	sym:agent/tools/case_server.py::Case.remove_document	cut	apps/api/server.py:733

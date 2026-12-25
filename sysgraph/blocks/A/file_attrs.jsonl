@@ -1,0 +1,72 @@
+{"path": ".claude/agents.json", "role": "prompt", "generated": true, "note": "the three agent definitions in one JSON for headless Claude Code (--agents); written by make_agents.py"}
+{"path": ".claude/agents/analysis.md", "role": "prompt", "generated": true, "note": "Claude Code definition of the analysis agent: frontmatter (tools) and the prompt block(s) of agent/analysis_agent_spec.md; written by make_agents.py"}
+{"path": ".claude/agents/front.md", "role": "prompt", "generated": true, "note": "Claude Code definition of the front agent: frontmatter (tools) and the prompt block(s) of agent/front_agent_spec.md; written by make_agents.py"}
+{"path": ".claude/agents/review.md", "role": "prompt", "generated": true, "note": "Claude Code definition of the review agent: frontmatter (tools) and the prompt block(s) of agent/review_agent_spec.md; written by make_agents.py"}
+{"path": ".claude/mcp/analysis.json", "role": "config", "generated": true, "note": "the MCP servers the analysis agent is given on the Claude path (--mcp-config, --strict-mcp-config); cut out of .mcp.json by make_agents.py"}
+{"path": ".claude/mcp/front.json", "role": "config", "generated": true, "note": "the MCP servers the front agent is given on the Claude path (--mcp-config, --strict-mcp-config); cut out of .mcp.json by make_agents.py"}
+{"path": ".claude/mcp/review.json", "role": "config", "generated": true, "note": "the MCP servers the review agent is given on the Claude path (--mcp-config, --strict-mcp-config); cut out of .mcp.json by make_agents.py"}
+{"path": ".claude/settings.json", "role": "config", "generated": false, "note": "Claude Code project settings: the PreToolUse hook (guard_hook.py) and the PostToolUse hook (log_hook.py); maintained by hand (no code writes it)"}
+{"path": ".codex/README.md", "role": "doc", "generated": false, "note": "the Codex harness: how to run it, isolation, sessions, hooks, limits; parts are overtaken (it names a review_final node; two statements on the web host's harness disagree)"}
+{"path": ".codex/agents/analysis.md", "role": "prompt", "generated": true, "note": "Codex role instructions of the analysis agent as make_codex.py writes them; no code reads the file (the adapter builds the instructions at call time with make_codex.instruction)"}
+{"path": ".codex/agents/front.md", "role": "prompt", "generated": true, "note": "Codex role instructions of the front agent as make_codex.py writes them; no code reads the file (the adapter builds the instructions at call time with make_codex.instruction)"}
+{"path": ".codex/agents/review.md", "role": "prompt", "generated": true, "note": "Codex role instructions of the review agent as make_codex.py writes them; no code reads the file (the adapter builds the instructions at call time with make_codex.instruction)"}
+{"path": ".mcp.json", "role": "config", "generated": false, "note": "the project's master list of MCP servers (13 entries run from 5 modules); read by make_agents.py, codex_adapter.py and codex_mcp.py"}
+{"path": "agent/analysis_agent_spec.md", "role": "spec", "generated": false, "note": "specification of the analysis agent; its ```text block(s) are the agent's prompt (master since 2026-11-25)"}
+{"path": "agent/analysis_agent_spec.zh.md", "role": "spec_translation", "generated": false, "note": "Chinese translation of agent/analysis_agent_spec.md (the English file is the master since 2026-11-25)"}
+{"path": "agent/case_mcp_spec.md", "role": "spec", "generated": false, "note": "specification of the case server (tax-case): the case folder, the ledger, permissions, tools, hooks; later changes are appended as dated sections"}
+{"path": "agent/case_mcp_spec.zh.md", "role": "spec_translation", "generated": false, "note": "Chinese translation of agent/case_mcp_spec.md (the English file is the master since 2026-11-25)"}
+{"path": "agent/codex_model_catalog.json", "role": "config", "generated": false, "note": "model catalog for Codex (context window and reasoning levels of the qwen models); every generated config.toml points at it"}
+{"path": "agent/front_agent_spec.md", "role": "spec", "generated": false, "note": "specification of the front agent; its ```text block(s) are the agent's prompt (master since 2026-11-25)"}
+{"path": "agent/front_agent_spec.zh.md", "role": "spec_translation", "generated": false, "note": "Chinese translation of agent/front_agent_spec.md (the English file is the master since 2026-11-25)"}
+{"path": "agent/harness.gpt-luna.json", "role": "config", "generated": false, "note": "alternative harness configuration (GPT on the OpenAI endpoint); used only when TAX_HARNESS_CONFIG or --config names it"}
+{"path": "agent/harness.json", "role": "config", "generated": false, "note": "the default harness configuration: backend, provider, model, effort and timeout per role and node, Codex settings"}
+{"path": "agent/orchestration_cli_spec.md", "role": "spec", "generated": false, "note": "specification of the orchestration and the CLI: flow, stops, records, web host, previews, harness; later changes are appended as numbered sections (13 to 17 replace parts of 2 and 3)"}
+{"path": "agent/orchestration_cli_spec.zh.md", "role": "spec_translation", "generated": false, "note": "Chinese translation of agent/orchestration_cli_spec.md (the English file is the master since 2026-11-25)"}
+{"path": "agent/orchestration_graph.mmd", "role": "doc", "generated": true, "note": "Mermaid export of the flow graph, written by `orchestrate.py graph`; stale: it still shows the polish and review_final nodes removed on 2026-11-06 and no render node"}
+{"path": "agent/polish_agent_spec.md", "role": "spec", "generated": false, "note": "specification of the polish agent, superseded on 2026-11-06 (its own banner) and kept as history; the polish tools and server entries it names still exist for old cases"}
+{"path": "agent/polish_agent_spec.zh.md", "role": "spec_translation", "generated": false, "note": "Chinese translation of agent/polish_agent_spec.md (the English file is the master since 2026-11-25)"}
+{"path": "agent/retrieval_eval.md", "role": "doc", "generated": true, "note": "the result record of the retrieval evaluation of 2026-11-03, written whole by read_eval.py"}
+{"path": "agent/retrieval_settings.json", "role": "config", "generated": true, "note": "the retrieval switches the evaluation adopted; written by read_eval.py, read by read_core.py"}
+{"path": "agent/retrieval_spec.md", "role": "spec", "generated": false, "note": "specification of reading and retrieval (tax-read): indexes, tools, packs, provenance, evaluation"}
+{"path": "agent/retrieval_spec.zh.md", "role": "spec_translation", "generated": false, "note": "Chinese translation of agent/retrieval_spec.md (the English file is the master since 2026-11-25)"}
+{"path": "agent/review_agent_spec.md", "role": "spec", "generated": false, "note": "specification of the review agent; its ```text block(s) are the agent's prompt (master since 2026-11-25)"}
+{"path": "agent/review_agent_spec.zh.md", "role": "spec_translation", "generated": false, "note": "Chinese translation of agent/review_agent_spec.md (the English file is the master since 2026-11-25)"}
+{"path": "agent/run_codex.ps1", "role": "code", "generated": false, "note": "PowerShell entry point: orchestrate_codex.py with --harness codex"}
+{"path": "agent/schemas/analysis_reply.json", "role": "schema", "generated": false, "note": "JSON schema of the analysis node's final reply on the Codex path (--output-schema)"}
+{"path": "agent/schemas/review_reply.json", "role": "schema", "generated": false, "note": "JSON schema of a review node's final reply on the Codex path (--output-schema)"}
+{"path": "agent/tools/access.py", "role": "code", "generated": false, "note": "who may read what in a case folder: the one read allowlist shared by the guard hook, tax-files and tax-read"}
+{"path": "agent/tools/case_server.py", "role": "code", "generated": false, "note": "the tax-case MCP server: every write of an agent into a case, the round ledger, the status, the self-checks, the client copy and the PDF step"}
+{"path": "agent/tools/codex_adapter.py", "role": "code", "generated": false, "note": "runs one agent call on the Codex CLI: invocation home, config.toml, sessions, reply parsing"}
+{"path": "agent/tools/codex_files.py", "role": "code", "generated": false, "note": "the tax-files MCP server of the Codex path: controlled reads of the session's own case"}
+{"path": "agent/tools/codex_hook.py", "role": "code", "generated": false, "note": "Codex PreToolUse / PostToolUse hook: refuses built-in tools and reads outside the allowlist, logs each call"}
+{"path": "agent/tools/codex_mcp.py", "role": "code", "generated": false, "note": "starts one MCP server for a Codex session, bound to role, case and node, with an audit trail"}
+{"path": "agent/tools/doc_parse.py", "role": "code", "generated": false, "note": "parses a client document into pages and cells (text layer or OCR), cached by file hash"}
+{"path": "agent/tools/guard_hook.py", "role": "code", "generated": false, "note": "Claude Code PreToolUse hook: the read and write isolation of the case agents"}
+{"path": "agent/tools/harness.py", "role": "code", "generated": false, "note": "harness settings: which backend, provider and model a node runs on, the child environment, redaction"}
+{"path": "agent/tools/impact.py", "role": "code", "generated": false, "note": "what a new run changes against the last delivered edition: level, preview card, structure signatures"}
+{"path": "agent/tools/law_index.py", "role": "code", "generated": false, "note": "builds the law-library index of the retrieval layer (units, edges, FTS, BGE-M3 vectors)"}
+{"path": "agent/tools/log_hook.py", "role": "code", "generated": false, "note": "Claude Code PostToolUse hook: one line per tool call into the case's call log"}
+{"path": "agent/tools/make_agents.py", "role": "code", "generated": false, "note": "generates the Claude agent definitions and per-agent MCP configs from the agent specs and .mcp.json"}
+{"path": "agent/tools/make_codex.py", "role": "code", "generated": false, "note": "the Codex role instructions (computed at call time, and written to .codex/agents/)"}
+{"path": "agent/tools/mcp_call.py", "role": "code", "generated": false, "note": "calls one tool of one MCP server module in its own process (the program steps' way to the optimizer)"}
+{"path": "agent/tools/orchestrate.py", "role": "code", "generated": false, "note": "the orchestrator: the LangGraph flow, the program steps, the Claude Code calls, the CLI"}
+{"path": "agent/tools/orchestrate_codex.py", "role": "code", "generated": false, "note": "the same flow with a harness selector: each agent call on Codex or Claude as configured"}
+{"path": "agent/tools/pack.py", "role": "code", "generated": false, "note": "the prefetch pack of a node and the file inventory for the task text"}
+{"path": "agent/tools/panel.py", "role": "code", "generated": false, "note": "the report as blocks: the program's parts, the checks of the agent's blocks, the rendering of briefing.md and panel.json"}
+{"path": "agent/tools/read_core.py", "role": "code", "generated": false, "note": "the retrieval service's core (Reader): map, search, list, get, expand, ground, pack, cite_check"}
+{"path": "agent/tools/read_eval.py", "role": "code", "generated": false, "note": "evaluates the retrieval layer on golden sets and writes the result and the adopted switches (run on instruction only)"}
+{"path": "agent/tools/read_index.py", "role": "code", "generated": false, "note": "builds the products index of a run and the case-file index"}
+{"path": "agent/tools/read_server.py", "role": "code", "generated": false, "note": "the tax-read MCP server: registers the Reader's tools for one identity"}
+{"path": "agent/tools/reasons.py", "role": "code", "generated": false, "note": "the legal-reasoning extract for the second review lane and its checklist rules"}
+{"path": "agent/tools/render_pdf.py", "role": "code", "generated": false, "note": "typesets the client copy (Markdown) into the PDF with xelatex"}
+{"path": "agent/tools/report_form.py", "role": "code", "generated": false, "note": "the form of the client copy: title, flowchart and tables in place, word counts and limits"}
+{"path": "agent/tools/report_limits.json", "role": "config", "generated": false, "note": "word limits per part of the report and the render slack; read by report_form.py, hidden from the agents"}
+{"path": "agent/tools/report_words.json", "role": "config", "generated": false, "note": "word lists of the report checks (spoken lead-ins, optimizer vocabulary and the like); read by words.py"}
+{"path": "agent/tools/rerank.py", "role": "code", "generated": false, "note": "the local cross-encoder reranker (order only)"}
+{"path": "agent/tools/sections.py", "role": "code", "generated": false, "note": "the frame of a report from the products (names, tables, figures, flowchart) and the sectioned draft"}
+{"path": "agent/tools/test_case_server.py", "role": "test", "generated": false, "note": "construction checks of the case server, the log hook, the report checks and the PDF step (run by hand, `python agent/tools/test_case_server.py`)"}
+{"path": "agent/tools/test_codex.py", "role": "test", "generated": false, "note": "unit tests of the Codex harness: adapter, settings, file server, argument binding, native stdio servers"}
+{"path": "agent/tools/test_orchestrate.py", "role": "test", "generated": false, "note": "construction checks of the orchestrator with scripted agents: routing, stops, lock, limits"}
+{"path": "agent/tools/textutil.py", "role": "code", "generated": false, "note": "text helpers of the retrieval layer: unit splitting, FTS tokens, verbatim and tolerant anchoring"}
+{"path": "agent/tools/words.py", "role": "code", "generated": false, "note": "word counting and the word lists of the report checks"}
+{"path": "agent/备忘.md", "role": "memo", "generated": false, "note": "design memo of the agent layer (2026-10-31, 2026-11-01), in Chinese; 'not a specification'"}

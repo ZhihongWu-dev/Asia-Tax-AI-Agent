@@ -1,0 +1,32 @@
+n	src	type	dst	callee_depth	callee_that_holds_it	cut	where
+1	sym:apps/api/server.py::card_turn	writes	pat:cases/<case>/chat.json	1	sym:apps/api/server.py::ClaudeTurn.outcome		apps/api/server.py:467
+2	sym:apps/api/server.py::snapshot	reads	pat:cases/<case>/report/<run>/panel.json	2	sym:apps/api/server.py::relay	cut	apps/api/server.py:626
+3	sym:apps/api/atlas.py::clause	reads	file:database/doc.csv	1	sym:database/tools/mcp_server.py::Library.clause	cut	apps/api/atlas.py:252
+4	sym:apps/api/server.py::ClaudeTurn.outcome	writes	pat:cases/<case>/chat.json	1	sym:apps/api/server.py::save		apps/api/server.py:278
+5	sym:apps/api/server.py::settle	writes	pat:cases/<case>/chat.json	1	sym:apps/api/server.py::relay		apps/api/server.py:409
+6	sym:apps/api/server.py::send_message	writes	pat:cases/<case>/log/replaced/<id>-<name>	1	sym:apps/api/server.py::client_prompt		apps/api/server.py:829
+7	sym:apps/api/server.py::CodexTurn.outcome	writes	pat:cases/<case>/log/sessions/<name>/<node>.json	1	sym:agent/tools/codex_adapter.py::settle	cut	apps/api/server.py:222
+8	sym:apps/api/server.py::send_message	writes	pat:cases/<case>/intake/dialogue.md	2	sym:agent/tools/case_server.py::Case.dialogue_append	cut	apps/api/server.py:772
+9	sym:apps/api/server.py::send_message	writes	pat:cases/<case>/intake/prompt.md	1	sym:agent/tools/case_server.py::Case.client_said	cut	apps/api/server.py:772
+10	sym:apps/api/server.py::withdraw	writes	pat:cases/<case>/intake/documents/<name>	1	sym:agent/tools/case_server.py::Case.remove_document	cut	apps/api/server.py:736
+11	sym:apps/api/server.py::create_case	writes	pat:cases/<case>/chat.json	1	sym:apps/api/server.py::save		apps/api/server.py:662
+12	sym:apps/api/server.py::stopped_turn	writes	pat:cases/<case>/chat.json	1	sym:apps/api/server.py::save		apps/api/server.py:752
+13	sym:apps/api/server.py::CodexTurn.done	writes	pat:.codex/runtime/<case>/<agent>-<id>/config.toml	2	sym:agent/tools/codex_adapter.py::prepare	cut	apps/api/server.py:198
+14	sym:apps/api/server.py::stop_run	writes	pat:cases/<case>/log/runs.jsonl	1	sym:agent/tools/orchestrate.py::log_row	cut	apps/api/server.py:938
+15	sym:apps/api/server.py::blocks_of	reads	pat:cases/<case>/log/runs/<id>-<node>.jsonl	1	sym:apps/api/feed.py::Tail.read	cut	apps/api/server.py:592
+16	sym:apps/api/server.py::CodexTurn.__init__	writes	pat:.codex/runtime/<case>/<agent>-<id>/config.toml	2	sym:agent/tools/codex_adapter.py::prepare	cut	apps/api/server.py:164
+17	sym:apps/api/server.py::CodexTurn.done	writes	pat:cases/<case>/log/sessions/<name>/<node>.json	1	sym:agent/tools/codex_adapter.py::forget	cut	apps/api/server.py:197
+18	sym:apps/api/server.py::client_prompt	writes	pat:cases/<case>/log/replaced/<id>-<name>	1	sym:apps/api/server.py::withdraw		apps/api/server.py:719
+19	sym:apps/api/server.py::start_run	writes	pat:cases/<case>/chat.json	1	sym:apps/api/server.py::save		apps/api/server.py:481
+20	sym:apps/api/server.py::remove_document	writes	pat:cases/<case>/chat.json	1	sym:apps/api/server.py::save		apps/api/server.py:956
+21	sym:apps/api/server.py::CodexTurn.payload	reads	pat:cases/<case>/log/runs/<id>-<node>.jsonl	1	sym:apps/api/feed.py::Tail.read	cut	apps/api/server.py:215
+22	sym:apps/api/server.py::organize	writes	pat:cases/<case>/chat.json	1	sym:apps/api/server.py::save		apps/api/server.py:697
+23	sym:apps/api/server.py::CodexTurn.done	writes	pat:.codex/runtime/<case>/<agent>-<id>/instructions.md	2	sym:agent/tools/codex_adapter.py::prepare	cut	apps/api/server.py:198
+24	sym:apps/api/server.py::send_message	writes	pat:cases/<case>/chat.json	1	sym:apps/api/server.py::ClaudeTurn.outcome		apps/api/server.py:830
+25	sym:apps/api/atlas.py::country	reads	file:database/param.csv	1	sym:apps/api/atlas.py::pair_params	cut	apps/api/atlas.py:176
+26	sym:apps/api/atlas.py::country	reads	file:database/doc.csv	1	sym:database/tools/mcp_server.py::Library.treaty	cut	apps/api/atlas.py:180
+27	sym:apps/api/server.py::relay	writes	pat:cases/<case>/chat.json	1	sym:apps/api/server.py::ClaudeTurn.outcome		apps/api/server.py:388
+28	sym:apps/api/server.py::client_prompt	reads	pat:cases/<case>/intake/documents/<name>	2	sym:agent/tools/case_server.py::Case.remove_document	cut	apps/api/server.py:721
+29	sym:apps/api/server.py::CodexTurn.__init__	writes	pat:.codex/runtime/<case>/<agent>-<id>/instructions.md	2	sym:agent/tools/codex_adapter.py::prepare	cut	apps/api/server.py:164
+30	sym:apps/api/server.py::CodexTurn.outcome	writes	pat:cases/<case>/log/runs.jsonl	1	sym:agent/tools/orchestrate.py::log_row	cut	apps/api/server.py:224
+31	sym:apps/api/server.py::client_prompt	writes	pat:cases/<case>/intake/documents/<name>	1	sym:agent/tools/case_server.py::Case.put_document	cut	apps/api/server.py:717

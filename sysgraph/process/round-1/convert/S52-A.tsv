@@ -1,0 +1,126 @@
+src	type	dst	callee_depth	callee_that_holds_it	cut	where
+file:agent/tools/orchestrate.py	writes	env:LANGSMITH_TRACING	2	sym:agent/tools/orchestrate.py::claude_env		agent/tools/orchestrate.py:29
+file:optimization/tools/mcp_server.py	reads	pat:cases/<case>/intake/run_input.json	3	sym:optimization/tools/mcp_server.py::State.run	cut	agent/tools/orchestrate.py:577
+sym:agent/tools/case_server.py::Case.after_block	reads	pat:cases/<case>/report/<run>/blocks/<name>.<ext>	1	sym:agent/tools/panel.py::build		agent/tools/case_server.py:852
+sym:agent/tools/case_server.py::Case.after_block	writes	pat:cases/<case>/report/<run>/briefing.md	1	sym:agent/tools/panel.py::build		agent/tools/case_server.py:851
+sym:agent/tools/case_server.py::Case.after_block	writes	pat:cases/<case>/report/<run>/briefing.sources.json	1	sym:agent/tools/panel.py::build		agent/tools/case_server.py:851
+sym:agent/tools/case_server.py::Case.after_block	writes	pat:cases/<case>/report/<run>/panel.json	1	sym:agent/tools/panel.py::build		agent/tools/case_server.py:851
+sym:agent/tools/case_server.py::Case.apply_replacements	reads	pat:cases/<case>/report/<run>/briefing.md	1	sym:agent/tools/case_server.py::Case.block_replacements		agent/tools/case_server.py:1174
+sym:agent/tools/case_server.py::Case.apply_replacements	reads	pat:cases/<case>/report/<run>/review.md	1	sym:agent/tools/case_server.py::Case.block_replacements		agent/tools/case_server.py:1184
+sym:agent/tools/case_server.py::Case.apply_replacements	reads	pat:cases/<case>/report/<run>/review_legal.md	1	sym:agent/tools/case_server.py::Case.block_replacements		agent/tools/case_server.py:1184
+sym:agent/tools/case_server.py::Case.apply_replacements	writes	pat:cases/<case>/report/<run>/briefing.md	1	sym:agent/tools/case_server.py::Case.block_replacements		agent/tools/case_server.py:1174
+sym:agent/tools/case_server.py::Case.apply_replacements	writes	pat:cases/<case>/report/<run>/review.md	1	sym:agent/tools/case_server.py::Case.block_replacements		agent/tools/case_server.py:1211
+sym:agent/tools/case_server.py::Case.apply_replacements	writes	pat:cases/<case>/report/<run>/review_legal.md	1	sym:agent/tools/case_server.py::Case.block_replacements		agent/tools/case_server.py:1211
+sym:agent/tools/case_server.py::Case.block_replacements	writes	pat:cases/<case>/report/<run>/blocks/<name>.<ext>	2	sym:agent/tools/panel.py::replace_in_blocks		agent/tools/case_server.py:1231
+sym:agent/tools/case_server.py::Case.block_replacements	writes	pat:cases/<case>/report/<run>/briefing.md	1	sym:agent/tools/panel.py::build		agent/tools/case_server.py:1241
+sym:agent/tools/case_server.py::Case.block_replacements	writes	pat:cases/<case>/report/<run>/briefing.sources.json	1	sym:agent/tools/panel.py::build		agent/tools/case_server.py:1214
+sym:agent/tools/case_server.py::Case.block_replacements	writes	pat:cases/<case>/report/<run>/panel.json	1	sym:agent/tools/panel.py::build		agent/tools/case_server.py:1214
+sym:agent/tools/case_server.py::Case.case_new	writes	pat:cases/<case>/rounds.json	1	sym:agent/tools/case_server.py::Case.save_ledger		agent/tools/case_server.py:513
+sym:agent/tools/case_server.py::Case.client_said	writes	pat:cases/<case>/intake/dialogue.md	1	sym:agent/tools/case_server.py::Case.dialogue_append		agent/tools/case_server.py:715
+sym:agent/tools/case_server.py::Case.edit_block	writes	pat:cases/<case>/report/<run>/blocks/<name>.<ext>	2	sym:agent/tools/panel.py::write_block		agent/tools/case_server.py:844
+sym:agent/tools/case_server.py::Case.edit_report	writes	pat:cases/<case>/report/<run>/briefing.md	2	sym:agent/tools/case_server.py::Case.reassemble		agent/tools/case_server.py:778
+sym:agent/tools/case_server.py::Case.edit_section	reads	pat:cases/<case>/report/<run>/sections/	1	sym:agent/tools/case_server.py::Case.reassemble		agent/tools/case_server.py:923
+sym:agent/tools/case_server.py::Case.part_check	reads	pat:cases/<case>/report/<run>/frame/blocks/<name>.md	3	sym:agent/tools/report_form.py::counts_for		agent/tools/case_server.py:1487
+sym:agent/tools/case_server.py::Case.part_check	writes	pat:cases/<case>/log/word_counts.jsonl	1	sym:agent/tools/report_form.py::overruns		agent/tools/case_server.py:1483
+sym:agent/tools/case_server.py::Case.pending_return	reads	pat:cases/<case>/intake/review_intake.md	1	sym:agent/tools/case_server.py::Case.status		agent/tools/case_server.py:452
+sym:agent/tools/case_server.py::Case.pending_return	reads	pat:cases/<case>/report/<run>/review.md	1	sym:agent/tools/case_server.py::Case.status		agent/tools/case_server.py:463
+sym:agent/tools/case_server.py::Case.pending_return	reads	pat:cases/<case>/report/<run>/review_legal.md	1	sym:agent/tools/case_server.py::Case.status		agent/tools/case_server.py:463
+sym:agent/tools/case_server.py::Case.reassemble	reads	pat:cases/<case>/report/<run>/sections/	1	sym:agent/tools/sections.py::assemble		agent/tools/case_server.py:863
+sym:agent/tools/case_server.py::Case.reassemble	writes	pat:cases/<case>/report/<run>/briefing.md	1	sym:agent/tools/sections.py::assemble		agent/tools/case_server.py:865
+sym:agent/tools/case_server.py::Case.reassemble	writes	pat:cases/<case>/report/<run>/briefing.sources.json	1	sym:agent/tools/sections.py::assemble		agent/tools/case_server.py:865
+sym:agent/tools/case_server.py::Case.remove_document	writes	pat:cases/<case>/rounds.json	1	sym:agent/tools/case_server.py::Case.save_ledger		agent/tools/case_server.py:653
+sym:agent/tools/case_server.py::Case.render_pdf	reads	pat:cases/<case>/report/<run>/briefing.md	1	sym:agent/tools/case_server.py::Case.client_copy		agent/tools/case_server.py:1074
+sym:agent/tools/case_server.py::Case.report_check	reads	pat:cases/<case>/intake/products/<run>/brief.json	1	sym:agent/tools/impact.py::amounts_in	cut	agent/tools/case_server.py:1557
+sym:agent/tools/case_server.py::Case.report_check	reads	pat:cases/<case>/intake/products/<run>/past_payments.json	1	sym:agent/tools/impact.py::amounts_in	cut	agent/tools/case_server.py:1547
+sym:agent/tools/case_server.py::Case.report_check	reads	pat:cases/<case>/report/<run>/briefing.md	1	sym:agent/tools/case_server.py::Case.part_check		agent/tools/case_server.py:1520
+sym:agent/tools/case_server.py::Case.report_check	reads	pat:cases/<case>/report/<run>/briefing.polished.md	1	sym:agent/tools/case_server.py::Case.part_check		agent/tools/case_server.py:1519
+sym:agent/tools/case_server.py::Case.report_check	reads	pat:cases/<case>/report/<run>/briefing.polished.sources.json	1	sym:agent/tools/read_core.py::Reader.cite_check		agent/tools/case_server.py:1519
+sym:agent/tools/case_server.py::Case.report_check	reads	pat:cases/<case>/report/<run>/briefing.sources.json	1	sym:agent/tools/read_core.py::Reader.cite_check		agent/tools/case_server.py:1520
+sym:agent/tools/case_server.py::Case.report_check	reads	pat:cases/<case>/report/<run>/frame/blocks/<name>.md	1	sym:agent/tools/case_server.py::Case.part_check		agent/tools/case_server.py:1650
+sym:agent/tools/case_server.py::Case.report_check	reads	pat:cases/<case>/report/<run>/impact.json	4	sym:agent/tools/access.py::baseline_of		agent/tools/case_server.py:1590
+sym:agent/tools/case_server.py::Case.report_check	writes	pat:cases/<case>/log/word_counts.jsonl	1	sym:agent/tools/case_server.py::Case.part_check		agent/tools/case_server.py:1641
+sym:agent/tools/case_server.py::Case.round_new	writes	pat:cases/<case>/rounds.json	1	sym:agent/tools/case_server.py::Case.save_ledger		agent/tools/case_server.py:533
+sym:agent/tools/case_server.py::Case.round_revise	writes	pat:cases/<case>/rounds.json	1	sym:agent/tools/case_server.py::Case.save_ledger		agent/tools/case_server.py:544
+sym:agent/tools/case_server.py::Case.round_set_run	writes	pat:cases/<case>/rounds.json	1	sym:agent/tools/case_server.py::Case.save_ledger		agent/tools/case_server.py:560
+sym:agent/tools/case_server.py::Case.write_block	writes	pat:cases/<case>/report/<run>/blocks/<name>.<ext>	1	sym:agent/tools/panel.py::write_block		agent/tools/case_server.py:829
+sym:agent/tools/case_server.py::Case.write_intake	writes	pat:cases/<case>/rounds.json	1	sym:agent/tools/case_server.py::Case.save_ledger		agent/tools/case_server.py:625
+sym:agent/tools/case_server.py::Case.write_polished	reads	pat:cases/<case>/report/<run>/briefing.sources.json	1	sym:agent/tools/case_server.py::Case.status		agent/tools/case_server.py:1021
+sym:agent/tools/case_server.py::Case.write_report	writes	pat:cases/<case>/report/<run>/briefing.md	1	sym:agent/tools/case_server.py::Case.reassemble		agent/tools/case_server.py:973
+sym:agent/tools/case_server.py::Case.write_report	writes	pat:cases/<case>/report/<run>/briefing.sources.json	1	sym:agent/tools/case_server.py::Case.reassemble		agent/tools/case_server.py:973
+sym:agent/tools/case_server.py::Case.write_review	reads	pat:cases/<case>/report/<run>/briefing.md	1	sym:agent/tools/case_server.py::Case.status		agent/tools/case_server.py:1130
+sym:agent/tools/case_server.py::Case.write_review	writes	pat:cases/<case>/rounds.json	1	sym:agent/tools/case_server.py::Case.save_ledger		agent/tools/case_server.py:1142
+sym:agent/tools/codex_adapter.py::call_agent	writes	pat:cases/<case>/	1	sym:agent/tools/case_server.py::Case.case_new		agent/tools/codex_adapter.py:271
+sym:agent/tools/codex_adapter.py::call_agent	writes	pat:cases/<case>/log/runs.jsonl	1	sym:agent/tools/orchestrate.py::log_row		agent/tools/codex_adapter.py:315
+sym:agent/tools/codex_adapter.py::session_record	reads	pat:cases/<case>/rounds.json	4	sym:agent/tools/case_server.py::Case.load_ledger		agent/tools/codex_adapter.py:171
+sym:agent/tools/codex_files.py::Files.search	reads	pat:cases/<case>/	1	sym:agent/tools/codex_files.py::Files.list_files		agent/tools/codex_files.py:72
+sym:agent/tools/codex_hook.py::post	writes	pat:cases/<case>/log/calls.jsonl	1	sym:agent/tools/log_hook.py::main		agent/tools/codex_hook.py:54
+sym:agent/tools/law_index.py::build	reads	file:database/clause.csv	1	sym:agent/tools/law_index.py::fingerprint	cut	agent/tools/law_index.py:213
+sym:agent/tools/law_index.py::build	reads	file:database/decision.csv	1	sym:agent/tools/law_index.py::fingerprint	cut	agent/tools/law_index.py:269
+sym:agent/tools/law_index.py::build	reads	file:database/doc.csv	1	sym:agent/tools/law_index.py::fingerprint	cut	agent/tools/law_index.py:211
+sym:agent/tools/law_index.py::build	reads	file:database/param.csv	1	sym:agent/tools/law_index.py::fingerprint	cut	agent/tools/law_index.py:266
+sym:agent/tools/law_index.py::build	reads	file:rule/rule.csv	1	sym:agent/tools/law_index.py::fingerprint	cut	agent/tools/law_index.py:258
+sym:agent/tools/law_index.py::fingerprint	reads	ext:supabase	1	sym:database/tools/dbsource.py::Remote.digest		agent/tools/law_index.py:191
+sym:agent/tools/law_index.py::read_csv	reads	ext:supabase	1	sym:database/tools/dbsource.py::Remote.rows		agent/tools/law_index.py:62
+sym:agent/tools/orchestrate.py::agent_node	reads	pat:cases/<case>/intake/products/<run>/brief.json	2	sym:agent/tools/impact.py::amounts_in	cut	agent/tools/orchestrate.py:812
+sym:agent/tools/orchestrate.py::agent_node	reads	pat:cases/<case>/report/<run>/review.md	1	sym:agent/tools/orchestrate.py::asked_full		agent/tools/orchestrate.py:787
+sym:agent/tools/orchestrate.py::agent_node	reads	pat:cases/<case>/report/<run>/review_legal.md	1	sym:agent/tools/orchestrate.py::lane_prepare		agent/tools/orchestrate.py:787
+sym:agent/tools/orchestrate.py::call_agent	reads	pat:cases/<case>/log/runs/<id>-<node>.jsonl	1	sym:agent/tools/orchestrate_codex.py::install		agent/tools/orchestrate.py:286
+sym:agent/tools/orchestrate.py::call_agent	writes	pat:cases/<case>/log/runs/<id>-<node>.err	2	sym:agent/tools/codex_adapter.py::call_agent		agent/tools/orchestrate.py:280
+sym:agent/tools/orchestrate.py::call_agent	writes	pat:cases/<case>/log/runs/<id>-<node>.jsonl	2	sym:agent/tools/codex_adapter.py::call_agent		agent/tools/orchestrate.py:278
+sym:agent/tools/orchestrate.py::lane_prepare	reads	pat:cases/<case>/report/<run>/briefing.md	1	sym:agent/tools/reasons.py::build		agent/tools/orchestrate.py:647
+sym:agent/tools/orchestrate.py::lane_prepare	reads	pat:cases/<case>/report/<run>/review_legal.md	4	sym:agent/tools/access.py::denied		agent/tools/orchestrate.py:648
+sym:agent/tools/orchestrate.py::lane_prepare	writes	pat:cases/<case>/report/<run>/pack/legal_<name>.md	1	sym:agent/tools/reasons.py::build		agent/tools/orchestrate.py:660
+sym:agent/tools/orchestrate.py::library_stamp	reads	ext:supabase	1	sym:database/tools/dbsource.py::Remote.meta		agent/tools/orchestrate.py:968
+sym:agent/tools/orchestrate.py::light_intake	reads	pat:cases/<case>/log/reviewed/<node>/	1	sym:agent/tools/impact.py::intake_light		agent/tools/orchestrate.py:463
+sym:agent/tools/orchestrate.py::optimizer_run	writes	pat:cases/<case>/report/<run>/impact.json	1	sym:agent/tools/impact.py::impact		agent/tools/orchestrate.py:584
+sym:agent/tools/orchestrate.py::preview	reads	pat:cases/<case>/intake/answers.json	1	sym:agent/tools/orchestrate.py::run_input		agent/tools/orchestrate.py:1014
+sym:agent/tools/orchestrate.py::preview	reads	pat:cases/<case>/intake/run_input.json	1	sym:optimization/tools/mcp_server.py::State.run		agent/tools/orchestrate.py:1016
+sym:agent/tools/orchestrate.py::preview	writes	pat:cases/<case>/intake/products/<run>/update.json	1	sym:agent/tools/impact.py::card		agent/tools/orchestrate.py:1025
+sym:agent/tools/orchestrate.py::read_hint	writes	pat:cases/<case>/intake/index/pack/<node>.md	2	sym:agent/tools/pack.py::build		agent/tools/orchestrate.py:626
+sym:agent/tools/orchestrate.py::read_hint	writes	pat:cases/<case>/report/<run>/pack/<node>.md	2	sym:agent/tools/pack.py::build		agent/tools/orchestrate.py:626
+sym:agent/tools/orchestrate.py::render_node	writes	pat:cases/<case>/report/<run>/briefing.md	1	sym:agent/tools/case_server.py::Case.apply_replacements		agent/tools/orchestrate.py:901
+sym:agent/tools/orchestrate.py::render_node	writes	pat:cases/<case>/report/<run>/briefing.pdf	1	sym:agent/tools/case_server.py::Case.render_pdf		agent/tools/orchestrate.py:909
+sym:agent/tools/orchestrate.py::run_case	reads	pat:cases/<case>/rounds.json	4	sym:agent/tools/case_server.py::Case.load_ledger		agent/tools/orchestrate.py:972
+sym:agent/tools/orchestrate.py::sectioned_analysis	writes	pat:cases/<case>/report/<run>/frame/frame.md	1	sym:agent/tools/sections.py::build_frame		agent/tools/orchestrate.py:324
+sym:agent/tools/orchestrate.py::sectioned_analysis	writes	pat:cases/<case>/report/<run>/sections/	1	sym:agent/tools/sections.py::carry		agent/tools/orchestrate.py:332
+sym:agent/tools/orchestrate_codex.py::front	writes	pat:cases/<case>/intake/dialogue.md	1	sym:agent/tools/case_server.py::Case.client_said		agent/tools/orchestrate_codex.py:81
+sym:agent/tools/orchestrate_codex.py::install	reads	pat:cases/<case>/log/runs/<id>-<node>.jsonl	1	sym:agent/tools/codex_adapter.py::call_agent		agent/tools/orchestrate_codex.py:46
+sym:agent/tools/orchestrate_codex.py::install	writes	env:ANTHROPIC_AUTH_TOKEN	1	sym:agent/tools/orchestrate.py::claude_env		agent/tools/orchestrate_codex.py:27
+sym:agent/tools/orchestrate_codex.py::install	writes	env:ANTHROPIC_BASE_URL	1	sym:agent/tools/orchestrate.py::claude_env		agent/tools/orchestrate_codex.py:27
+sym:agent/tools/orchestrate_codex.py::install	writes	env:ANTHROPIC_MODEL	1	sym:agent/tools/orchestrate.py::claude_env		agent/tools/orchestrate_codex.py:27
+sym:agent/tools/orchestrate_codex.py::install	writes	env:ANTHROPIC_SMALL_FAST_MODEL	1	sym:agent/tools/orchestrate.py::claude_env		agent/tools/orchestrate_codex.py:27
+sym:agent/tools/orchestrate_codex.py::install	writes	env:CLAUDE_AGENT_NAME	1	sym:agent/tools/orchestrate.py::claude_env		agent/tools/orchestrate_codex.py:28
+sym:agent/tools/orchestrate_codex.py::install	writes	env:ENABLE_TOOL_SEARCH	1	sym:agent/tools/orchestrate.py::claude_env		agent/tools/orchestrate_codex.py:28
+sym:agent/tools/orchestrate_codex.py::install	writes	env:MCP_SERVER_CONNECTION_BATCH_SIZE	1	sym:agent/tools/orchestrate.py::claude_env		agent/tools/orchestrate_codex.py:28
+sym:agent/tools/orchestrate_codex.py::install	writes	pat:cases/<case>/log/runs.jsonl	1	sym:agent/tools/codex_adapter.py::call_agent		agent/tools/orchestrate_codex.py:51
+sym:agent/tools/pack.py::build	reads	pat:cases/<case>/intake/handoff.md	2	sym:agent/tools/read_index.py::build_case		agent/tools/pack.py:90
+sym:agent/tools/pack.py::build	reads	pat:cases/<case>/intake/index/case.sqlite	1	sym:agent/tools/read_core.py::Reader.casefile		agent/tools/pack.py:78
+sym:agent/tools/pack.py::build	reads	pat:cases/<case>/intake/products/<run>/index/records.sqlite	1	sym:agent/tools/read_core.py::Reader.products		agent/tools/pack.py:94
+sym:agent/tools/pack.py::build	reads	pat:cases/<case>/report/<run>/frame/names.json	2	sym:agent/tools/panel.py::Parts.__init__		agent/tools/pack.py:111
+sym:agent/tools/pack.py::build	reads	pat:database/index/law.sqlite	1	sym:agent/tools/read_core.py::Reader.map		agent/tools/pack.py:153
+sym:agent/tools/panel.py::build	reads	pat:cases/<case>/report/<run>/blocks/<name>.<ext>	1	sym:agent/tools/panel.py::read_block		agent/tools/panel.py:988
+sym:agent/tools/panel.py::figure_table	reads	pat:cases/<case>/intake/products/<run>/brief.json	2	sym:agent/tools/sections.py::baseline_cand	cut	agent/tools/panel.py:81
+sym:agent/tools/panel.py::figure_table	reads	pat:cases/<case>/intake/products/<run>/deltas.json	2	sym:agent/tools/sections.py::baseline_cand	cut	agent/tools/panel.py:101
+sym:agent/tools/panel.py::frame_extra	reads	pat:cases/<case>/intake/products/<run>/brief.json	1	sym:agent/tools/panel.py::figure_table	cut	agent/tools/panel.py:343
+sym:agent/tools/panel.py::replace_in_blocks	reads	pat:cases/<case>/report/<run>/blocks/<name>.<ext>	1	sym:agent/tools/panel.py::read_block		agent/tools/panel.py:1169
+sym:agent/tools/panel.py::replace_in_blocks	writes	pat:cases/<case>/report/<run>/blocks/<name>.<ext>	1	sym:agent/tools/panel.py::write_block		agent/tools/panel.py:1201
+sym:agent/tools/read_core.py::Reader.cite_check	reads	pat:cases/<case>/report/<run>/briefing.polished.sources.json	6	sym:agent/tools/read_index.py::report_sources		agent/tools/read_core.py:970
+sym:agent/tools/read_core.py::Reader.cite_check	reads	pat:cases/<case>/report/<run>/briefing.sources.json	6	sym:agent/tools/read_index.py::report_sources		agent/tools/read_core.py:970
+sym:agent/tools/read_core.py::Reader.map	reads	pat:database/index/law.sqlite	2	sym:agent/tools/read_index.py::build_products		agent/tools/read_core.py:252
+sym:agent/tools/read_core.py::Reader.products	reads	pat:cases/<case>/intake/products/<run>/version.json	2	sym:agent/tools/read_index.py::product_files	cut	agent/tools/read_core.py:175
+sym:agent/tools/read_core.py::Reader.ref_texts	reads	pat:cases/<case>/	1	sym:agent/tools/read_core.py::Reader.get		agent/tools/read_core.py:943
+sym:agent/tools/read_eval.py::case_sets	reads	pat:cases/<case>/intake/index/case.sqlite	1	sym:agent/tools/read_core.py::Reader.casefile		agent/tools/read_eval.py:133
+sym:agent/tools/read_eval.py::product_sets	reads	pat:cases/<case>/intake/products/<run>/index/records.sqlite	1	sym:agent/tools/read_core.py::Reader.products		agent/tools/read_eval.py:93
+sym:agent/tools/read_index.py::build_case	reads	pat:cases/<case>/intake/documents/<name>	1	sym:agent/tools/doc_parse.py::parse		agent/tools/read_index.py:572
+sym:agent/tools/read_index.py::build_case	reads	pat:cases/<case>/intake/index/parsed/<id>.json	1	sym:agent/tools/doc_parse.py::cached		agent/tools/read_index.py:576
+sym:agent/tools/read_server.py::main	reads	env:HF_HUB_OFFLINE	5	sym:agent/tools/read_core.py::Reader.dense_law		agent/tools/read_server.py:89
+sym:agent/tools/read_server.py::main	writes	env:HF_HUB_OFFLINE	5	sym:agent/tools/read_core.py::Reader.dense_law		agent/tools/read_server.py:89
+sym:agent/tools/reasons.py::build	reads	file:rule/decision.csv	1	sym:agent/tools/read_core.py::Reader.lib	cut	agent/tools/reasons.py:227
+sym:agent/tools/reasons.py::build	reads	pat:cases/<case>/intake/products/<run>/index/records.sqlite	1	sym:agent/tools/read_core.py::Reader.products		agent/tools/reasons.py:228
+sym:agent/tools/reasons.py::build	reads	pat:database/index/law.sqlite	1	sym:agent/tools/read_core.py::Reader.law		agent/tools/reasons.py:237
+sym:agent/tools/sections.py::build_frame	reads	pat:cases/<case>/intake/products/<run>/brief.json	1	sym:agent/tools/panel.py::frame_extra	cut	agent/tools/sections.py:339
+sym:agent/tools/sections.py::build_frame	reads	pat:cases/<case>/intake/products/<run>/deltas.json	1	sym:agent/tools/sections.py::baseline_cand	cut	agent/tools/sections.py:359
+sym:agent/tools/sections.py::build_frame	reads	pat:cases/<case>/intake/products/<run>/input.json	1	sym:agent/tools/sections.py::flow_spec	cut	agent/tools/sections.py:425
+sym:agent/tools/sections.py::build_frame	reads	pat:cases/<case>/intake/products/<run>/paths.json	1	sym:agent/tools/sections.py::flow_spec	cut	agent/tools/sections.py:360
+sym:agent/tools/sections.py::build_frame	reads	pat:cases/<case>/intake/products/<run>/tax.json	2	sym:agent/tools/panel.py::_assumed	cut	agent/tools/sections.py:339
+sym:agent/tools/sections.py::name_structures	reads	pat:cases/<case>/intake/products/<run>/brief.json	1	sym:agent/tools/sections.py::baseline_cand	cut	agent/tools/sections.py:124

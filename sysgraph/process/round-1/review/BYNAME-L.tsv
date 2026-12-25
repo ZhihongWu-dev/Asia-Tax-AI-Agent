@@ -1,0 +1,13 @@
+n	src	dst	where	count
+1	sym:database/tools/mcp_server.py::build_server	sym:database/tools/mcp_server.py::Library.decision	database/tools/mcp_server.py:287	1
+2	sym:database/tools/mcp_server.py::build_server	sym:database/tools/mcp_server.py::Library.absent	database/tools/mcp_server.py:267	1
+3	sym:database/tools/mcp_server.py::build_server	sym:database/tools/mcp_server.py::Library.treaty	database/tools/mcp_server.py:272	1
+4	sym:database/tools/mcp_server.py::build_server	sym:database/tools/mcp_server.py::Library.params_for	database/tools/mcp_server.py:262	1
+5	sym:database/tools/mcp_server.py::build_server	sym:database/tools/mcp_server.py::Library.doc	database/tools/mcp_server.py:252	1
+6	sym:database/tools/mcp_server.py::build_server	sym:database/tools/mcp_server.py::Library.clause	database/tools/mcp_server.py:247	1
+7	sym:database/tools/mcp_server.py::build_server	sym:database/tools/mcp_server.py::Library.param_history	database/tools/mcp_server.py:282	1
+8	sym:database/tools/mcp_server.py::build_server	sym:database/tools/mcp_server.py::Library.version_info	database/tools/mcp_server.py:297	1
+9	sym:database/tools/mcp_server.py::build_server	sym:database/tools/mcp_server.py::Library.jurisdictions	database/tools/mcp_server.py:277	1
+10	sym:database/tools/mcp_server.py::build_server	sym:database/tools/mcp_server.py::Library.find	database/tools/mcp_server.py:242	1
+11	sym:database/tools/mcp_server.py::build_server	sym:database/tools/mcp_server.py::Library.param	database/tools/mcp_server.py:257	1
+12	sym:database/tools/mcp_server.py::build_server	sym:database/tools/mcp_server.py::Library.blocked_docs	database/tools/mcp_server.py:292	1

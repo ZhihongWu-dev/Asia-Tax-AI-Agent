@@ -1,0 +1,13 @@
+rule,target,state,since,text
+scope.cloud-deployment,,not_maintained,2026-12-25,"The cloud deployment is not maintained: the system is kept for the local run and the Supabase library. The owner, 2026-12-25: 现在不用维护上云，及登陆、注册之类了，只需要维护本地和supabase数据库"
+scope.cloud-deployment,sec:README.md#local-and-cloud-editions,,,The section that describes the cloud edition (Render) beside the local one
+scope.cloud-deployment,env:site_url,,,The key of the environment template that holds the public address of the cloud edition (.env.example: Cloud only); no code reads it
+scope.accounts,,not_maintained,2026-12-25,"Accounts are not maintained: the sign-in page, sign-up, password recovery and e-mail confirmation. The local host has one local user and starts signed in. The owner, 2026-12-25: 现在不用维护上云，及登陆、注册之类了，只需要维护本地和supabase数据库"
+scope.accounts,file:apps/web/src/components/AuthPage.tsx,,,"The page for sign-in, sign-up, recovery and resend; the local host starts signed in (apps/api/server.py: signed_in = True), so it shows only after signing out"
+scope.accounts,api:POST /api/auth/callback,,,Called by the gate when an e-mail link returns (apps/web/src/auth.tsx); no server of the system declares it
+scope.accounts,api:POST /api/auth/resend,,,Called by the sign-in page to resend the confirmation e-mail; no server of the system declares it
+scope.accounts,api:POST /api/auth/password,,,Called by the sign-in page to set a new password; no server of the system declares it
+scope.accounts,api:POST /api/auth/signup,,,Called by the sign-in page in sign-up mode; no server of the system declares it
+scope.accounts,api:POST /api/auth/recover,,,Called by the sign-in page in recovery mode; no server of the system declares it
+scope.accounts,api:POST /api/auth/login,,,"The stub behind the sign-in page: its only caller is that page, it takes no credential, and the local host starts signed in"
+scope.accounts,api:POST /api/auth/logout,,,The stub behind the sign-out entry of the sidebar's account row: the local run reaches it only when the user signs out by hand

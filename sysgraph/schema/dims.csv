@@ -1,0 +1,9 @@
+dim,name,question_it_answers
+D1,structure,"Where does this live: repository, block, directory, file, symbol, section, table"
+D2,code,"Which code depends on which code: imports, calls, process launches, entry points"
+D3,data,"Who reads, writes, generates, configures and serves which file, table or runtime artefact"
+D4,governance,"Which spec, translation, house rule, requirement, decision or document is bound to what"
+D5,verification,"What tests or checks what, and what states the expected result"
+D6,runtime,"How the running system is wired: flows, agents, MCP servers and tools, HTTP endpoints, externals"
+D7,law content,"How the law content hangs together: jurisdiction, slot, document, parameter, rule, decision, variable"
+D8,history,Which files change together in git

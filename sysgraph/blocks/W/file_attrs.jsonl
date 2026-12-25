@@ -1,0 +1,84 @@
+{"path": ".env", "role": "secret", "generated": false, "note": "local-only; read by agent/tools/orchestrate.py and agent/tools/harness.py (qwen_key), database/tools/dbsource.py (library settings) and optimization/tools/fx.py (bot_api_key); template: .env.example (git grep, 2026-12-25)"}
+{"path": ".env.example", "role": "example", "generated": false, "note": "template of .env: names every key, values are placeholders; no code reads it (git grep). Its key site_url ('Cloud only') has no reader in this branch (git grep of site_url over *.py, *.ts, *.tsx, *.json, *.ps1, 2026-12-25), so it is no env node"}
+{"path": ".gitattributes", "role": "config", "generated": false, "note": "git: database/** is stored byte for byte"}
+{"path": ".gitignore", "role": "config", "generated": false, "note": "git: defines which files are outside the tracked universe"}
+{"path": ".node-version", "role": "config", "generated": false, "note": "pins Node 22.23.3 for version managers; no file of the repository mentions it (git grep)"}
+{"path": "AGENTS.md", "role": "doc", "generated": false, "note": "the house rules for anyone working in the repository: layout, environment, checks, conventions"}
+{"path": "README.md", "role": "doc", "generated": false, "note": "how to run the product, keys, agents and prompts, editions, the API table"}
+{"path": "apps/api/atlas.py", "role": "code", "generated": false, "note": "the tax graph pages of the host: rule layer and library loaded dynamically"}
+{"path": "apps/api/feed.py", "role": "code", "generated": false, "note": "reads an agent's event stream into what the page shows; removes paths and ids from client text"}
+{"path": "apps/api/locales/zh.json", "role": "config", "generated": false, "note": "locale resource: Chinese display strings of the atlas pages, read by atlas.py at import"}
+{"path": "apps/api/server.py", "role": "code", "generated": false, "note": "the web host (FastAPI): 21 routes, front turns, the orchestrator launch"}
+{"path": "apps/web/.gitignore", "role": "config", "generated": false, "note": "git: node_modules/, dist/, *.tsbuildinfo of the UI"}
+{"path": "apps/web/index.html", "role": "code", "generated": false, "note": "the HTML entry of the UI; loads /src/main.tsx"}
+{"path": "apps/web/package-lock.json", "role": "lockfile", "generated": true, "note": "npm lock file (lockfileVersion 3); written by npm, read by npm ci"}
+{"path": "apps/web/package.json", "role": "config", "generated": false, "note": "the UI package: npm scripts dev, build, preview; dependencies; Node engines"}
+{"path": "apps/web/public/THIRD_PARTY_NOTICES.txt", "role": "doc", "generated": false, "note": "licence notices of bundled third-party packages; a public file copied into the build"}
+{"path": "apps/web/src/App.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/api.ts", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/atlas.css", "role": "code", "generated": false, "note": "UI stylesheet, imported by the TypeScript sources"}
+{"path": "apps/web/src/attachments.ts", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/auth.css", "role": "code", "generated": false, "note": "UI stylesheet, imported by the TypeScript sources"}
+{"path": "apps/web/src/auth.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/chat-polish.css", "role": "code", "generated": false, "note": "UI stylesheet, imported by the TypeScript sources"}
+{"path": "apps/web/src/components/AnswerText.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/AuthPage.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/Brand.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/BrandLoader.css", "role": "code", "generated": false, "note": "UI stylesheet, imported by the TypeScript sources"}
+{"path": "apps/web/src/components/BrandLoader.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/ChatMenu.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/ClauseDialog.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/Composer.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/Conversation.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/CountryPage.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/DetailsPanel.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/FileWindow.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/Glossary.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/HintButton.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/ReportPanel.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/RunGraph.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/RunPanel.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/SearchView.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/Sidebar.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/TaxAtlas.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/ThoughtBlock.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/Welcome.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/atlasFormat.ts", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/atlasMap.ts", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/components/worldMap.ts", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/hooks/useOverlayFocus.ts", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/hooks/useRun.ts", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/hooks/useWorkspace.ts", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/locale.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/locales/errors.ts", "role": "code", "generated": false, "note": "locale resource as a TypeScript module: server error codes as English text"}
+{"path": "apps/web/src/locales/zh.ts", "role": "code", "generated": false, "note": "locale resource as a TypeScript module: Chinese for the English source strings"}
+{"path": "apps/web/src/main.tsx", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/src/report-panel.css", "role": "code", "generated": false, "note": "UI stylesheet, imported by the TypeScript sources"}
+{"path": "apps/web/src/run-panel.css", "role": "code", "generated": false, "note": "UI stylesheet, imported by the TypeScript sources"}
+{"path": "apps/web/src/styles.css", "role": "code", "generated": false, "note": "UI stylesheet, imported by the TypeScript sources"}
+{"path": "apps/web/src/vite-env.d.ts", "role": "code", "generated": false, "note": "TypeScript ambient declaration for Vite's client types"}
+{"path": "apps/web/src/workspace.ts", "role": "code", "generated": false, "note": "UI source (TypeScript, React)"}
+{"path": "apps/web/tsconfig.json", "role": "config", "generated": false, "note": "TypeScript compiler options; includes src and vite.config.ts"}
+{"path": "apps/web/vite.config.ts", "role": "config", "generated": false, "note": "Vite: React plugin, dev port 5173, /api proxied to the web host"}
+{"path": "case_end2end/README.md", "role": "doc", "generated": false, "note": "what the end-to-end case is, what the rule layer should give, how expected/ is regenerated"}
+{"path": "case_end2end/documents/manifest.csv", "role": "table", "generated": false, "note": "one row per document of the case: real or simulated, party, what it proves, variables"}
+{"path": "case_end2end/expected/eval_cn-hk_as_is.json", "role": "expected", "generated": true, "note": "recorded output of the rule layer on the facts of the case (case_end2end/README.md: 'expected/ is generated by')"}
+{"path": "case_end2end/expected/eval_cn-hk_as_is.txt", "role": "expected", "generated": true, "note": "recorded output of the rule layer on the facts of the case (case_end2end/README.md: 'expected/ is generated by')"}
+{"path": "case_end2end/expected/eval_cn-hk_bo_no.txt", "role": "expected", "generated": true, "note": "recorded output of the rule layer on the facts of the case (case_end2end/README.md: 'expected/ is generated by')"}
+{"path": "case_end2end/expected/eval_cn-hk_bo_yes_ppt_no.txt", "role": "expected", "generated": true, "note": "recorded output of the rule layer on the facts of the case (case_end2end/README.md: 'expected/ is generated by')"}
+{"path": "case_end2end/expected/eval_cn-hk_safe_harbour_parent.txt", "role": "expected", "generated": true, "note": "recorded output of the rule layer on the facts of the case (case_end2end/README.md: 'expected/ is generated by')"}
+{"path": "case_end2end/expected/eval_cn-sg_alternative_plan.txt", "role": "expected", "generated": true, "note": "recorded output of the rule layer on the facts of the case (case_end2end/README.md: 'expected/ is generated by')"}
+{"path": "case_end2end/expected/eval_hk-sg_onward.txt", "role": "expected", "generated": true, "note": "recorded output of the rule layer on the facts of the case (case_end2end/README.md: 'expected/ is generated by')"}
+{"path": "case_end2end/expected/judgment_points_cn-hk.json", "role": "expected", "generated": true, "note": "recorded output of the rule layer on the facts of the case (case_end2end/README.md: 'expected/ is generated by')"}
+{"path": "case_end2end/expected/trace_cn-hk_as_is.txt", "role": "expected", "generated": true, "note": "recorded output of the rule layer on the facts of the case (case_end2end/README.md: 'expected/ is generated by')"}
+{"path": "case_end2end/facts.json", "role": "expected", "generated": false, "note": "ground truth of the extraction stage: variable, value, source document and passage"}
+{"path": "case_end2end/prompt.md", "role": "example", "generated": false, "note": "the client's background text of the case (Chinese original and English rendering)"}
+{"path": "case_end2end_jp/README.md", "role": "doc", "generated": false, "note": "what the second end-to-end case (Japan to a Singapore individual) exercises"}
+{"path": "case_end2end_jp/facts.json", "role": "example", "generated": false, "note": "the ground truth a simulated client answers from in the second case (an input of a trial, not an output)"}
+{"path": "case_end2end_jp/prompt.md", "role": "example", "generated": false, "note": "the client's background text of the second case"}
+{"path": "goals.en.md", "role": "spec", "generated": false, "note": "the project goals: the master text every design is checked against"}
+{"path": "key.md", "role": "secret", "generated": false, "note": "local-only; the owner's list; no code reads it: git grep finds the name in .gitignore, AGENTS.md and agent/tools/test_codex.py (git grep, 2026-12-26), which names it as a path the file server must refuse"}
+{"path": "requirements.txt", "role": "lockfile", "generated": false, "note": "Python packages of the whole repository, pinned with ==; written by hand"}
+{"path": "ui/备忘.md", "role": "memo", "generated": false, "note": "design notes for the UI layer of 2026-10-31; 'not a spec' by its own words"}
+{"path": "临时方向.md", "role": "memo", "generated": false, "note": "the current working direction: the supervisor's points of 2026-11-19, their state, the agreed steps"}
+{"path": "目标.md", "role": "spec_translation", "generated": false, "note": "Chinese translation of goals.en.md"}

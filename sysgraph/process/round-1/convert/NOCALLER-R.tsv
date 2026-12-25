@@ -1,0 +1,5 @@
+symbol	where	tested_or_checked
+sym:optimization/tools/check.py::Checker.chain	optimization/tools/check.py:179	
+sym:optimization/tools/optimize.py::Optimizer.inserts	optimization/tools/optimize.py:1041	
+sym:optimization/tools/optimize.py::Optimizer.role_label	optimization/tools/optimize.py:1503	
+sym:rule/tools/common.py::Library.clause_label	rule/tools/common.py:372	

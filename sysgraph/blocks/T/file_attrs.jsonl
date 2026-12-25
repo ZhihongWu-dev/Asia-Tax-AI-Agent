@@ -1,0 +1,71 @@
+{"path": "sysgraph/tools/build.py", "role": "code", "generated": false, "note": "the build: runs the extractors, merges and validates the sources, writes or only checks"}
+{"path": "sysgraph/tools/query.py", "role": "code", "generated": false, "note": "the query tool over a snapshot: brief, impact, path, neighbors, sample, candidates, cut, stats"}
+{"path": "sysgraph/tools/sg_base.py", "role": "code", "generated": false, "note": "shared base: paths, the schema reader, the graph, guarded file reading, the readers of the source files, git"}
+{"path": "sysgraph/tools/sg_universe.py", "role": "code", "generated": false, "note": "the universe and D1: files, sets, local-only files, the directory tree, roles, coverage"}
+{"path": "sysgraph/tools/sg_python.py", "role": "code", "generated": false, "note": "Python by ast: symbols, imports, calls"}
+{"path": "sysgraph/tools/sg_text.py", "role": "code", "generated": false, "note": "TypeScript, Markdown sections, CSV and sqlite tables, section citations, path mentions, translation pairs"}
+{"path": "sysgraph/tools/sg_law.py", "role": "code", "generated": false, "note": "D7 law content from eight tables of the library and the rule layer, and the golden tests of the rules"}
+{"path": "sysgraph/tools/sg_history.py", "role": "code", "generated": false, "note": "D8: files that changed together in git"}
+{"path": "sysgraph/tools/sg_cand.py", "role": "code", "generated": false, "note": "the candidate lists, what accounts for each, the dismissals"}
+{"path": "sysgraph/tools/sg_curated.py", "role": "code", "generated": false, "note": "merge and validation of the curated sources: nodes, edges, evidence, cut edges and signatures, gates G4 to G7"}
+{"path": "sysgraph/tools/sg_scope.py", "role": "code", "generated": false, "note": "the scope rules of schema/scope.csv as conv nodes and governs edges"}
+{"path": "sysgraph/tools/sg_walk.py", "role": "code", "generated": false, "note": "the walks over the graph: what carries, what notifies, the direction of flow, the components"}
+{"path": "sysgraph/tools/sg_out.py", "role": "code", "generated": false, "note": "the output tables, the summary line and hash, STATUS.md"}
+{"path": "sysgraph/tools/selftest.py", "role": "test", "generated": false, "note": "the self-test: every check of the build made to fail once on a scratch copy of blocks/ and schema/"}
+{"path": "sysgraph/schema/dims.csv", "role": "schema", "generated": false, "note": "the eight dimensions"}
+{"path": "sysgraph/schema/node_kinds.csv", "role": "schema", "generated": false, "note": "the node kinds with their id forms"}
+{"path": "sysgraph/schema/edge_types.csv", "role": "schema", "generated": false, "note": "the edge types: dimension, what carries, what notifies, the direction of flow, the allowed ends"}
+{"path": "sysgraph/schema/roles.csv", "role": "schema", "generated": false, "note": "the file roles"}
+{"path": "sysgraph/schema/blocks.csv", "role": "schema", "generated": false, "note": "the partition into five blocks by path prefix"}
+{"path": "sysgraph/schema/scope.csv", "role": "table", "generated": false, "note": "the owner's scope rules and the nodes each binds: the supervisor's table"}
+{"path": "sysgraph/schema/waivers.csv", "role": "table", "generated": false, "note": "the unverified items the supervisor waived, each with its reason"}
+{"path": "sysgraph/blocks/T/sets.jsonl", "role": "table", "generated": false, "note": "curated source of block T: the sets it declares: homogeneous groups of files as one node"}
+{"path": "sysgraph/blocks/T/local_files.jsonl", "role": "table", "generated": false, "note": "curated source of block T: the local-only system files it declares"}
+{"path": "sysgraph/blocks/T/file_attrs.jsonl", "role": "table", "generated": false, "note": "curated source of block T: the role and the generated flag of every file of the block"}
+{"path": "sysgraph/blocks/T/nodes.jsonl", "role": "table", "generated": false, "note": "curated source of block T: its curated nodes, each with its evidence"}
+{"path": "sysgraph/blocks/T/edges.jsonl", "role": "table", "generated": false, "note": "curated source of block T: its curated edges, each with its evidence"}
+{"path": "sysgraph/blocks/T/dismissed.jsonl", "role": "table", "generated": false, "note": "curated source of block T: the candidates it dismisses and the stale mentions it explains, each with a reason"}
+{"path": "sysgraph/blocks/T/countersign.jsonl", "role": "table", "generated": false, "note": "curated source of block T: its signatures under the cut edges other blocks wrote"}
+{"path": "sysgraph/blocks/T/NOTES.md", "role": "doc", "generated": false, "note": "the notes of block T: the manual of the tools until the spec exists"}
+{"path": "sysgraph/blocks/L/sets.jsonl", "role": "table", "generated": false, "note": "curated source of block L: the sets it declares: homogeneous groups of files as one node"}
+{"path": "sysgraph/blocks/L/local_files.jsonl", "role": "table", "generated": false, "note": "curated source of block L: the local-only system files it declares"}
+{"path": "sysgraph/blocks/L/file_attrs.jsonl", "role": "table", "generated": false, "note": "curated source of block L: the role and the generated flag of every file of the block"}
+{"path": "sysgraph/blocks/L/nodes.jsonl", "role": "table", "generated": false, "note": "curated source of block L: its curated nodes, each with its evidence"}
+{"path": "sysgraph/blocks/L/edges.jsonl", "role": "table", "generated": false, "note": "curated source of block L: its curated edges, each with its evidence"}
+{"path": "sysgraph/blocks/L/dismissed.jsonl", "role": "table", "generated": false, "note": "curated source of block L: the candidates it dismisses and the stale mentions it explains, each with a reason"}
+{"path": "sysgraph/blocks/L/countersign.jsonl", "role": "table", "generated": false, "note": "curated source of block L: its signatures under the cut edges other blocks wrote"}
+{"path": "sysgraph/blocks/L/NOTES.md", "role": "doc", "generated": false, "note": "the notes of block L: the block in short, for the other builders"}
+{"path": "sysgraph/blocks/R/sets.jsonl", "role": "table", "generated": false, "note": "curated source of block R: the sets it declares: homogeneous groups of files as one node"}
+{"path": "sysgraph/blocks/R/local_files.jsonl", "role": "table", "generated": false, "note": "curated source of block R: the local-only system files it declares"}
+{"path": "sysgraph/blocks/R/file_attrs.jsonl", "role": "table", "generated": false, "note": "curated source of block R: the role and the generated flag of every file of the block"}
+{"path": "sysgraph/blocks/R/nodes.jsonl", "role": "table", "generated": false, "note": "curated source of block R: its curated nodes, each with its evidence"}
+{"path": "sysgraph/blocks/R/edges.jsonl", "role": "table", "generated": false, "note": "curated source of block R: its curated edges, each with its evidence"}
+{"path": "sysgraph/blocks/R/dismissed.jsonl", "role": "table", "generated": false, "note": "curated source of block R: the candidates it dismisses and the stale mentions it explains, each with a reason"}
+{"path": "sysgraph/blocks/R/countersign.jsonl", "role": "table", "generated": false, "note": "curated source of block R: its signatures under the cut edges other blocks wrote"}
+{"path": "sysgraph/blocks/R/NOTES.md", "role": "doc", "generated": false, "note": "the notes of block R: the block in short, for the other builders"}
+{"path": "sysgraph/blocks/A/sets.jsonl", "role": "table", "generated": false, "note": "curated source of block A: the sets it declares: homogeneous groups of files as one node"}
+{"path": "sysgraph/blocks/A/local_files.jsonl", "role": "table", "generated": false, "note": "curated source of block A: the local-only system files it declares"}
+{"path": "sysgraph/blocks/A/file_attrs.jsonl", "role": "table", "generated": false, "note": "curated source of block A: the role and the generated flag of every file of the block"}
+{"path": "sysgraph/blocks/A/nodes.jsonl", "role": "table", "generated": false, "note": "curated source of block A: its curated nodes, each with its evidence"}
+{"path": "sysgraph/blocks/A/edges.jsonl", "role": "table", "generated": false, "note": "curated source of block A: its curated edges, each with its evidence"}
+{"path": "sysgraph/blocks/A/dismissed.jsonl", "role": "table", "generated": false, "note": "curated source of block A: the candidates it dismisses and the stale mentions it explains, each with a reason"}
+{"path": "sysgraph/blocks/A/countersign.jsonl", "role": "table", "generated": false, "note": "curated source of block A: its signatures under the cut edges other blocks wrote"}
+{"path": "sysgraph/blocks/A/NOTES.md", "role": "doc", "generated": false, "note": "the notes of block A: the block in short, for the other builders"}
+{"path": "sysgraph/blocks/W/sets.jsonl", "role": "table", "generated": false, "note": "curated source of block W: the sets it declares: homogeneous groups of files as one node"}
+{"path": "sysgraph/blocks/W/local_files.jsonl", "role": "table", "generated": false, "note": "curated source of block W: the local-only system files it declares"}
+{"path": "sysgraph/blocks/W/file_attrs.jsonl", "role": "table", "generated": false, "note": "curated source of block W: the role and the generated flag of every file of the block"}
+{"path": "sysgraph/blocks/W/nodes.jsonl", "role": "table", "generated": false, "note": "curated source of block W: its curated nodes, each with its evidence"}
+{"path": "sysgraph/blocks/W/edges.jsonl", "role": "table", "generated": false, "note": "curated source of block W: its curated edges, each with its evidence"}
+{"path": "sysgraph/blocks/W/dismissed.jsonl", "role": "table", "generated": false, "note": "curated source of block W: the candidates it dismisses and the stale mentions it explains, each with a reason"}
+{"path": "sysgraph/blocks/W/countersign.jsonl", "role": "table", "generated": false, "note": "curated source of block W: its signatures under the cut edges other blocks wrote"}
+{"path": "sysgraph/blocks/W/NOTES.md", "role": "doc", "generated": false, "note": "the notes of block W: the block in short, for the other builders"}
+{"path": "sysgraph/out/nodes.csv", "role": "table", "generated": true, "note": "output of the full build: the published snapshot, never edited by hand"}
+{"path": "sysgraph/out/edges.csv", "role": "table", "generated": true, "note": "output of the full build: the published snapshot, never edited by hand"}
+{"path": "sysgraph/out/candidates.csv", "role": "table", "generated": true, "note": "output of the full build: the published snapshot, never edited by hand"}
+{"path": "sysgraph/out/cut.csv", "role": "table", "generated": true, "note": "output of the full build: the published snapshot, never edited by hand"}
+{"path": "sysgraph/out/violations.csv", "role": "table", "generated": true, "note": "output of the full build: the published snapshot, never edited by hand"}
+{"path": "sysgraph/STATUS.md", "role": "doc", "generated": true, "note": "output of the full build: the counts, the gates and the defects the graph shows"}
+{"path": "sysgraph/MAP.md", "role": "doc", "generated": true, "note": "output of the full build: the one-page map (blocks, kinds and types, entry points, the question table), at most 200 lines"}
+{"path": "sysgraph/tools/sg_map.py", "role": "code", "generated": false, "note": "MAP.md: the text the build writes beside STATUS.md"}
+{"path": "sysgraph/sysgraph_spec.md", "role": "spec", "generated": false, "note": "the durable spec of the graph and its tools (the master, English)"}
+{"path": "sysgraph/sysgraph_spec.zh.md", "role": "spec_translation", "generated": false, "note": "the Chinese translation of sysgraph_spec.md"}

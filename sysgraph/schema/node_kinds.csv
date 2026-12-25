@@ -1,0 +1,29 @@
+kind,id_form,source,definition
+repo,repo:.,mech,The repository root
+block,block:<T|L|R|A|W>,mech,One part of the partition (blocks.csv)
+dir,dir:<path>/,mech,A directory that holds at least one covered file
+file,file:<path>,mech+curated,"One file: every file of the universe that no set covers (mech), and every local-only system file its block declares in local_files.jsonl (curated)"
+set,set:<glob>,curated,"A homogeneous group of files treated as one node, declared in sets.jsonl with the reason; the build expands the glob and counts the members"
+pat,pat:<path with <placeholders>>,curated,"A kind of runtime artefact that is not in git: a file or folder the system writes or reads at run time (case files, products, caches, indexes, build outputs). Placeholders in angle brackets, e.g. pat:cases/<case>/intake/facts.json"
+sym,sym:<path>::<qualname>,mech,"A Python function, class or method (ast), or an exported TypeScript function or component"
+sec,sec:<path>#<anchor>,mech,"A section of a Markdown document: anchor = the section number when the heading starts with one (4.7a), else the heading slug"
+table,table:<path>[::<name>],mech,A CSV table (columns as attribute) or one table of a sqlite file
+cmd,cmd:<script path>[ <subcommand>] | cmd:npm:<script>@<dir>,curated,"A command-line entry point, with its argv form as attribute"
+mcp,mcp:<server name>,curated,"An MCP server as configured (.mcp.json, generated per-agent configs)"
+mcptool,mcptool:<module path>::<tool name>,curated,A tool that an MCP server module registers
+agent,agent:<name>,curated,One of the system's LLM agents
+flow,flow:<module stem>.<node>,curated,A node or state of an orchestration flow
+api,api:<METHOD> <route>,curated,"An HTTP endpoint that a server of the system offers (the web host, the library viewer); the server is the module of its handled_by edge. A route a client calls and no server declares is a node with attrs.declared=no (S22)"
+env,env:<NAME>,curated,"An environment variable or .env key: the name only, never a value. One the code reads, or one the environment template names though no code reads it"
+ext,ext:<slug>,curated,"An external program, network service or model endpoint the system calls (libraries are not ext nodes: requirements.txt and package.json are file nodes)"
+req,req:<path>#<item>,curated,"A requirement: a goal item, a supervisor request"
+conv,conv:<slug>,mech+curated,"A standing rule of the house: an AGENTS.md convention or a prohibition a spec states (curated), or a scope rule of the owner from schema/scope.csv (mech, id conv:scope.<name>, attrs state and since)"
+dec,dec:<slug>,curated,A dated design decision recorded in a spec or memo (optional kind)
+jur,jur:<code>,mech,A jurisdiction of the library
+slot,slot:<name>,mech,A slot of the rule layer's cell key
+lawdoc,lawdoc:<doc_id>,mech,A document of the library (database/doc.csv)
+param,param:<param_id>,mech,A parameter of the library (database/param.csv)
+rule,rule:<rule_id>,mech,A rule of the rule layer (rule/rule.csv)
+lawdec,lawdec:<id>,mech,An interpretation decision (rule/decision.csv)
+var,var:<name>,mech,A variable of the rule layer (rule/variable.csv)
+pred,pred:<key>,mech,A predicate of the rule layer (rule/predicate.csv): a judgment question with the clauses and variables of its factors

@@ -1,0 +1,7 @@
+src	type	dst	callee_depth	callee_that_holds_it	cut	where
+sym:sysgraph/tools/selftest.py::contract_cases	reads	file:sysgraph/schema/edge_types.csv	1	sym:sysgraph/tools/sg_base.py::Schema.__init__		sysgraph/tools/selftest.py:984
+sym:sysgraph/tools/selftest.py::schema_with	reads	file:sysgraph/schema/edge_types.csv	1	sym:sysgraph/tools/sg_base.py::Schema.__init__		sysgraph/tools/selftest.py:741
+sym:sysgraph/tools/sg_base.py::Schema.__init__	reads	file:sysgraph/schema/dims.csv	1	sym:sysgraph/tools/sg_base.py::Schema.check		sysgraph/tools/sg_base.py:118
+sym:sysgraph/tools/sg_curated.py::one_node	reads	file:sysgraph/schema/node_kinds.csv	1	sym:sysgraph/tools/sg_curated.py::id_problem		sysgraph/tools/sg_curated.py:164
+sym:sysgraph/tools/sg_law.py::load	reads	file:database/jurisdiction.csv	1	sym:sysgraph/tools/sg_law.py::Law.__init__	cut	sysgraph/tools/sg_law.py:82
+sym:sysgraph/tools/sg_walk.py::Walk.flow_steps	reads	file:sysgraph/schema/edge_types.csv	1	sym:sysgraph/tools/sg_walk.py::Walk.flow_end		sysgraph/tools/sg_walk.py:177

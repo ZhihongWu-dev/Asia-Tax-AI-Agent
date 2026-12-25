@@ -1,0 +1,2 @@
+{"path": ".env", "reason": "The keys the code reads at run time (git-ignored: .gitignore line 2). Secret: never opened; the key names come from .env.example and the code"}
+{"path": "key.md", "reason": "The owner's list of keys (git-ignored: .gitignore line 4; AGENTS.md, Environment). Secret: never opened"}

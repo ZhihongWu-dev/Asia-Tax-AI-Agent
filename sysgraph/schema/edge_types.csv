@@ -1,0 +1,43 @@
+type,dim,impact,notify,flow,source,src_kinds,dst_kinds,meaning
+contains,D1,none,none,none,mech,repo dir file set table pat sym sec,dir file set sym sec table rule param lawdoc lawdec var pred pat req,"The directory tree; a file contains its symbols, sections and tables; a class contains its methods; a section contains its subsections; a table contains the content nodes it holds; a pattern hangs under the nearest folder pattern that prefixes its path, or else under the nearest directory node that does"
+imports,D2,dst>src,none,src>dst,mech+curated,file,file,"src imports dst. Static imports: mech. importlib, sys.path tricks, dynamic loading: curated with attr dynamic=yes"
+calls,D2,dst>src,none,src>dst,mech+curated,sym file,sym,src calls dst. Resolved by ast inside the repository: mech (attr resolution=exact|name). A call the extractor cannot see (through a module or object handed over): curated with attr dynamic=yes
+invokes,D2,dst>src,none,src>dst,curated,file sym cmd,cmd file ext,"src starts dst as a process (subprocess, shell, npm script)"
+exposes,D2,src>dst,none,dst>src,curated,file sym,cmd mcptool api flow,"src is the code behind dst: an entry point (command, MCP tool, endpoint) or a node of a flow"
+reads,D3,dst>src,none,dst>src,curated,file sym cmd agent,file table set pat env ext dir,"src reads dst. dst may be a directory (the code takes whatever the folder holds) or an external store the system keeps data in; src may be an agent that reads a case file itself, under the allowlist"
+writes,D3,src>dst,none,src>dst,curated,file sym cmd,file table set pat env ext dir,"src writes into dst (appends or edits; several writers are possible): a file, a folder, an external store, or the environment key it sets"
+generates,D3,src>dst,none,src>dst,curated,file cmd,file table set pat,src produces dst entirely: dst is an output and is never edited by hand. Exactly one generator per artefact
+configures,D3,src>dst,none,src>dst,curated,file env,file sym cmd mcp agent flow api,src (a config file or key) sets how dst runs
+serves,D3,dst>src,none,dst>src,curated,api file,file set pat,src serves dst to a client (the endpoint depends on the artefact as a reader does)
+specifies,D4,none,both,none,curated,file sec,file sym table cmd mcp mcptool agent flow api pat set dir,src (a spec or one of its sections) states what dst must be or do
+implements,D4,none,both,none,mech,file sym,sec,src names the spec section dst in a comment or docstring
+translates,D4,none,both,none,mech+curated,file,file,"src is the master, dst its translation"
+governs,D4,none,src>dst,none,mech+curated,conv,*,"The house rule src constrains dst (a rule on a dir, set, folder pattern or file applies to everything inside). The scope rules of schema/scope.csv are written by the program (mech)"
+realised_by,D4,none,src>dst,none,curated,req,*,The requirement src is realised by dst (attr state=done|partial|open)
+decides,D4,none,src>dst,none,curated,dec,*,The decision src settles how dst is
+documents,D4,none,dst>src,none,curated,file sec,file dir cmd set pat mcp agent api env ext,"src (README, guide, memo, or a description held in code) describes how dst is used"
+refers_to,D4,none,dst>src,none,mech,file sec,file dir,src mentions the path of dst in its text (mentions of paths that do not exist are reported as stale)
+supersedes,D4,none,none,none,curated,file sec dec conv,file sec dec conv,src replaces dst
+mirrors,D4,none,both,none,curated,file sym sec conv dec pat,file sym sec conv dec pat,"src and dst state the same thing in two places and are kept consistent by hand (a copied constant, a rule restated, a hand-made copy or derivation of a file, a stand-in of a runtime file that a test builds): change one, check the other. Written once, from the side whose evidence names, restates or derives from the other"
+tests,D5,none,dst>src,none,mech+curated,file sym table cmd,file sym cmd table mcp mcptool api flow agent rule,"src tests dst: run src when dst changes. The golden tests of the rule layer by program (test_id = <rule_id>.<n>), everything else curated"
+checks,D5,none,dst>src,none,curated,cmd file sym,table file set conv pat,src validates the content of dst at build or run time
+expects,D5,none,both,none,curated,file table set,cmd file pat sym,src states the expected output of dst
+runs,D6,dst>src,none,src>dst,curated,flow cmd file sym api,agent cmd flow,src runs dst at run time
+flows_to,D6,none,none,src>dst,curated,flow,flow,A transition of the flow (attr condition): control passes from src to dst though no change is carried
+prompted_by,D6,dst>src,none,dst>src,curated,agent,file sec,"The agent src is prompted by dst (prompt, agent definition, spec handed over)"
+uses,D6,dst>src,none,src>dst,curated,agent sym,mcp mcptool,"src is given the MCP server dst (an agent and its server); or src is code that calls the MCP tool dst by its name through a client, across a process border (calls stays a call inside one process)"
+served_by,D6,dst>src,none,src>dst,curated,mcp,file,The server src runs the module dst (attr args)
+offers,D6,dst>src,none,src>dst,curated,mcp,mcptool,The server src offers the tool dst (role filters apply)
+calls_api,D6,dst>src,none,src>dst,curated,file sym,api,src (UI or client code) calls the endpoint dst
+handled_by,D6,dst>src,none,src>dst,curated,api,sym file,The endpoint src is handled by dst
+depends_on,D6,dst>src,none,src>dst,curated,file sym cmd mcp agent,ext,src needs the external dst
+in_jur,D7,none,none,none,mech,rule param lawdoc lawdec,jur,src belongs to the jurisdiction dst
+in_slot,D7,none,none,none,mech,rule param,slot,src belongs to the slot dst
+cites,D7,dst>src,none,dst>src,mech,rule param lawdec pred,lawdoc,src cites a clause of dst (attr clauses); a predicate cites the clauses of its factors
+uses_param,D7,dst>src,none,dst>src,mech,rule,param,The rule src reads the parameter dst
+uses_var,D7,dst>src,none,dst>src,mech,rule pred,var,The rule src reads the variable dst; a predicate reads its factor variables
+uses_pred,D7,dst>src,none,dst>src,mech,rule,pred,The rule src asks the predicate dst in its condition: pred(<key>)
+interpreted_by,D7,dst>src,none,dst>src,mech,rule,lawdec,The rule src rests on the decision dst
+overrides,D7,none,none,none,mech,rule,rule,The rule src overrides dst
+stored_as,D7,none,none,none,mech,lawdoc,set file,Where the document's original and text lie
+cochanges,D8,none,none,none,mech,file,file,"Undirected, stored once with src < dst: the two files changed in the same commit (attr commits)"
