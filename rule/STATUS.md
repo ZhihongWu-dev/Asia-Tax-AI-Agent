@@ -8,7 +8,7 @@ Written by `rule/tools/build.py` at every build; do not edit.
 | Variables / predicates | 94 / 11 |
 | Interpretation decisions (rows) | 205 |
 | Golden tests (passed / total) | 1368 / 1368 |
-| Errors | 1 |
+| Errors | 0 |
 | Coverage gaps (jurisdiction, subject, slot) | 24 |
 | Conditioned rules without a T, F and U test | 0 |
 
@@ -30,7 +30,7 @@ Written by `rule/tools/build.py` at every build; do not edit.
 
 ## Errors
 
-- decision D-ae-3: quote not found verbatim in ae.law.corporate-tax.legislation1582.en#a47(1)
+None.
 
 ## Golden tests
 

@@ -375,6 +375,17 @@ Pending
 -
 N/A
 N/A
+Laos
+(see
+note 13
+)
+29.10.2026
+In progress
+Pending
+Pending
+-
+N/A
+N/A
 Latvia
 13.04.2016
 27.06.2017
@@ -431,7 +442,7 @@ Yes
 Yes
 Maldives
 (see
-note 13
+note 14
 )
 26.05.2025
 In
@@ -472,7 +483,7 @@ Yes
 Pending
 Netherlands
 (see
-note 14
+note 15
 )
 22.03.2010
 22.06.2010
@@ -501,7 +512,7 @@ and
 BV
 Nigeria
 (see
-note 15
+note 16
 )
 13.07.2026
 In progress
@@ -512,7 +523,7 @@ N/A
 N/A
 Norway
 (see
-note 16
+note 17
 )
 16.12.2025
 In progress
@@ -567,7 +578,7 @@ Yes
 Yes
 Rwanda
 (see
-note 17
+note 18
 )
 09.10.2025
 In progress
@@ -598,7 +609,7 @@ N/A
 N/A
 Slovenia
 (see
-note 18
+note 19
 )
 04.09.2026
 In progress
@@ -629,7 +640,7 @@ Yes
 Yes
 Switzerland
 (see
-note 19
+note 20
 )
 04.10.2011
 17.04.2012
@@ -641,7 +652,7 @@ CA
 -
 Thailand
 (see
-note 20
+note 21
 )
 07.09.2005
 18.10.2005
@@ -743,32 +754,36 @@ for the Agreement between the Hong Kong Special Administrative Region of the Peo
 13:
 Please
 click here
-for the Agreement between the Government of the Hong Kong Special Administrative Region of the People’s Republic of China and the Government of the Republic of Maldives for the Elimination of Double Taxation with respect to Taxes on Income and the Prevention of Tax Evasion and Avoidance.
+for the Agreement between the Government of the Hong Kong Special Administrative Region of the People's Republic of China and the Government of the Lao People's Democratic Republic for the Elimination of Double Taxation with respect to Taxes on Income and the Prevention of Tax Evasion and Avoidance.
 14:
 Please
 click here
-for the Note from the Netherlands to Hong Kong dated 22 March 2011 and Hong Kong’s Note in reply dated 29 March 2011 regarding the date of entry into force of the DTA.
+for the Agreement between the Government of the Hong Kong Special Administrative Region of the People’s Republic of China and the Government of the Republic of Maldives for the Elimination of Double Taxation with respect to Taxes on Income and the Prevention of Tax Evasion and Avoidance.
 15:
 Please
 click here
-for the Agreement between the Hong Kong Special Administrative Region of the People’s Republic of China and The Federal Republic of Nigeria for the Elimination of Double Taxation with respect to Taxes on Income and the Prevention of Tax Evasion and Avoidance.
+for the Note from the Netherlands to Hong Kong dated 22 March 2011 and Hong Kong’s Note in reply dated 29 March 2011 regarding the date of entry into force of the DTA.
 16:
 Please
 click here
-for the Agreement between the Government of the Hong Kong Special Administrative Region of the People’s Republic of China and the Government of the Kingdom of Norway for the Elimination of Double Taxation with respect to Taxes on Income and the Prevention of Tax Evasion and Avoidance.
+for the Agreement between the Hong Kong Special Administrative Region of the People’s Republic of China and The Federal Republic of Nigeria for the Elimination of Double Taxation with respect to Taxes on Income and the Prevention of Tax Evasion and Avoidance.
 17:
 Please
 click here
-for the Agreement between the Government of the Hong Kong Special Administrative Region of the People’s Republic of China and the Government of the Republic of Rwanda for the Elimination of Double Taxation with respect to Taxes on Income and the Prevention of Tax Evasion and Avoidance.
+for the Agreement between the Government of the Hong Kong Special Administrative Region of the People’s Republic of China and the Government of the Kingdom of Norway for the Elimination of Double Taxation with respect to Taxes on Income and the Prevention of Tax Evasion and Avoidance.
 18:
 Please
 click here
-for the Agreement between the Government of the Hong Kong Special Administrative Region of the People’s Republic of China and the Government of the Republic of Slovenia for the Elimination of Double Taxation with respect to Taxes on Income and the Prevention of Tax Evasion and Avoidance.
+for the Agreement between the Government of the Hong Kong Special Administrative Region of the People’s Republic of China and the Government of the Republic of Rwanda for the Elimination of Double Taxation with respect to Taxes on Income and the Prevention of Tax Evasion and Avoidance.
 19:
 Please
 click here
-for the Note from Switzerland to Hong Kong dated 4 October 2011 and Hong Kong’s Note in reply dated 4 October 2011 regarding the signing of the DTA.
+for the Agreement between the Government of the Hong Kong Special Administrative Region of the People’s Republic of China and the Government of the Republic of Slovenia for the Elimination of Double Taxation with respect to Taxes on Income and the Prevention of Tax Evasion and Avoidance.
 20:
+Please
+click here
+for the Note from Switzerland to Hong Kong dated 4 October 2011 and Hong Kong’s Note in reply dated 4 October 2011 regarding the signing of the DTA.
+21:
 Please
 click here
 for the Note from the Government of Hong Kong to the Government of the Kingdom of Thailand dated 21 February 2008.

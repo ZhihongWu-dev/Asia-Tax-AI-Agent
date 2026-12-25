@@ -250,6 +250,12 @@ EiF : 31 March 1997
 EiE : 9 March 1998
 P.U. (A)
 393/1996
+EiF :
+1 June 2021 (Malaysia)
+1 September 2020 (Czech Republic)
+Malaysia and Czech Republic EiE :
+1 January 2025 (WHT)
+13 June 2025 (Others Taxes)
 ST Czech Republic
 15
 Denmark
@@ -603,6 +609,8 @@ Malaysia and Korea Republic EiE :
 1 January 2022 (WHT)
 1 December 2021 (Other Taxes)
 ST Korea
+EiE : 1 August 2026
+Competent Authority Arrangement
 32
 Kuwait
 In force

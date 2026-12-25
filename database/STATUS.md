@@ -4,16 +4,16 @@ Written by `tools/build.py` at every build; do not edit. The acceptance of one j
 
 | What | Count |
 |---|---|
-| Documents | 287 |
-| Clauses | 38152 |
+| Documents | 319 |
+| Clauses | 44222 |
 | Clauses left out (superseded.csv) | 217 |
 | Repealed-provision stubs left out | 50 |
-| Parameters | 760 |
+| Parameters | 991 |
 | Treaty rows | 55 |
-| Treaty list entries | 0 |
-| Absence records | 46 |
-| Errors / warnings | 0 / 152 |
-| Gaps: (jurisdiction, category) / (jurisdiction, subject, slot) / treaty lists / pairs / unresolved downloads | 6 / 36 / 11 / 0 / 2 |
+| Treaty list entries | 731 |
+| Absence records | 57 |
+| Errors / warnings | 0 / 123 |
+| Gaps: (jurisdiction, category) / (jurisdiction, subject, slot) / treaty lists / pairs / unresolved downloads | 0 / 0 / 3 / 0 / 2 |
 
 ## Documents
 
@@ -22,6 +22,7 @@ Written by `tools/build.py` at every build; do not edit. The acceptance of one j
 | ae.cabinet116.2022.taxable-threshold.en | ae | regulation | 1;2 | pdf | ok | ae_article | 8 | Cabinet Decision 116 of 2022 on the Taxable Income Threshold |
 | ae.cabinet142.2024.dmtt.en | ae | regulation | 1;3 | pdf | ocr | page | 74 | Cabinet Decision 142 of 2024: Top-up Tax on Multinational En |
 | ae.cabinet49.2023.natural-persons.en | ae | regulation | 2 | pdf | ok | ae_article | 9 | Cabinet Decision 49 of 2023 on Businesses or Business Activi |
+| ae.cabinet75.2023.ct-penalties.en | ae | regulation | 10 | pdf | ok | ae_article | 17 | Cabinet Decision No. 75 of 2023 and its amendments: The Admi |
 | ae.fta.corporate-tax-faq | ae | guidance | 1;3;4;5;6;9 | html | ok | whole | 1 | Federal Tax Authority Corporate Tax FAQ |
 | ae.fta.corporate-tax-registration | ae | page | page_deadlines | html | ok | whole | 1 | Corporate Tax Registration |
 | ae.fta.foreign-source-income | ae | guidance | 4;5;6 | pdf | ok | numbered_para | 10 | Corporate Tax Guide: Taxation of Foreign Source Income |
@@ -30,8 +31,10 @@ Written by `tools/build.py` at every build; do not edit. The acceptance of one j
 | ae.fta.tax-resident-certificate-2024 | ae | guidance | 6;8 | pdf | ok | page | 67 | Tax Resident and Tax Residency Certificate |
 | ae.fta.withholding-faq | ae | guidance | 7 | html | ok | whole | 1 | Federal Tax Authority FAQ: UAE Corporate Tax withholding tax |
 | ae.law.corporate-tax.fta2022.en | ae | law | 1;4;9 | pdf | ok | ae_article | 330 | Taxation of Corporations and Businesses |
-| ae.law.corporate-tax.legislation1582.en | ae | law | 1;4;9 | pdf | ok | ae_article | 323 | Federal Decree-Law No. (47) of 2022 On Corporate and Busines |
+| ae.law.corporate-tax.legislation1582.en | ae | law | 1;4;9 | pdf | ok | ae_article | 334 | Federal Decree-Law No. (47) of 2022 On Corporate and Busines |
 | ae.law.corporate-tax.mof2022.en | ae | law | 1;4;9 | pdf | ok | ae_article | 332 | Federal Decree-Law No. 47 of 2022 on the Taxation of Corpora |
+| ae.law.tax-procedures.fta2025.en | ae | law | 10 | pdf | ok | ae_article | 212 | Federal Decree-Law No. 28 of 2022 and its amendments: Tax Pr |
+| ae.md302.2024.participation-exemption.en | ae | regulation | 1;9 | pdf | ok | ae_article | 59 | Ministerial Decision No. (302) of 2024 on the Participation  |
 | ae.mof.dta-index | ae | page | page_treaties | pdf | ok | page | 6 | Avoidance of Double Taxation Agreements |
 | ae.mof.top-up-tax | ae | page | 3 | html | ok | whole | 1 | Top-up Tax |
 | cn.cs.2009-125 | cn | guidance | 1 | html | ok | cn_item | 16 | 财政部 国家税务总局关于企业境外所得税收抵免有关问题的通知 |
@@ -85,8 +88,11 @@ Written by `tools/build.py` at every build; do not edit. The acceptance of one j
 | id.dgt.residence-registration | id | regulation | 6 | html | ok | id_pasal | 465 | Petunjuk Pelaksanaan Administrasi Nomor Pokok Wajib Pajak, P |
 | id.dgt.skd-spdn | id | guidance | 8 | html | ok | html_section | 3 | Surat Keterangan Domisili Subjek Pajak Dalam Negeri |
 | id.dgt.treaty-index | id | page | page_treaties | html | ok | whole | 1 | Tax Treaty |
+| id.kmk52-2026.interest-rates | id | regulation | 10 | html | ok | whole | 1 | Keputusan Menteri Keuangan Republik Indonesia Nomor 52/MK/EF |
 | id.per25-2018.treaty-procedure | id | regulation | 5;7 | pdf | ok | page | 17 | Regulation of the Director General of Taxes Number PER-25/PJ |
-| id.tax-law-compilation-2022 | id | law | 1;2;3;4;9 | pdf | ok | page | 352 | Compilation Into Single Document Of Taxation Laws |
+| id.pp14-1997 | id | regulation | 9 | pdf | ok | id_pasal | 7 | Peraturan Pemerintah Republik Indonesia Nomor 14 Tahun 1997  |
+| id.pp41-1994 | id | regulation | 9 | pdf | ok | id_pasal | 10 | Peraturan Pemerintah Republik Indonesia Nomor 41 Tahun 1994  |
+| id.tax-law-compilation-2022 | id | law | 1;2;3;4;9;10 | pdf | ok | page | 352 | Compilation Into Single Document Of Taxation Laws |
 | in.itd.act2025-scope | in | guidance | 1;2 | html | ok | html_section | 40 | Objective and scope of the New Act |
 | in.itd.beneficial-owner-guide-2026 | in | guidance | 5 | pdf | ok | page | 4 | Step by Step Guide: Schedule FA and Schedule FSI |
 | in.itd.domestic-company-2026 | in | guidance | 1 | html | ok | html_section | 4 | Domestic Company for AY 2026-27 |
@@ -102,9 +108,10 @@ Written by `tools/build.py` at every build; do not edit. The acceptance of one j
 | in.itd.nonresident-faq | in | guidance | 6 | html | ok | html_section | 28 | Non Resident FAQs |
 | in.itd.tax-calendar | in | page | page_deadlines | html | ok | html_section | 9 | Income Tax Department Tax Calendar |
 | in.itd.tds-transition2026 | in | guidance | 1;7 | html | ok | html_section | 30 | Tax Payments FAQ: Income-tax Act 2025 transition |
-| in.law.finance2026.gazette.en | in | law | 1;3 | pdf | ok | in_section | 213 | Finance Act 2026 (No. 4 of 2026): official Gazette |
-| in.law.ita2025.fa2026.en | in | law | 1;2;3;4;9 | pdf | ok | in_section | 2807 | INCOME-TAX ACT, 2025 [AS AMENDED BY FINANCE ACT, 2026] |
-| in.rules2026 | in | regulation | 4;7;9 | pdf | ok | in_section | 1574 | Income-tax Rules, 2026 |
+| in.law.finance2026.gazette.en | in | law | 1;3;9 | pdf | ok | in_section | 213 | Finance Act 2026 (No. 4 of 2026): official Gazette |
+| in.law.ita2025.fa2026.en | in | law | 1;2;3;4;9;10 | pdf | ok | in_section | 2807 | INCOME-TAX ACT, 2025 [AS AMENDED BY FINANCE ACT, 2026] |
+| in.law.stamp1899.en | in | law | 9 | pdf | ok | page | 323 | The Indian Stamp Act, 1899 |
+| in.rules2026 | in | regulation | 4;7;9;10 | pdf | ok | in_section | 1574 | Income-tax Rules, 2026 |
 | intl.mli.notification-35-7b.hk.en | intl | treaty |  | pdf | ok | page | 4 | Hong Kong SAR (submitted by China): notifications under MLI  |
 | intl.mli.positions.cn.en | intl | treaty |  | pdf | ok | page | 37 | The Full List of the Final Reservations and Notifications of |
 | intl.mli.positions.my.2022.en | intl | treaty |  | pdf | ok | page | 47 | Malaysia: Status of List of Reservations and Notifications |
@@ -132,9 +139,14 @@ Written by `tools/build.py` at every build; do not edit. The acceptance of one j
 | jp.recon | jp | law | 1;2 | xml | ok | jp_article | 303 | 東日本大震災からの復興のための施策を実施するために必要な財源の確保に関する特別措置法（平成23年法律第117号） |
 | jp.sma | jp | law | 2;3;9 | xml | ok | jp_article | 3788 | 租税特別措置法（昭和32年法律第26号） |
 | kr.corporate-tax-act.20260701.ko | kr | law | 1;3;4;6;9 | pdf | ocr | kr_pdf_article | 823 | 법인세법 |
+| kr.corporate-tax-decree | kr | regulation | 9 | html | ok | kr_page_article | 1224 | 법인세법 시행령 |
+| kr.fant | kr | law | 10 | html | ok | kr_page_article | 588 | 국세기본법 |
+| kr.fant.enforcement-decree | kr | regulation | 10 | html | ok | kr_page_article | 470 | 국세기본법 시행령 |
 | kr.income-tax-act.20260701.ko | kr | law | 2;3;4;6;9 | pdf | ocr | kr_pdf_article | 1148 | 소득세법 |
+| kr.income-tax-decree | kr | regulation | 9 | html | ok | kr_page_article | 1701 | 소득세법 시행령 |
 | kr.itca | kr | law | 3;4 | html | ok | kr_page_article | 433 | 국제조세조정에 관한 법률 |
 | kr.itca.enforcement-decree | kr | regulation | 3;4 | pdf | ok | page | 163 | ENFORCEMENT DECREE OF THE ADJUSTMENT OF INTERNATIONAL TAXES  |
+| kr.mofa.dta-list.20261102 | kr | page | page_treaties | html | ok | whole | 1 | 우리나라 이중과세방지협정 체결현황 (2026.10. 기준) |
 | kr.nts.corporate-rate-2026 | kr | guidance | 1;page_rates | html | ok | html_section | 3 | 법인세 세율 (2026년 이후) |
 | kr.nts.corporate-tax-overview | kr | guidance | 1 | html | ok | html_section | 7 | 법인세 개요 |
 | kr.nts.filing-returns | kr | page | page_deadlines | html | ok | html_section | 3 | Filing returns |
@@ -145,22 +157,40 @@ Written by `tools/build.py` at every build; do not edit. The acceptance of one j
 | kr.nts.nonresident-wht-rate | kr | guidance | 1 | html | ok | html_section | 3 | 원천징수세율 |
 | kr.nts.tax-treaty-application | kr | form | 7 | pdf | ok | page | 13 | Application for Non-Taxation and Tax Exemption under the Tax |
 | kr.nts.tax-treaty-index | kr | page | page_treaties | html | ok | whole | 1 | Tax Treaty |
+| kr.stta | kr | law | 9 | html | ok | kr_page_article | 43 | 증권거래세법 |
+| kr.stta.enforcement-decree | kr | regulation | 9 | html | ok | kr_page_article | 36 | 증권거래세법 시행령 |
 | my.finance-act862.2024 | my | law | 1;2;8 | pdf | ok | my_section | 50 | Finance Act 2024 (Act 862) |
 | my.hasil.be2025.explanatory | my | guidance | 1;2;8 | pdf | ok | page | 36 | HASiL Form BE explanatory notes for Year of Assessment 2025 |
+| my.hasil.cgt-unlisted-shares.2025 | my | guidance | 9 | pdf | ok | numbered_para | 10 | Guidelines on Capital Gains Tax for Unlisted Shares |
 | my.hasil.dta-index | my | page | page_treaties | html | ok | whole | 1 | PPPDK Menyeluruh |
 | my.hasil.e-residence | my | guidance | 6;7;8 | html | ok | html_section | 8 | Sijil Taraf Mastautin / e-Residence |
 | my.hasil.foreign-income-2024 | my | guidance | 1 | pdf | ok | numbered_para | 21 | Guidelines on Tax Treatment in Relation to Income Received f |
+| my.hasil.tax-audit-framework.2025 | my | guidance | 10 | pdf | ok | page | 38 | Rangka Kerja Audit Cukai Pendapatan dan Majikan |
 | my.hasil.wht | my | page | page_deadlines | html | ok | html_section | 3 | Cukai Pegangan |
 | my.hasil.wht-rates | my | page | page_rates | html | ok | whole | 1 | Kadar Cukai Pegangan PPPDK |
 | my.ita1967 | my | law | 1;2;4;9 | pdf | ok | my_section | 2355 | Income Tax Act 1967 (Act 53) |
-| my.ita1967.updated2026.en | my | law | 1;2;4;8;9 | pdf | ok | my_section | 2387 | Income Tax Act 1967 (Act 53), online updated text as at 1 Ja |
+| my.ita1967.updated2026.en | my | law | 1;2;4;8;9;10 | pdf | ok | my_section | 2387 | Income Tax Act 1967 (Act 53), online updated text as at 1 Ja |
 | my.pua148.2025.dividend-income | my | regulation | 1;2 | pdf | ok | my_section | 18 | Income Tax (Determination of Chargeable Income of an Individ |
 | my.pua157.2024.foreign-dividends-amendment | my | regulation | 1;2 | pdf | ok | my_section | 12 | Income Tax (Exemption) (No. 6) Order 2022 (Amendment) Order  |
 | my.pua235.2022.foreign-dividends | my | regulation | 1;2 | pdf | ok | my_section | 24 | Income Tax (Exemption) (No. 6) Order 2022, P.U.(A)235/2022 |
+| my.pua289.2024.restructuring-cgt | my | regulation | 9 | pdf | ok | my_section | 24 | Income Tax (Restructuring of Companies Scheme) (Exemption) O |
 | my.pua451.2024.individual-fsi-extension | my | regulation | 2 | pdf | ok | my_section | 8 | Income Tax (Exemption) (No. 5) Order 2022 (Amendment) Order  |
+| my.rpgt1976.updated2026.ms | my | law | 9 | pdf | ok | my_section | 442 | Akta Cukai Keuntungan Harta Tanah 1976 (Akta 169), versi dal |
+| my.stamp1949.updated2026.en | my | law | 9 | pdf | ok | my_section | 350 | Stamp Act 1949 (Act 378), online version of updated text of  |
 | sg.iras.cor | sg | guidance | 6;8 | html | ok | html_section | 6 | IRAS: Tax residency of a company / Certificate of Residence |
 | sg.iras.cor.apply | sg | guidance | 8 | html | ok | html_section | 12 | IRAS: Applying for a Certificate of Residence / Tax Reclaim  |
 | sg.iras.dta-list | sg | page | page_treaties | html | ok | whole | 1 | IRAS: List of DTAs, Limited DTAs and EOI Arrangements |
+| sg.iras.dta-list.20261126.p01 | sg | page | page_treaties | json | ok | whole | 1 | IRAS: List of DTAs, Limited DTAs and EOI Arrangements (searc |
+| sg.iras.dta-list.20261126.p02 | sg | page | page_treaties | json | ok | whole | 1 | IRAS: List of DTAs, Limited DTAs and EOI Arrangements (searc |
+| sg.iras.dta-list.20261126.p03 | sg | page | page_treaties | json | ok | whole | 1 | IRAS: List of DTAs, Limited DTAs and EOI Arrangements (searc |
+| sg.iras.dta-list.20261126.p04 | sg | page | page_treaties | json | ok | whole | 1 | IRAS: List of DTAs, Limited DTAs and EOI Arrangements (searc |
+| sg.iras.dta-list.20261126.p05 | sg | page | page_treaties | json | ok | whole | 1 | IRAS: List of DTAs, Limited DTAs and EOI Arrangements (searc |
+| sg.iras.dta-list.20261126.p06 | sg | page | page_treaties | json | ok | whole | 1 | IRAS: List of DTAs, Limited DTAs and EOI Arrangements (searc |
+| sg.iras.dta-list.20261126.p07 | sg | page | page_treaties | json | ok | whole | 1 | IRAS: List of DTAs, Limited DTAs and EOI Arrangements (searc |
+| sg.iras.dta-list.20261126.p08 | sg | page | page_treaties | json | ok | whole | 1 | IRAS: List of DTAs, Limited DTAs and EOI Arrangements (searc |
+| sg.iras.dta-list.20261126.p09 | sg | page | page_treaties | json | ok | whole | 1 | IRAS: List of DTAs, Limited DTAs and EOI Arrangements (searc |
+| sg.iras.dta-list.20261126.p10 | sg | page | page_treaties | json | ok | whole | 1 | IRAS: List of DTAs, Limited DTAs and EOI Arrangements (searc |
+| sg.iras.dta-list.20261126.p11 | sg | page | page_treaties | json | ok | whole | 1 | IRAS: List of DTAs, Limited DTAs and EOI Arrangements (searc |
 | sg.iras.etax.dta | sg | guidance | 11 | pdf | ok | numbered_para | 129 | IRAS e-Tax Guide: Avoidance of Double Taxation Agreements (D |
 | sg.iras.etax.fsi | sg | guidance | 1 | pdf | ok | numbered_para | 30 | IRAS e-Tax Guide: Tax Exemption for Foreign-Sourced Income ( |
 | sg.iras.stamp.shares | sg | guidance | 9 | html | ok | html_section | 8 | IRAS: Stamp Duty for Shares - Buying or Acquiring Shares |
@@ -177,7 +207,7 @@ Written by `tools/build.py` at every build; do not edit. The acceptance of one j
 | th.rc6.stamp.th | th | law | 9 | html | ok | whole | 1 | ประมวลรัษฎากร บัญชีอัตราอากรแสตมป์ (ท้ายหมวด 6) |
 | th.rd.cor-company | th | guidance | 8 | html | ok | whole | 1 | Certificate of Residence (Company) |
 | th.rd.cor-individual | th | guidance | 8 | html | ok | whole | 1 | Certificate of Residence (Individual Taxpayer) |
-| th.rd.dta-list | th | page | page_treaties | html | ok | whole | 1 | Double Tax Agreement (DTA) |
+| th.rd.dta-list | th | page | page_treaties | html | ok | th_dta_data | 2 | Double Tax Agreement (DTA) |
 | th.rd.foreign-company | th | page | page_rates;page_deadlines | html | ok | whole | 1 | Income Tax Guide for Foreign Company |
 | th.rd.p132-2548 | th | guidance | 1 | html | ok | th_clause | 37 | คำสั่งกรมสรรพากร ที่ ป.132/2548 (การคำนวณเงินตราต่างประเทศเป |
 | th.rd.ruling.0811-6620 | th | guidance | 11 | html | ok | whole | 1 | หนังสือตอบข้อหารือ กค 0811/6620 (เงินเพิ่มตามมาตรา 27) |
@@ -305,7 +335,9 @@ Written by `tools/build.py` at every build; do not edit. The acceptance of one j
 | vn.law.pit.consolidation103.2025.vi | vn | law | 2 | doc | ok | vn_article | 92 | Luật Thuế thu nhập cá nhân — 103/VBHN-VPQH |
 | vn.law.pit.consolidation112.2026.vi | vn | law | 2 | pdf | ocr | page | 15 | Luật Thuế thu nhập cá nhân — 112/VBHN-VPQH |
 | vn.law.pit2026.vi | vn | law | 2 | pdf | ok | vn_article | 140 | Luật Thuế thu nhập cá nhân số 109/2025/QH15 |
+| vn.law.tax-admin2025.vi | vn | law | 10 | pdf | ok | vn_article | 330 | Luật Quản lý thuế (Văn bản hợp nhất số 162/2026/VBHN-LQ-VPQH |
 | vn.mofa.treaty-index | vn | page | page_treaties | html | ok | whole | 1 | Cơ sở dữ liệu Điều ước quốc tế |
+| vn.reg.cit320.vi | vn | regulation | 1;9 | pdf | ok | vn_article | 161 | Nghị định quy định chi tiết một số điều và biện pháp để tổ c |
 
 ## Errors
 
@@ -426,108 +458,31 @@ None.
 - th.restructure.resident_gain_tax_rate cites th.rc3.rates.th#all: a law is cited by provision; fix the slicer or record 'th.rc3.rates.th sliced as whole/page' in session_log.md (§4.3)
 - th.restructure.stamp_rate cites th.rc6.stamp.th#all: a law is cited by provision; fix the slicer or record 'th.rc6.stamp.th sliced as whole/page' in session_log.md (§4.3)
 - th.restructure.stamp_base cites th.rc6.stamp.th#all: a law is cited by provision; fix the slicer or record 'th.rc6.stamp.th sliced as whole/page' in session_log.md (§4.3)
-- id.final.cit_rate cites id.tax-law-compilation-2022#p184: a law is cited by provision; fix the slicer or record 'id.tax-law-compilation-2022 sliced as whole/page' in session_log.md (§4.3)
-- id.inbound.foreign_dividend_exempt_if_invested cites id.tax-law-compilation-2022#p133: a law is cited by provision; fix the slicer or record 'id.tax-law-compilation-2022 sliced as whole/page' in session_log.md (§4.3)
-- vn.final.cit_rate cites vn.law.cit2025.en#all: a law is cited by provision; fix the slicer or record 'vn.law.cit2025.en sliced as whole/page' in session_log.md (§4.3)
-- vn.inbound.foreign_income_taxable cites vn.law.cit2025.en#all: a law is cited by provision; fix the slicer or record 'vn.law.cit2025.en sliced as whole/page' in session_log.md (§4.3)
-- vn.inbound.foreign_tax_credit_cap cites vn.law.cit2025.en#all: a law is cited by provision; fix the slicer or record 'vn.law.cit2025.en sliced as whole/page' in session_log.md (§4.3)
-- vn.residence.worldwide_tax_scope cites vn.law.cit2025.en#all: a law is cited by provision; fix the slicer or record 'vn.law.cit2025.en sliced as whole/page' in session_log.md (§4.3)
 - ae-jp.outbound_wht.dividend_rate_parent cites treaty.ae-jp.2013.summary.en#all: a treaty is cited by provision; fix the slicer or record 'treaty.ae-jp.2013.summary.en sliced as whole/page' in session_log.md (§4.3)
 - ae-jp.outbound_wht.dividend_rate_other cites treaty.ae-jp.2013.summary.en#all: a treaty is cited by provision; fix the slicer or record 'treaty.ae-jp.2013.summary.en sliced as whole/page' in session_log.md (§4.3)
 - ae-jp.outbound_wht.interest_rate_government cites treaty.ae-jp.2013.summary.en#all: a treaty is cited by provision; fix the slicer or record 'treaty.ae-jp.2013.summary.en sliced as whole/page' in session_log.md (§4.3)
 - ae-jp.outbound_wht.interest_rate cites treaty.ae-jp.2013.summary.en#all: a treaty is cited by provision; fix the slicer or record 'treaty.ae-jp.2013.summary.en sliced as whole/page' in session_log.md (§4.3)
 - ae-jp.outbound_wht.royalty_rate cites treaty.ae-jp.2013.summary.en#all: a treaty is cited by provision; fix the slicer or record 'treaty.ae-jp.2013.summary.en sliced as whole/page' in session_log.md (§4.3)
 - ae-jp.anti_abuse.ppt_applies cites treaty.ae-jp.2013.mli.en#all: a treaty is cited by provision; fix the slicer or record 'treaty.ae-jp.2013.mli.en sliced as whole/page' in session_log.md (§4.3)
-- id.residence.residence_days_threshold cites id.tax-law-compilation-2022#p121: a law is cited by provision; fix the slicer or record 'id.tax-law-compilation-2022 sliced as whole/page' in session_log.md (§4.3)
-- id.residence.residence_test cites id.tax-law-compilation-2022#p121: a law is cited by provision; fix the slicer or record 'id.tax-law-compilation-2022 sliced as whole/page' in session_log.md (§4.3)
-- id.final.individual_top_rate cites id.tax-law-compilation-2022#p184: a law is cited by provision; fix the slicer or record 'id.tax-law-compilation-2022 sliced as whole/page' in session_log.md (§4.3)
-- id.cfc.overseas_dividend_receipt_time cites id.tax-law-compilation-2022#p187: a law is cited by provision; fix the slicer or record 'id.tax-law-compilation-2022 sliced as whole/page' in session_log.md (§4.3)
-- id.anti_abuse.substance_over_form cites id.tax-law-compilation-2022#p189: a law is cited by provision; fix the slicer or record 'id.tax-law-compilation-2022 sliced as whole/page' in session_log.md (§4.3)
 - ae.final.in_scope_mne_dmtt_applies cites ae.cabinet142.2024.dmtt.en#p2: a regulation is cited by provision; fix the slicer or record 'ae.cabinet142.2024.dmtt.en sliced as whole/page' in session_log.md (§4.3)
-- id.cfc.control_pct_min cites id.tax-law-compilation-2022#p188: a law is cited by provision; fix the slicer or record 'id.tax-law-compilation-2022 sliced as whole/page' in session_log.md (§4.3)
-- id.cfc.control_pct_min.joint cites id.tax-law-compilation-2022#p188: a law is cited by provision; fix the slicer or record 'id.tax-law-compilation-2022 sliced as whole/page' in session_log.md (§4.3)
-- id.cfc.inclusion_rate cites id.tax-law-compilation-2022#p184: a law is cited by provision; fix the slicer or record 'id.tax-law-compilation-2022 sliced as whole/page' in session_log.md (§4.3)
-- id.cfc.invested_profit_share_min cites id.tax-law-compilation-2022#p133: a law is cited by provision; fix the slicer or record 'id.tax-law-compilation-2022 sliced as whole/page' in session_log.md (§4.3)
-- id.final.progressive_bracket_1_rate cites id.tax-law-compilation-2022#p184: a law is cited by provision; fix the slicer or record 'id.tax-law-compilation-2022 sliced as whole/page' in session_log.md (§4.3)
-- id.final.progressive_bracket_1_upper cites id.tax-law-compilation-2022#p184: a law is cited by provision; fix the slicer or record 'id.tax-law-compilation-2022 sliced as whole/page' in session_log.md (§4.3)
-- id.final.progressive_bracket_2_rate cites id.tax-law-compilation-2022#p184: a law is cited by provision; fix the slicer or record 'id.tax-law-compilation-2022 sliced as whole/page' in session_log.md (§4.3)
-- id.final.progressive_bracket_2_upper cites id.tax-law-compilation-2022#p184: a law is cited by provision; fix the slicer or record 'id.tax-law-compilation-2022 sliced as whole/page' in session_log.md (§4.3)
-- id.final.progressive_bracket_3_rate cites id.tax-law-compilation-2022#p184: a law is cited by provision; fix the slicer or record 'id.tax-law-compilation-2022 sliced as whole/page' in session_log.md (§4.3)
-- id.final.progressive_bracket_3_upper cites id.tax-law-compilation-2022#p184: a law is cited by provision; fix the slicer or record 'id.tax-law-compilation-2022 sliced as whole/page' in session_log.md (§4.3)
-- id.final.progressive_bracket_4_rate cites id.tax-law-compilation-2022#p184: a law is cited by provision; fix the slicer or record 'id.tax-law-compilation-2022 sliced as whole/page' in session_log.md (§4.3)
-- id.final.progressive_bracket_4_upper cites id.tax-law-compilation-2022#p184: a law is cited by provision; fix the slicer or record 'id.tax-law-compilation-2022 sliced as whole/page' in session_log.md (§4.3)
-- id.final.progressive_bracket_5_rate cites id.tax-law-compilation-2022#p184: a law is cited by provision; fix the slicer or record 'id.tax-law-compilation-2022 sliced as whole/page' in session_log.md (§4.3)
-- id.final.dividend_tax_rate cites id.tax-law-compilation-2022#p185: a law is cited by provision; fix the slicer or record 'id.tax-law-compilation-2022 sliced as whole/page' in session_log.md (§4.3)
 - kr-vn.anti_abuse.lob_main_purpose_applies cites treaty.kr-vn.2019.protocol.mofa.text#p22: a treaty is cited by provision; fix the slicer or record 'treaty.kr-vn.2019.protocol.mofa.text sliced as whole/page' in session_log.md (§4.3)
 - kr-vn.anti_abuse.lob_control_applies cites treaty.kr-vn.2019.protocol.mofa.text#p22: a treaty is cited by provision; fix the slicer or record 'treaty.kr-vn.2019.protocol.mofa.text sliced as whole/page' in session_log.md (§4.3)
 - kr-vn.anti_abuse.ppt_applies cites treaty.kr-vn.2019.protocol.mofa.text#p22: a treaty is cited by provision; fix the slicer or record 'treaty.kr-vn.2019.protocol.mofa.text sliced as whole/page' in session_log.md (§4.3)
-- vn.absent.3 cites vn.law.cit2025.en#all: a law is cited by provision; fix the slicer or record 'vn.law.cit2025.en sliced as whole/page' in session_log.md (§4.3)
-- vn.absent.cfc cites vn.law.cit2025.en#all: a law is cited by provision; fix the slicer or record 'vn.law.cit2025.en sliced as whole/page' in session_log.md (§4.3)
-- vn.absent.company.outbound_wht cites vn.law.cit2025.en#all: a law is cited by provision; fix the slicer or record 'vn.law.cit2025.en sliced as whole/page' in session_log.md (§4.3)
-- vn.absent.company.anti_abuse cites vn.law.cit2025.en#all: a law is cited by provision; fix the slicer or record 'vn.law.cit2025.en sliced as whole/page' in session_log.md (§4.3)
 
 ## Gaps
 
 Cells of jurisdiction | category with neither a document nor an absence record:
 
-- id|10
-- vn|10
-- my|10
-- ae|10
-- kr|10
-- in|10
+None.
 
 Cells of jurisdiction | subject | slot with neither a parameter nor an absence record:
 
-- id|company|penalty
-- id|company|restructure
-- id|company|exit
-- id|individual|penalty
-- id|individual|restructure
-- id|individual|exit
-- vn|company|penalty
-- vn|company|restructure
-- vn|company|exit
-- vn|individual|penalty
-- vn|individual|restructure
-- vn|individual|exit
-- my|company|penalty
-- my|company|restructure
-- my|company|exit
-- my|individual|penalty
-- my|individual|restructure
-- my|individual|exit
-- ae|company|penalty
-- ae|company|restructure
-- ae|company|exit
-- ae|individual|penalty
-- ae|individual|restructure
-- ae|individual|exit
-- kr|company|penalty
-- kr|company|restructure
-- kr|company|exit
-- kr|individual|penalty
-- kr|individual|restructure
-- kr|individual|exit
-- in|company|penalty
-- in|company|restructure
-- in|company|exit
-- in|individual|penalty
-- in|individual|restructure
-- in|individual|exit
+None.
 
 Jurisdictions whose official treaty list is not yet in treaty_list.csv:
 
-- cn: its treaty list is not in treaty_list.csv
-- hk: its treaty list is not in treaty_list.csv
-- sg: its treaty list is not in treaty_list.csv
 - id: its treaty list is not in treaty_list.csv
 - vn: its treaty list is not in treaty_list.csv
-- my: its treaty list is not in treaty_list.csv
-- th: its treaty list is not in treaty_list.csv
-- ae: its treaty list is not in treaty_list.csv
-- jp: its treaty list is not in treaty_list.csv
-- kr: its treaty list is not in treaty_list.csv
 - in: its treaty list is not in treaty_list.csv
 
 Pairs of active jurisdictions without a treaty row (status none records "no treaty"):

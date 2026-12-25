@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ko">
+ <head>
+  <script type="text/javascript">
+    $(document).ready(function () {
+        fn_law();
+    });
+</script> 
+ </head>
+ <body>
+  <input type="hidden" id="lsNm" name="lsNm" value="증권거래세법 시행령" /> 
+  <input type="hidden" id="lsId" name="lsId" value="005028" /> 
+  <input type="hidden" id="lsiSeq" name="lsiSeq" value="280901" /> 
+  <input type="hidden" id="ancYd" name="ancYd" value="20251230" /> 
+  <input type="hidden" id="efYd" name="efYd" value="20260102" /> 
+  <input type="hidden" id="ancNo" name="ancNo" value="35947" /> 
+  <input type="hidden" id="lsBdyChrCls" name="lsBdyChrCls" value="010202" /> 
+  <input type="hidden" id="lumIsConOrdin" value="" /> 
+  <input type="hidden" id="nwYnValue" value="Y" /> 
+  <input type="hidden" id="hstLnkDpYn" value="0" /> 
+  <script type="text/javascript">
+$(document).ready(function(){
+	fn_law(); // 구 이미지 치환
+
+	var isEtc = $("#viewWrap").hasClass("casePop");
+
+	// 조 트리 1depth 호출
+	//법령비교 아니고 본문 외 조회가 아닐때
+	if($("#asideLawNm").length > 0 && !isEtc){
+		if(isEng !== "Y"){
+			fSelectJoListAncInfoPTree('liBgcolorSpanJo','999','Y','280901','20260102','','0','','');
+		}else{
+			fSelectJoList('liBgcolorSpanJo', '1', 'Y', '280901');
+		}
+	}
+
+});
+
+function fileLayer(temp){
+	var tempStr = $("#hwptext"+temp).attr("value");
+	if(tempStr.length > 32){
+ 		$("#hwptext"+temp).css("width", "80%").css("text-overflow", "ellipsis").css("overflow","hidden").css("white-space","nowrap");
+ 		$("#hwpxtext"+temp).css("width", "80%").css("text-overflow", "ellipsis").css("overflow","hidden").css("white-space","nowrap");
+ 		$("#pdftext"+temp).css("width", "80%").css("text-overflow", "ellipsis").css("overflow","hidden").css("white-space","nowrap");
+ 	}
+
+ 	$(".byl_pop").css("display","none");
+
+ 	//레이어높이값
+ 	var height = $("#fileSaveLayer"+temp).height();
+ 	//본문 제일 하단 위치값 
+	var pagePos = document.querySelector('#center');
+	pagePos = pagePos.getBoundingClientRect().bottom;
+	//레이어버튼위치값
+	var layPos =document.querySelector('#imgPos'+temp);
+	layPos = layPos.getBoundingClientRect().bottom;
+	var lay_pop = $('#fileSaveLayer'+temp);
+	var pos = $('#imgPos'+temp).position();
+	
+	if(pagePos > height+layPos){ //레이어가 잘리지 않을 때 
+		lay_pop.css('top', (pos.top)+25 + 'px');
+		lay_pop.css('left', '250px')
+	}else{ //레이어가 잘릴 때
+		lay_pop.css('top', ((pos.top)-height)+ 'px');
+		lay_pop.css('left', (pos.left)+25+'px');
+	}
+	document.getElementById("fileSaveLayer"+temp).style.display="block";
+}
+
+function copyToClipBoard(temp2){
+	var content = document.getElementById('textarea'+temp2);
+	content.select();
+	document.execCommand('copy');
+	alert("주소가 클립보드에 저장되었습니다.");
+	content.setSelectionRange(0,0);
+}
+
+function delLayer(temp){
+	document.getElementById("fileSaveLayer"+temp).style.display="none";
+}
+var isDark = document.body.classList.contains("dark");
+fn_darkImage(isDark);
+
+new MutationObserver(function(){
+	if (document.body.classList.contains('dark')) return;
+	$('iframe[src*="viewer/skin/"]').each(function (){
+		this.src = this.src.replace('viewer/skin/', 'viewer/skin_light/');
+	});
+}).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['src']});
+</script> 
+  <div id="contentBody" class="scr_ctrl contentBody"> 
+   <div id="sideCenter" class="cont_area sideCenter" style="width: 1635px; opacity: 1;"> 
+    <!-- 연혁법령 안내문구 --> 
+    <!-- 법령명 --> 
+    <div id="conTop" class="cont_top conTop"> 
+     <a id="top"></a> 
+     <!-- 국민신문고 연결배너 출력 --> 
+     <h2> 증권거래세법 시행령 </h2> 
+     <div class="ct_sub"> 
+      <span> [시행 2026. 1. 2.] [대통령령 제35947호, 2025. 12. 30., 타법개정] </span> 
+     </div> 
+    </div> 
+    <!-- 소관부처 --> 
+    <div id="conScroll" class="scr_area conScroll" style="overflow-y: auto; height: 561px; width: 1635px;"> 
+     <div class="cont_subtit"> 
+      <p> <a title="팝업으로 이동" onclick="cptOfiPop('https://www.moef.go.kr/main.do'); return false;" href="#AJAX" target="_blank"> <span title="https://www.moef.go.kr/main.do" style="cursor: pointer;"> 재정경제부 </span> (<span title="" style="cursor: pointer;">금융세제과</span>), 044-215-4234 </a> </p> 
+     </div> 
+     <!-- 조문정보 --> 
+     <a name="J1:0" id="J1:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('280901', '0001', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '005028', '280901', '96413453', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000100" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="1:0:000100:96413453" /> <span class="bl"><label for="Y000100"> 제1조(외국의 유가증권시장) </label> </span> <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548837','ALLJO','');" href="javascript:;">「증권거래세법」</a>(이하 “법”이라 한다) <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548839','JO','');" href="javascript:;">제2조</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1031548841','JO','');" href="javascript:;">제1호</a>에서 “대통령령으로 정하는 시장”이란 다음 각 호의 어느 하나에 해당하는 시장을 말한다. <span class="sfon">&lt;개정 2005. 2. 19., 2008. 2. 29., 2009. 2. 3., 2020. 2. 11., 2025. 12. 30.&gt;</span> </p>
+       <p class="pty1_de2_1"> </p> 
+       <p class="pty1_de2h">1. 뉴욕증권거래소 </p> 
+       <p class="pty1_de2h">2. 전미증권업협회중개시장 </p> 
+       <p class="pty1_de2h">3. 기타 제1호 또는 제2호의 시장과 유사한 시장으로서 <a title="팝업으로 이동" class="link" onclick="javascript:fncLsPttnLinkPop('64039');" href="javascript:;">재정경제부령</a>이 정하는 시장 </p> 
+       <p class="pty1_de2"> <span class="sfon">[전문개정 2000. 12. 29.]</span> </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J1:2" id="J1:2"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('280901', '0001', '02' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '005028', '280901', '96413455', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000102" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="1:2:000102:96413455" /> <span class="bl"><label for="Y000102"> 제1조의2(납세의무자) </label> </span> ①<a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548529','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548531','JO','');" href="javascript:;">제3조</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1031548533','JO','');" href="javascript:;">제1호</a> 나목에서 “대통령령으로 정하는 방법”이란 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548527','ALLJO','');" href="javascript:;">「자본시장과 금융투자업에 관한 법률 시행령」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548537','JO','');" href="javascript:;">제78조</a> 또는 <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548517','JO','');" href="javascript:;">제178조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1031548543','JO','');" href="javascript:;">제1항</a>에 따른 기준에 따라 주권을 매매하는 것을 말한다. <span class="sfon">&lt;개정 2000. 12. 29., 2005. 2. 19., 2008. 2. 22., 2009. 2. 3., 2013. 8. 27.&gt;</span> </p>
+       <p class="pty1_de2_1">② <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548535','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548539','JO','');" href="javascript:;">제3조</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1031548541','JO','');" href="javascript:;">제2호</a>에서 “금융투자업자”란 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548519','ALLJO','');" href="javascript:;">「자본시장과 금융투자업에 관한 법률」</a>에 따른 투자매매업자 또는 투자중개업자를 말한다. <span class="sfon">&lt;개정 2009. 2. 3.&gt;</span> </p> 
+       <p class="pty1_de2_1">③<a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548521','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548523','JO','');" href="javascript:;">제3조</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1031548525','JO','');" href="javascript:;">제2호</a>에서 “금융투자업자를 통하여 주권등을 양도하는 경우”란 금융투자업자가 주권 또는 지분(이하 “주권등”이라 한다)의 매매ㆍ위탁매매 또는 매매의 중개나 대리를 하는 경우를 말한다. <span class="sfon">&lt;개정 2009. 2. 3.&gt;</span> </p> 
+       <p class="pty1_de2"> <span class="sfon">[제1조에서 이동&lt;1993ㆍ12ㆍ31&gt;]</span> </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J1:3" id="J1:3"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('280901', '0001', '03' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '005028', '280901', '96413457', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000103" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="1:3:000103:96413457" /> <span class="bl"><label for="Y000103"> 제1조의3(본점일괄납부) </label> </span> ① <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548559','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548561','JO','');" href="javascript:;">제4조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1031548563','JO','');" href="javascript:;">제1항</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1031548565','JO','');" href="javascript:;">제1호</a> 단서에서 “대통령령이 정하는 경우”란 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548567','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548569','JO','');" href="javascript:;">제3조</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1031548571','JO','');" href="javascript:;">제2호</a>에 따른 납세의무자가 본점 또는 주사무소 관할 세무서장에게 본점 또는 주사무소의 소재지를 그 납세의무자의 지점ㆍ영업소 또는 그 밖의 사업장(이하 “지점등”이라 한다)의 증권거래세액의 납세지로 제2항에 따라 신고하여 수리된 경우를 말한다. </p>
+       <p class="pty1_de2_1">② <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548555','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548549','JO','');" href="javascript:;">제4조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1031548557','JO','');" href="javascript:;">제1항</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1031548551','JO','');" href="javascript:;">제1호</a> 단서에 따라 본점 또는 주사무소 소재지에서 해당 납세의무자의 지점등의 증권거래세액을 납부(이하 “본점일괄납부”라 한다)하려는 자는 본점일괄납부하려는 달의 전달 20일까지 다음 각 호의 사항을 적은 본점일괄납부 신고서를 본점 또는 주사무소 관할 세무서장에게 제출(국세정보통신망을 통한 제출을 포함한다)하여야 한다. </p> 
+       <p class="pty1_de2h">1. 납세의무자의 인적사항 </p> 
+       <p class="pty1_de2h">2. 지점등의 현황 </p> 
+       <p class="pty1_de2h">3. 본점 또는 주사무소 소재지 </p> 
+       <p class="pty1_de2h">4. <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548553','ALLJO','');" href="javascript:;">「자본시장과 금융투자업에 관한 법률」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548545','JO','');" href="javascript:;">제13조</a>에 따른 금융투자업 인가서 </p> 
+       <p class="pty1_de2h">5. 지방세 완납증명서 </p> 
+       <p class="pty1_de2_1">③ 본점일괄납부하는 납세의무자는 다음 각 호의 사유가 발생한 경우에는 본점 또는 주사무소 관할 세무서장에게 납세의무자의 인적사항, 변경 사유 등을 적은 본점일괄납부 변경신고서를 제출(국세정보통신망을 통한 제출을 포함한다)하여야 한다. </p> 
+       <p class="pty1_de2h">1. 본점 또는 주사무소의 변경 </p> 
+       <p class="pty1_de2h">2. 지점등의 신설ㆍ폐지 </p> 
+       <p class="pty1_de2_1">④ 본점 또는 주사무소 관할 세무서장은 제2항에 따라 본점일괄납부를 신고한 자가 다음 각 호의 어느 하나에 해당하는 경우를 제외하고는 본점일괄납부 신고를 수리하여야 한다. </p> 
+       <p class="pty1_de2h">1. 본점일괄납부를 신고한 자가 신고일부터 과거 2년 이내에 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548547','ALLJO','');" href="javascript:;">「조세범처벌법」</a>에 따라 처벌받은 경우 </p> 
+       <p class="pty1_de2h">2. 본점일괄납부를 신고한 자가 신고일 현재 국세 또는 지방세를 체납하고 있는 경우 </p> 
+       <p class="pty1_de2h">3. 그 밖에 사정의 변경으로 인하여 본점일괄납부가 적당하지 아니한 경우 </p> 
+       <p class="pty1_de2_1">⑤ 본점 또는 주사무소 관할 세무서장은 제4항에 따라 본점일괄납부 신고를 수리하거나 거부하는 경우에는 본점일괄납부를 신고한 달의 말일까지 신고인에게 그 사실을 알려야 한다. </p> 
+       <p class="pty1_de2_1">⑥ 본점일괄납부를 하는 납세의무자가 본점일괄납부를 포기하고 각 지점등에서 납부하려는 경우에는 그 납부하려는 달의 전달 20일까지 다음 각 호의 사항을 적은 본점일괄납부 포기신고서를 본점 또는 주사무소 관할 세무서장에게 제출(국세정보통신망을 통한 제출을 포함한다)하여야 한다. </p> 
+       <p class="pty1_de2h">1. 납세의무자의 인적사항 </p> 
+       <p class="pty1_de2h">2. 본점일괄납부 포기 사유 </p> 
+       <p class="pty1_de2"> <span class="sfon">[전문개정 2013. 2. 15.]</span> </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J1:4" id="J1:4"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('280901', '0001', '04' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '005028', '280901', '96413459', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000104" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="1:4:000104:96413459" /> <span class="bl"><label for="Y000104"> 제1조의4(납세지의 판정기준) </label> </span> ①<a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548589','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548591','JO','');" href="javascript:;">제4조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1031548593','JO','');" href="javascript:;">제1항</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1031548595','JO','');" href="javascript:;">제2호</a> 가목의 규정에 의한 주소 또는 거소는 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548583','ALLJO','');" href="javascript:;">「소득세법 시행령」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548597','JO','');" href="javascript:;">제2조</a>에 규정된 바에 따른다. <span class="sfon">&lt;개정 2005. 2. 19.&gt;</span> </p>
+       <p class="pty1_de2_1">②<a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548577','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548579','JO','');" href="javascript:;">제4조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1031548581','JO','');" href="javascript:;">제2항</a>의 규정에 의한 납세지의 결정은 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548573','ALLJO','');" href="javascript:;">「소득세법 시행령」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548575','JO','');" href="javascript:;">제5조</a> 또는 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548585','ALLJO','');" href="javascript:;">「법인세법 시행령」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548587','JO','');" href="javascript:;">제8조</a>의 규정에 의한다. <span class="sfon">&lt;개정 1995. 12. 30., 1998. 12. 31., 2005. 2. 19.&gt;</span> </p> 
+       <p class="pty1_de2"> <span class="sfon">[본조신설 1993. 12. 31.]<br />[제1조의3에서 이동&lt;2000. 12. 29.&gt;]</span> </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J2:0" id="J2:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('280901', '0002', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '005028', '280901', '96413461', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000200" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="2:0:000200:96413461" /> <span class="bl"><label for="Y000200"> 제2조(양도의 시기) </label> </span> 주권등의 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548599','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548601','JO','');" href="javascript:;">제5조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1031548603','JO','');" href="javascript:;">제2항</a>에 따른 매매거래의 확정시기는 다음 각 호에 따른다. <span class="sfon">&lt;개정 2000. 12. 29., 2005. 2. 19., 2008. 2. 22., 2009. 2. 3., 2013. 8. 27.&gt;</span> </p>
+       <p class="pty1_de2_1"> </p> 
+       <p class="pty1_de2h">1. <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548605','ALLJO','');" href="javascript:;">「자본시장과 금융투자업에 관한 법률」</a>에 따른 증권시장에서 거래(다자간매매체결회사에서의 거래를 포함한다)된 주권에 대하여는 그 양도가액이 결제되는 때 </p> 
+       <p class="pty1_de2h">2. 제1호에 따른 주권 외의 주권등을 금융투자업자가 매매ㆍ위탁매매 또는 매매의 중개나 대리를 하는 경우에는 그 대금의 전부를 결제하거나 결제받는 때 </p> 
+       <p class="pty1_de2h">3. 제1호 및 제2호 이외의 경우에는 당해 주권등을 인도하거나 대가의 전부를 받는 때. 다만, 그 주권등을 인도하거나 대가의 전부를 받기 전에 권리가 이전되는 때에는 그 권리가 이전되는 때로 한다. </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J3:0" id="J3:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('280901', '0003', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '005028', '280901', '96413463', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000300" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="3:0:000300:96413463" /> <span class="bl"><label for="Y000300"> 제3조(비과세양도) </label> </span> <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548675','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548671','JO','');" href="javascript:;">제6조</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1031548673','JO','');" href="javascript:;">제3호</a>에 따라 주권을 목적물로 하는 소비대차의 경우에는 증권거래세를 부과하지 않는다. </p>
+       <p class="pty1_de2"> <span class="sfon">[전문개정 2020. 2. 11.]</span> </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J4:0" id="J4:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('280901', '0004', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '005028', '280901', '96413465', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000400" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="4:0:000400:96413465" /> <span class="bl"><label for="Y000400"> 제4조(양도가액평가방법) </label> </span> ① <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548791','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548793','JO','');" href="javascript:;">제7조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1031548783','JO','');" href="javascript:;">제1항</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1031548773','JO','');" href="javascript:;">제2호</a><a title="팝업으로 이동" class="link sfon5" onclick="javascript:fncLsLawPop('1031548765','JO','');" href="javascript:;">가목</a>1)에 따른 시가액 또는 같은 목 2)에 따른 정상가격은 다음 각 호의 가액을 말한다. <span class="sfon">&lt;개정 2008. 2. 22., 2020. 2. 11., 2021. 2. 17.&gt;</span> </p>
+       <p class="pty1_de2h">1. 시가액 : <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548769','ALLJO','');" href="javascript:;">「소득세법 시행령」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548753','JO','');" href="javascript:;">제167조</a>, <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548771','ALLJO','');" href="javascript:;">「법인세법 시행령」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548801','JO','');" href="javascript:;">제89조</a> 또는 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548803','ALLJO','');" href="javascript:;">「상속세 및 증여세법 시행령」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548755','JO','');" href="javascript:;">제26조</a>에 따라 시가로 인정된 해당 주권등의 가액 </p> 
+       <p class="pty1_de2h">2. 정상가격 : <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548781','ALLJO','');" href="javascript:;">「소득세법 시행령」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548761','JO','');" href="javascript:;">제183조의2</a>, <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548807','ALLJO','');" href="javascript:;">「법인세법 시행령」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548763','JO','');" href="javascript:;">제131조</a> 또는 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548809','ALLJO','');" href="javascript:;">「국제조세조정에 관한 법률」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548795','JO','');" href="javascript:;">제8조</a> 및 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548775','ALLJO','');" href="javascript:;">같은 법 시행령</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548767','JO','');" href="javascript:;">제5조부터 제16조</a>까지의 규정에 따라 정상가격으로 인정된 해당 주권등의 가액 </p> 
+       <p class="pty1_de2_1">②<a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548779','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548757','JO','');" href="javascript:;">제7조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1031548747','JO','');" href="javascript:;">제1항</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1031548805','JO','');" href="javascript:;">제2호</a><a title="팝업으로 이동" class="link sfon5" onclick="javascript:fncLsLawPop('1031548759','JO','');" href="javascript:;">나목</a>에서 “대통령령으로 정하는 양도가액평가방법”이란 다음 각 호의 가액에 양도된 주권등의 거래수량을 곱하여 계산하는 것을 말한다. <span class="sfon">&lt;개정 2005. 2. 19., 2008. 2. 22., 2009. 2. 3., 2013. 8. 27., 2022. 2. 15., 2025. 2. 28.&gt;</span> </p> 
+       <p class="pty1_de2h">1. <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548749','ALLJO','');" href="javascript:;">「자본시장과 금융투자업에 관한 법률」</a>에 따른 상장법인의 주권등을 증권시장 및 다자간매매체결회사 밖에서 양도하는 경우: <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548749','ALLJO','');" href="javascript:;">「자본시장과 금융투자업에 관한 법률」</a>에 따른 거래소가 공표하는 양도일의 매매거래 기준가액 </p> 
+       <p class="pty1_de2h">2. 삭제 <span class="sfon">&lt;2009. 2. 3.&gt;</span> </p> 
+       <p class="pty1_de2h">3. <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548751','ALLJO','');" href="javascript:;">「자본시장과 금융투자업에 관한 법률」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548797','JO','');" href="javascript:;">제283조</a>에 따른 한국금융투자협회(이하 “금융투자협회”라 한다)가 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548799','ALLJO','');" href="javascript:;">같은 법 시행령</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548785','JO','');" href="javascript:;">제178조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1031548777','JO','');" href="javascript:;">제1항</a>에 따른 기준에 따라 거래되는 종목으로 지정한 주권등을 같은 항에 따른 기준 외의 방법으로 양도하는 경우: 금융투자협회가 공표하는 양도일의 매매거래 기준가액 </p> 
+       <p class="pty1_de2h">4. 제1호 및 제3호 외의 방식으로 주권등을 양도하는 경우: <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548787','ALLJO','');" href="javascript:;">「소득세법 시행령」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548789','JO','');" href="javascript:;">제165조</a>에 따라 계산한 가액 </p> 
+       <p class="pty1_de2"> <span class="sfon">[전문개정 2000. 12. 29.]</span> </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J5:0" id="J5:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('280901', '0005', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '005028', '280901', '96413467', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000500" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="5:0:000500:96413467" /> <span class="bl"><label for="Y000500"> 제5조(탄력세율) </label> </span> <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548813','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548815','JO','');" href="javascript:;">제8조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1031548827','JO','');" href="javascript:;">제2항</a>을 적용받는 주권과 그 세율은 다음 각 호와 같다. <span class="sfon">&lt;개정 2013. 8. 27., 2017. 2. 7., 2019. 5. 28., 2020. 12. 29., 2022. 12. 31., 2025. 12. 31.&gt;</span> </p>
+       <p class="pty1_de2_1"> </p> 
+       <p class="pty1_de2h">1. 유가증권시장(<a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548823','ALLJO','');" href="javascript:;">「자본시장과 금융투자업에 관한 법률 시행령」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548833','JO','');" href="javascript:;">제176조의9</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1031548825','JO','');" href="javascript:;">제1항</a>에 따른 유가증권시장을 말한다)에서 양도되는 주권: 1만분의 5 </p> 
+       <p class="pty1_de2h">2. 코넥스시장(<a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548821','ALLJO','');" href="javascript:;">「자본시장과 금융투자업에 관한 법률 시행령」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548819','JO','');" href="javascript:;">제11조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1031548835','JO','');" href="javascript:;">제2항</a>에 따른 코넥스시장을 말한다)에서 양도되는 주권: 1만분의 10 </p> 
+       <p class="pty1_de2h">3. 다음 각 목의 어느 하나에 해당하는 주권의 경우: 1만분의 20 </p> 
+       <p class="pty1_de3">가. 코스닥시장(대통령령 제24697호 자본시장과 금융투자업에 관한 법률 시행령 일부개정령 부칙 <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548811','JO','');" href="javascript:;">제8조</a>에 따른 코스닥시장을 말한다)에서 양도되는 주권 <span class="sfon"></span></p> 
+       <p class="pty1_de3">나. <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548817','ALLJO','');" href="javascript:;">「자본시장과 금융투자업에 관한 법률 시행령」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548829','JO','');" href="javascript:;">제178조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1031548831','JO','');" href="javascript:;">제1항</a>에 따른 기준에 따라 금융투자협회를 통하여 양도되는 주권 <span class="sfon"></span></p> 
+       <p class="pty1_de2"> <span class="sfon">[전문개정 2013. 6. 28.]</span> </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J6:0" id="J6:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('280901', '0006', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '005028', '280901', '96413469', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000600" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="6:0:000600:96413469" /> <span class="bl"><label for="Y000600"> 제6조(거래징수) </label> </span> <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548713','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548705','JO','');" href="javascript:;">제3조</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1031548717','JO','');" href="javascript:;">제1호</a>의 납세의무자가 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548715','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548707','JO','');" href="javascript:;">제9조</a>에 따라 증권거래세를 징수하려는 경우 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548709','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548719','JO','');" href="javascript:;">제6조</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1031548721','JO','');" href="javascript:;">제1호</a>에 해당하는 부분에 대해서는 <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548711','JO','');" href="javascript:;">제6조의2</a> 각 호의 사항을 기재한 비과세양도명세서를 금융투자업자로부터 제출받은 분에 대해서만 증권거래세를 징수하지 않는다. <span class="sfon">&lt;개정 2022. 2. 15.&gt;</span> </p>
+       <p class="pty1_de2"> <span class="sfon">[전문개정 2009. 2. 3.]</span> </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J6:2" id="J6:2"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('280901', '0006', '02' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '005028', '280901', '96413471', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000602" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="6:2:000602:96413471" /> <span class="bl"><label for="Y000602"> 제6조의2(주권매매 관련 사항의 통지) </label> </span> <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548729','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548725','JO','');" href="javascript:;">제9조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1031548737','JO','');" href="javascript:;">제2항</a>에서 “양도 건별 주권의 종목 명, 수량, 1주 당 가액, 매매금액, 매매연월일, 양도자의 계좌번호 및 투자자를 분류할 수 있는 정보 등 대통령령으로 정하는 사항”이란 다음 각 호의 사항을 말한다. </p>
+       <p class="pty1_de2_1"> </p> 
+       <p class="pty1_de2h">1. 양도 건별 주권의 종목명, 수량, 1주당 가액, 매매금액, 매매연월일과 양도자의 계좌번호 </p> 
+       <p class="pty1_de2h">2. <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548731','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548723','JO','');" href="javascript:;">제2조</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1031548733','JO','');" href="javascript:;">제3호</a>에 따른 지정거래소가 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548735','ALLJO','');" href="javascript:;">「자본시장과 금융투자업에 관한 법률」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548727','JO','');" href="javascript:;">제393조</a>에 따른 증권시장업무규정으로 정하는 사항으로서 투자자를 분류할 수 있는 정보에 관한 사항 </p> 
+       <p class="pty1_de2"> <span class="sfon">[전문개정 2022. 2. 15.]</span> </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J6:3" id="J6:3"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('280901', '0006', '03' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '005028', '280901', '96413473', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000603" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="6:3:000603:96413473" /> <span class="bl"><label for="Y000603"> 제6조의3(증권계좌간 이체내역 등 제출) </label> </span> 금융투자업자는 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548621','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548613','JO','');" href="javascript:;">제9조의2</a>에 따라 그가 관리하는 증권계좌를 통하여 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548619','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548615','JO','');" href="javascript:;">제3조</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1031548617','JO','');" href="javascript:;">제3호</a>에 해당하는 납세의무자가 주권등을 양도한 경우에 다음 각 호의 사항을 적은 주권등의 거래명세서를 관할 세무서장에게 제출하여야 한다. <span class="sfon">&lt;개정 2019. 2. 12.&gt;</span> </p>
+       <p class="pty1_de2_1"> </p> 
+       <p class="pty1_de2h">1. 제출자의 인적사항 </p> 
+       <p class="pty1_de2h">2. 거래자의 인적사항 </p> 
+       <p class="pty1_de2h">3. 거래 연월일 </p> 
+       <p class="pty1_de2h">4. 거래대상 주권등 종목명 </p> 
+       <p class="pty1_de2h">5. 거래 수량 </p> 
+       <p class="pty1_de2h">6. 증권거래세 신고ㆍ납부세액 </p> 
+       <p class="pty1_de2"> <span class="sfon">[본조신설 2013. 2. 15.]</span> </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J7:0" id="J7:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('280901', '0007', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '005028', '280901', '96413475', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000700" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="7:0:000700:96413475" /> <span class="bl"><label for="Y000700"> 제7조(신고ㆍ납부 및 환급) </label> </span> ①<a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548623','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548625','JO','');" href="javascript:;">제10조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1031548627','JO','');" href="javascript:;">제1항</a>의 규정에 의한 증권거래세의 과세표준신고에 있어서는 다음 각호의 사항을 기재한 증권거래세 과세표준신고서를 관할세무서장에게 제출하여야 한다. <span class="sfon">&lt;개정 1993. 12. 31., 1996. 8. 22.&gt;</span> </p>
+       <p class="pty1_de2h">1. 납세의무자의 인적사항 </p> 
+       <p class="pty1_de2h">2. 세율별 과세표준ㆍ세율ㆍ세액 </p> 
+       <p class="pty1_de2h">3. 거래자의 인적사항(<a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548683','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548689','JO','');" href="javascript:;">제3조</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1031548691','JO','');" href="javascript:;">제3호</a>의 규정에 의한 납세의무자에 한한다) </p> 
+       <p class="pty1_de2h">4. 주권등 매매계약서 사본(<a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548685','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548693','JO','');" href="javascript:;">제3조</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1031548695','JO','');" href="javascript:;">제3호</a>의 규정에 의한 납세의무자에 한한다) </p> 
+       <p class="pty1_de2h">5. 비과세양도명세서(<a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548687','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548697','JO','');" href="javascript:;">제3조</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1031548681','JO','');" href="javascript:;">제1호</a>의 규정에 의한 납세의무자에 한한다) </p> 
+       <p class="pty1_de2h">6. 기타 참고사항 </p> 
+       <p class="pty1_de2_1">②<a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548635','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548637','JO','');" href="javascript:;">제10조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1031548639','JO','');" href="javascript:;">제2항</a>의 규정에 의한 증권거래세의 납부에 있어서는 증권거래세과세표준신고서와 함께 관할세무서장에게 납부하거나 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548647','ALLJO','');" href="javascript:;">「국세징수법」</a>에 의한 납부서에 증권거래세과세표준신고서를 첨부하여 한국은행(그 대리점을 포함한다) 또는 체신관서에 납부하여야 한다. <span class="sfon">&lt;개정 1996. 8. 22., 2005. 2. 19.&gt;</span> </p> 
+       <p class="pty1_de2_1">③납세의무자가 사업장을 폐지한 때에는 그날부터 25일 이내에 폐지한 날이 속하는 달의 과세표준과 세액을 제1항 및 제2항의 규정에 의하여 신고하고 납부하여야 한다. <span class="sfon">&lt;개정 2009. 2. 3.&gt;</span> </p> 
+       <p class="pty1_de2_1">④<a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548641','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548643','JO','');" href="javascript:;">제3조</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1031548645','JO','');" href="javascript:;">제1호</a>의 규정에 의한 납세의무자는 증권거래세 신고ㆍ납부기한 종료일의 다음날부터 6월 이내에 한하여 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548629','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548631','JO','');" href="javascript:;">제10조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1031548633','JO','');" href="javascript:;">제3항</a>의 규정에 의한 환급을 할 수 있다. <span class="sfon">&lt;신설 2000. 12. 29.&gt;</span> </p> 
+       <p class="pty1_de2"> <span class="sfon">[제목개정 2000. 12. 29.]</span> </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J8:0" id="J8:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('280901', '0008', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '005028', '280901', '96413477', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000800" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="8:0:000800:96413477" /> <span class="bl"><label for="Y000800"> 제8조(경정) </label> </span> ①<a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548649','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548651','JO','');" href="javascript:;">제11조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1031548657','JO','');" href="javascript:;">제2항</a> 단서에서 “대통령령이 정하는 경우”라 함은 다음 각호의 1에 해당하는 경우를 말한다. <span class="sfon">&lt;개정 2000. 12. 29.&gt;</span> </p>
+       <p class="pty1_de2h">1. 과세표준을 계산함에 있어서 필요한 장부 기타 증빙서류가 없거나 중요한 부분이 미비 또는 허위인 때 </p> 
+       <p class="pty1_de2h">2. 장부 기타의 증빙서류의 내용이 주권 등의 거래량에 비추어 신빙성이 없다고 인정될 때 </p> 
+       <p class="pty1_de2_1">②<a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548653','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548659','JO','');" href="javascript:;">제11조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1031548661','JO','');" href="javascript:;">제2항</a> 단서의 규정에 의하여 추계에 의하여 결정 또는 경정하는 때에는 조사에 의하여 확인된 주권 등의 거래량에 <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548655','JO','');" href="javascript:;">제4조</a> 각호의 규정에 의하여 계산한 주권 등의 단위당 금액을 곱하여 과세표준과 세액을 계산한다. <span class="sfon">&lt;개정 1993. 12. 31., 2000. 12. 29.&gt;</span> </p> 
+       <p class="pty1_de2"> <span class="sfon">[제목개정 2000. 12. 29.]</span> </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J8:2" id="J8:2"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('280901', '0008', '02' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '005028', '280901', '96413479', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000802" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="8:2:000802:96413479" /> <span class="bl"><label for="Y000802"> 제8조의2 </label> </span> <input type="hidden" id="delJo96413479" value="삭제" /> 삭제 <span class="sfon">&lt;2007. 2. 28.&gt;</span> </p> 
+      </div> 
+     </div> 
+     <a name="J9:0" id="J9:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('280901', '0009', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '005028', '280901', '96413481', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000900" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="9:0:000900:96413481" /> <span class="bl"><label for="Y000900"> 제9조(장부의 비치ㆍ기장) </label> </span> <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548739','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548741','JO','');" href="javascript:;">제15조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1031548745','JO','');" href="javascript:;">제1항</a>에서 규정하는 관계 장부에는 다음 각 호의 사항을 기재해야 한다. <span class="sfon">&lt;개정 2009. 2. 3., 2022. 2. 15.&gt;</span> </p>
+       <p class="pty1_de2_1"> </p> 
+       <p class="pty1_de2h">1. 과세 및 비과세양도의 구분 </p> 
+       <p class="pty1_de2h">2. <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548743','JO','');" href="javascript:;">제6조의2</a> 각 호의 사항 및 세액 </p> 
+       <p class="pty1_de2h">3. 삭제 <span class="sfon">&lt;2009. 2. 3.&gt;</span> </p> 
+       <p class="pty1_de2h">4. 기타 참고 사항 </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J10:0" id="J10:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('280901', '0010', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '005028', '280901', '96413483', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y001000" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="10:0:001000:96413483" /> <span class="bl"><label for="Y001000"> 제10조(명령사항) </label> </span> 국세청장ㆍ관할지방국세청장 또는 관할세무서장은 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548665','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548663','JO','');" href="javascript:;">제16조</a>에 따라 납세의무자 및 금융투자업자에게 전자계산조직의 사용방법, 과세 및 비과세양도의 구분표시, 주권등의 매매거래(<a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548701','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548703','JO','');" href="javascript:;">제9조의2</a>에 해당하는 양도를 포함한다)상황보고, 그 밖에 납세보전상 필요한 한도내에서 단속상 필요한 사항을 명령할 수 있다. <span class="sfon">&lt;개정 1996. 8. 22., 2013. 2. 15.&gt;</span> </p> 
+      </div> 
+     </div> 
+     <a name="J11:0" id="J11:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('280901', '0011', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y001100" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="11:0:001100:96413485" /> <span class="bl"><label for="Y001100"> 제11조(질문ㆍ검사) </label> </span> 증권거래세에 관한 사무에 종사하는 공무원이 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1031548667','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1031548669','JO','');" href="javascript:;">제17조</a>의 규정에 의하여 질문 또는 검사를 할 때에는 그 권한을 표시하는 증표를 휴대하여 이를 관계인에게 제시하여야 한다. </p> 
+      </div> 
+     </div> 
+     <a name="J12:0" id="J12:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('280901', '0012', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '005028', '280901', '96413487', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y001200" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="12:0:001200:96413487" /> <span class="bl"><label for="Y001200"> 제12조(서식) </label> </span> 이 영의 규정에 의한 신고서 기타 필요한 서식은 <a title="팝업으로 이동" class="link" onclick="javascript:fncLsPttnLinkPop('64040');" href="javascript:;">재정경제부령</a>으로 정한다. <span class="sfon">&lt;개정 1994. 12. 23., 2000. 12. 29., 2008. 2. 29., 2025. 12. 30.&gt;</span> </p> 
+      </div> 
+     </div> 
+     <a name="J13:0" id="J13:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('280901', '0013', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '005028', '280901', '96413489', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y001300" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="13:0:001300:96413489" /> <span class="bl"><label for="Y001300"> 제13조 </label> </span> <input type="hidden" id="delJo96413489" value="삭제" /> 삭제 <span class="sfon">&lt;2000. 12. 29.&gt;</span> </p> 
+      </div> 
+     </div> 
+     <!-- 조문정보 --> 
+     <!-- 부칙 영역 끝 --> 
+     <br /> 
+     <div id="arDivArea"> 
+      <a name="arArea"></a> 
+      <a name="J12320501" id="J12320501"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <img id="ar12320501btn" style="vertical-align: middle;" alt="부칙<대통령령 제9236호, 1978. 12. 30.>조문목록 없음" src="/LSW/assets/images/viewer/ico-dot.svg" /> <input name="arInf" id="chk12320501" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제9236호, 1978. 12. 30.>체크박스 " value="12320501" /> <a class="nun" onclick="arView('ar12320501','<대통령령 제9236호, 1978. 12. 30.>'); return false;" href="#AJAX"> <label for="chk12320501"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제9236호, 1978. 12. 30.&gt;</span> </a> </p> 
+       <p class="pty3_dep1">이 영은 1979년 1일 1일부터 시행한다.</p> 
+      </div> 
+      <a name="J12320503" id="J12320503"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <img id="ar12320503btn" style="vertical-align: middle;" alt="부칙<대통령령 제9356호, 1979. 3. 3.>조문목록 없음" src="/LSW/assets/images/viewer/ico-dot.svg" /> <input name="arInf" id="chk12320503" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제9356호, 1979. 3. 3.>체크박스 " value="12320503" /> <a class="nun" onclick="arView('ar12320503','<대통령령 제9356호, 1979. 3. 3.>'); return false;" href="#AJAX"> <label for="chk12320503"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제9356호, 1979. 3. 3.&gt;</span> </a> </p> 
+       <p class="pty3_dep1">①(시행일) 이 영은 1979년 3월 3일부터 시행한다.</p>
+       <p class="pty3_dep1">②(적용례) 이 영은 1979년 3월 1일 이후 최초로 주권을 양도하는 분부터 적용한다.</p>
+       <p class="pty3_dep1">③(경과조치) 이 영은 적용당시 종전의 규정에 의하여 부과하였거나 부과할 증권거래세에 관하여는 종전의 규정에 의한다.</p> 
+      </div> 
+      <a name="J12320505" id="J12320505"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <img id="ar12320505btn" style="vertical-align: middle;" alt="부칙<대통령령 제10445호, 1981. 8. 10.>조문목록 없음" src="/LSW/assets/images/viewer/ico-dot.svg" /> <input name="arInf" id="chk12320505" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제10445호, 1981. 8. 10.>체크박스 " value="12320505" /> <a class="nun" onclick="arView('ar12320505','<대통령령 제10445호, 1981. 8. 10.>'); return false;" href="#AJAX"> <label for="chk12320505"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제10445호, 1981. 8. 10.&gt;</span> </a> </p> 
+       <p class="pty3_dep1">①(시행일) 이 영은 재무부령이 정하는 날로부터 시행한다.</p>
+       <p class="pty3_dep1">②(적용례) 이 영은 이 영 시행이후 최초로 주권을 양도하는 분부터 적용한다.</p>
+       <p class="pty3_dep1">③(일반적 경과조치) 이 영 시행당시 종전의 규정에 의하여 부과하였거나 부과할 증권거래세는 종전의 규정에 의한다.</p> 
+      </div> 
+      <a name="J12320507" id="J12320507"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <img id="ar12320507btn" style="vertical-align: middle;" alt="부칙<대통령령 제11221호, 1983. 9. 6.>조문목록 없음" src="/LSW/assets/images/viewer/ico-dot.svg" /> <input name="arInf" id="chk12320507" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제11221호, 1983. 9. 6.>체크박스 " value="12320507" /> <a class="nun" onclick="arView('ar12320507','<대통령령 제11221호, 1983. 9. 6.>'); return false;" href="#AJAX"> <label for="chk12320507"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제11221호, 1983. 9. 6.&gt;</span> </a> </p> 
+       <p class="pty3_dep1">①(시행일) 이 영은 공포한 날로부터 시행한다.</p>
+       <p class="pty3_dep1">②(적용례) 이 영은 이 영 시행후 최초로 주권을 양도하는 분부터 적용한다.</p> 
+      </div> 
+      <a name="J12320509" id="J12320509"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <img id="ar12320509btn" style="vertical-align: middle;" alt="부칙<대통령령 제11508호, 1984. 9. 17.>조문목록 없음" src="/LSW/assets/images/viewer/ico-dot.svg" /> <input name="arInf" id="chk12320509" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제11508호, 1984. 9. 17.>체크박스 " value="12320509" /> <a class="nun" onclick="arView('ar12320509','<대통령령 제11508호, 1984. 9. 17.>'); return false;" href="#AJAX"> <label for="chk12320509"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제11508호, 1984. 9. 17.&gt;</span> </a> </p> 
+       <p class="pty3_dep1">①(시행일) 이 영은 공포한 날로부터 시행한다.</p>
+       <p class="pty3_dep1">②(적용례) 이 영은 이 영 시행후 최초로 주권을 양도하는 분부터 적용한다.</p> 
+      </div> 
+      <a name="J12320511" id="J12320511"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <img id="ar12320511btn" style="vertical-align: middle;" alt="부칙<대통령령 제13016호, 1990. 6. 4.>조문목록 없음" src="/LSW/assets/images/viewer/ico-dot.svg" /> <input name="arInf" id="chk12320511" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제13016호, 1990. 6. 4.>체크박스 " value="12320511" /> <a class="nun" onclick="arView('ar12320511','<대통령령 제13016호, 1990. 6. 4.>'); return false;" href="#AJAX"> <label for="chk12320511"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제13016호, 1990. 6. 4.&gt;</span> </a> </p> 
+       <p class="pty3_dep1">①(시행령) 이 영은 공포한 날부터 시행한다.</p>
+       <p class="pty3_dep1">②(적용례) 이 영은 이 영 시행후 최초로 주권을 양도하는 것부터 적용한다.</p> 
+      </div> 
+      <a name="J12320513" id="J12320513"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <img id="ar12320513btn" style="vertical-align: middle;" alt="부칙<대통령령 제14086호, 1993. 12. 31.>조문목록 없음" src="/LSW/assets/images/viewer/ico-dot.svg" /> <input name="arInf" id="chk12320513" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제14086호, 1993. 12. 31.>체크박스 " value="12320513" /> <a class="nun" onclick="arView('ar12320513','<대통령령 제14086호, 1993. 12. 31.>'); return false;" href="#AJAX"> <label for="chk12320513"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제14086호, 1993. 12. 31.&gt;</span> </a> </p> 
+       <p class="pty3_dep1">①(시행일) 이 영은 1994년 1월 1일부터 시행한다.</p>
+       <p class="pty3_dep1">②(증권예탁원에 관한 적용례) 제1조의2제1항의 개정규정은 증권거래법에 의하여 증권예탁원이 성립하는 날부터 적용하며, 증권예탁원이 성립하기 전까지는 종전의 규정에 의한다.</p> 
+      </div> 
+      <a name="J12320515" id="J12320515"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <img id="ar12320515btn" style="vertical-align: middle;" alt="부칙<대통령령 제14170호, 1994. 2. 18.>조문목록 없음" src="/LSW/assets/images/viewer/ico-dot.svg" /> <input name="arInf" id="chk12320515" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제14170호, 1994. 2. 18.>체크박스 " value="12320515" /> <a class="nun" onclick="arView('ar12320515','<대통령령 제14170호, 1994. 2. 18.>'); return false;" href="#AJAX"> <label for="chk12320515"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제14170호, 1994. 2. 18.&gt;</span> </a> </p> 
+       <p class="pty3_dep1">①(시행일) 이 영은 공포한 날부터 시행한다.</p>
+       <p class="pty3_dep1">②(적용례) 이 영은 이 영 시행후 최초로 증권거래소에서 매매계약이 체결되는 분부터 적용한다.</p> 
+      </div> 
+      <a name="J12320517" id="J12320517"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <a class="nun" onclick="arView('ar12320517','<대통령령 제14438호, 1994. 12. 23.>'); return false;" href="#AJAX"> <img id="ar12320517btn" style="vertical-align: middle;" alt="부칙 <대통령령 제14438호, 1994. 12. 23.>조문목록 접기" src="/LSW/assets/images/viewer/brn-fold.svg" /> </a> <input name="arInf" id="chk12320517" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제14438호, 1994. 12. 23.>체크박스 " value="12320517" /> <a class="nun" onclick="arView('ar12320517','<대통령령 제14438호, 1994. 12. 23.>'); return false;" href="#AJAX"> <label for="chk12320517"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제14438호, 1994. 12. 23.&gt;</span> </a> <a class="nun" onclick="fncArLawPop('재정경제원과그소속기관직제', '19941223', '14438');" href="#AJAX"> <span class="sfon">(재정경제원과그소속기관직제) </span> </a> <a class="nun" onclick="arView('ar12320517','<대통령령 제14438호, 1994. 12. 23.>');return false;" href="#AJAX"> <img id="ar12320517MrBtn" style="vertical-align: middle;" alt="부칙 <대통령령 제14438호, 1994. 12. 23.>보기" src="/LSW/images/button/btn_more_bu.gif" /> </a> </p> 
+       <p class="pty3_dep1"><span class="bl">제1조 (시행일)</span> 이 영은 공포한 날부터 시행한다.</p>
+       <div id="ar12320517">
+        <p class="pty3_dep1"><span class="bl">제2조</span> 내지 제4조 생략</p>
+        <p class="pty3_dep1"><span class="bl">제5조 (다른법령의 개정)</span> ①내지 ③생략</p>
+        <p class="pty3_dep2"> ④증권거래세법시행령중 다음과 같이 개정한다.</p>
+        <p class="pty3_dep2"> 제3조제1항제8호중 “재무부장관”을 “재정경제원장관”으로 하고, 제12조 본문, 제13조 본문중 “재무부령”을 각각 “총리령”으로 한다.</p>
+        <p class="pty3_dep2"> ⑤내지 &lt;327&gt;생략</p>
+       </div> 
+      </div> 
+      <a name="J12320519" id="J12320519"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <img id="ar12320519btn" style="vertical-align: middle;" alt="부칙<대통령령 제14734호, 1995. 7. 14.>조문목록 없음" src="/LSW/assets/images/viewer/ico-dot.svg" /> <input name="arInf" id="chk12320519" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제14734호, 1995. 7. 14.>체크박스 " value="12320519" /> <a class="nun" onclick="arView('ar12320519','<대통령령 제14734호, 1995. 7. 14.>'); return false;" href="#AJAX"> <label for="chk12320519"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제14734호, 1995. 7. 14.&gt;</span> </a> </p> 
+       <p class="pty3_dep1">①(시행일) 이 영은 공포한 날부터 시행한다.</p>
+       <p class="pty3_dep1">②(적용례) 이 영은 이 영 시행후 최초로 증권거래소에서 매매계약이 체결되는 분부터 적용한다.</p> 
+      </div> 
+      <a name="J12320521" id="J12320521"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <a class="nun" onclick="arView('ar12320521','<대통령령 제14860호, 1995. 12. 30.>'); return false;" href="#AJAX"> <img id="ar12320521btn" style="vertical-align: middle;" alt="부칙 <대통령령 제14860호, 1995. 12. 30.>조문목록 접기" src="/LSW/assets/images/viewer/brn-fold.svg" /> </a> <input name="arInf" id="chk12320521" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제14860호, 1995. 12. 30.>체크박스 " value="12320521" /> <a class="nun" onclick="arView('ar12320521','<대통령령 제14860호, 1995. 12. 30.>'); return false;" href="#AJAX"> <label for="chk12320521"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제14860호, 1995. 12. 30.&gt;</span> </a> <a class="nun" onclick="fncArLawPop('소득세법시행령', '19951230', '14860');" href="#AJAX"> <span class="sfon">(소득세법시행령) </span> </a> <a class="nun" onclick="arView('ar12320521','<대통령령 제14860호, 1995. 12. 30.>');return false;" href="#AJAX"> <img id="ar12320521MrBtn" style="vertical-align: middle;" alt="부칙 <대통령령 제14860호, 1995. 12. 30.>보기" src="/LSW/images/button/btn_more_bu.gif" /> </a> </p> 
+       <p class="pty3_dep1"><span class="bl">제1조 (시행일)</span> 이 영은 1996년 1월 1일부터 시행한다. 다만, 제162조제6항제1호 및 동조제7항제1호의 개정규정은 1997년 1월 1일부터 시행한다.</p>
+       <div id="ar12320521">
+        <p class="pty3_dep1"><span class="bl">제2조</span> 내지 제16조 생략</p>
+        <p class="pty3_dep1"><span class="bl">제17조 (다른 법령의 개정)</span> ①내지 ②생략</p>
+        <p class="pty3_dep2"> ③증권거래세법시행령중 다음과 같이 개정한다.</p>
+        <p class="pty3_dep2"> 제1조제2호중 “소득세법시행령 제111조”를 “소득세법시행령 제98조”로 한다.</p>
+        <p class="pty3_dep2"> 제1조의3제2항중 “소득세법시행령 제22조”를 “소득세법시행령 제5조”로 한다.</p>
+       </div> 
+      </div> 
+      <a name="J12320523" id="J12320523"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <img id="ar12320523btn" style="vertical-align: middle;" alt="부칙<대통령령 제14963호, 1996. 3. 30.>조문목록 없음" src="/LSW/assets/images/viewer/ico-dot.svg" /> <input name="arInf" id="chk12320523" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제14963호, 1996. 3. 30.>체크박스 " value="12320523" /> <a class="nun" onclick="arView('ar12320523','<대통령령 제14963호, 1996. 3. 30.>'); return false;" href="#AJAX"> <label for="chk12320523"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제14963호, 1996. 3. 30.&gt;</span> </a> </p> 
+       <p class="pty3_dep1">①(시행일) 이 영은 1996년 4월 1일부터 시행한다.</p>
+       <p class="pty3_dep1">②(적용례) 이 영은 이 영 시행후 최초로 증권거래소에서 매매계약이 체결되는 분부터 적용한다.</p> 
+      </div> 
+      <a name="J12320525" id="J12320525"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <img id="ar12320525btn" style="vertical-align: middle;" alt="부칙<대통령령 제15139호, 1996. 8. 22.>조문목록 없음" src="/LSW/assets/images/viewer/ico-dot.svg" /> <input name="arInf" id="chk12320525" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제15139호, 1996. 8. 22.>체크박스 " value="12320525" /> <a class="nun" onclick="arView('ar12320525','<대통령령 제15139호, 1996. 8. 22.>'); return false;" href="#AJAX"> <label for="chk12320525"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제15139호, 1996. 8. 22.&gt;</span> </a> </p> 
+       <p class="pty3_dep1">①(시행일) 이 영은 공포한 날부터 시행한다.</p>
+       <p class="pty3_dep1">②(적용례) 이 영은 이 영 시행후 최초로 주권등을 양도하는 분부터 적용한다.</p> 
+      </div> 
+      <a name="J12320527" id="J12320527"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <a class="nun" onclick="arView('ar12320527','<대통령령 제15193호, 1996. 12. 31.>'); return false;" href="#AJAX"> <img id="ar12320527btn" style="vertical-align: middle;" alt="부칙 <대통령령 제15193호, 1996. 12. 31.>조문목록 접기" src="/LSW/assets/images/viewer/brn-fold.svg" /> </a> <input name="arInf" id="chk12320527" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제15193호, 1996. 12. 31.>체크박스 " value="12320527" /> <a class="nun" onclick="arView('ar12320527','<대통령령 제15193호, 1996. 12. 31.>'); return false;" href="#AJAX"> <label for="chk12320527"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제15193호, 1996. 12. 31.&gt;</span> </a> <a class="nun" onclick="fncArLawPop('상속세및증여세법시행령', '19961231', '15193');" href="#AJAX"> <span class="sfon">(상속세및증여세법시행령) </span> </a> <a class="nun" onclick="arView('ar12320527','<대통령령 제15193호, 1996. 12. 31.>');return false;" href="#AJAX"> <img id="ar12320527MrBtn" style="vertical-align: middle;" alt="부칙 <대통령령 제15193호, 1996. 12. 31.>보기" src="/LSW/images/button/btn_more_bu.gif" /> </a> </p> 
+       <p class="pty3_dep1"><span class="bl">제1조 (시행일)</span> 이 영은 1997년 1월 1일부터 시행한다.</p>
+       <div id="ar12320527">
+        <p class="pty3_dep1"><span class="bl">제2조</span> 내지 제7조 생략</p>
+        <p class="pty3_dep1"><span class="bl">제8조 (다른 법령의 개정)</span> ①증권거래세법시행령중 다음과 같이 개정한다.</p>
+        <p class="pty3_dep2"> 제4조제3호중 “상속세법시행령 제5조”를 “상속세및증여세법시행령 제63조”로 한다.</p>
+        <p class="pty3_dep2"> ②생략</p>
+        <p class="pty3_dep1"><span class="bl">제9조</span> 생략</p>
+       </div> 
+      </div> 
+      <a name="J12320529" id="J12320529"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <a class="nun" onclick="arView('ar12320529','<대통령령 제15970호, 1998. 12. 31.>'); return false;" href="#AJAX"> <img id="ar12320529btn" style="vertical-align: middle;" alt="부칙 <대통령령 제15970호, 1998. 12. 31.>조문목록 접기" src="/LSW/assets/images/viewer/brn-fold.svg" /> </a> <input name="arInf" id="chk12320529" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제15970호, 1998. 12. 31.>체크박스 " value="12320529" /> <a class="nun" onclick="arView('ar12320529','<대통령령 제15970호, 1998. 12. 31.>'); return false;" href="#AJAX"> <label for="chk12320529"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제15970호, 1998. 12. 31.&gt;</span> </a> <a class="nun" onclick="fncArLawPop('법인세법시행령', '19981231', '15970');" href="#AJAX"> <span class="sfon">(법인세법시행령) </span> </a> <a class="nun" onclick="arView('ar12320529','<대통령령 제15970호, 1998. 12. 31.>');return false;" href="#AJAX"> <img id="ar12320529MrBtn" style="vertical-align: middle;" alt="부칙 <대통령령 제15970호, 1998. 12. 31.>보기" src="/LSW/images/button/btn_more_bu.gif" /> </a> </p> 
+       <p class="pty3_dep1"><span class="bl">제1조 (시행일)</span> 이 영은 1999년 1월 1일부터 시행한다. 다만, 제5조, 제9조, 제12조 내지 제15조, 제72조, 제82조 내지 제85조, 제88조, 제96조, 제97조, 제116조, 제120조, 제123조, 제124조의 개정규정(분할에 관한 부분에 한한다) 및 제36조제2항, 제56조제1항, 및 제62조제1항제5호ㆍ제14호의 개정규정과 부칙 제13조제1항의 규정은 공포한 날부터, 제54조 및 제120조제2항 내지 제4항의 개정규정은 2000년 1월 1일부터 시행한다.</p>
+       <div id="ar12320529">
+        <p class="pty3_dep1"><span class="bl">제2조</span> 내지 제17조 생략</p>
+        <p class="pty3_dep1"><span class="bl">제18조 (다른 법령의 개정)</span> ①내지 ⑤생략</p>
+        <p class="pty3_dep2"> ⑥증권거래세법시행령중 다음과 같이 개정한다.</p>
+        <p class="pty3_dep2"> 제1조중“법인세법시행령 제46조”를“법인세법시행령 제87조제1항”으로 하고, 제1조의3중“법인세법시행령 제7조”를“법인세법시행령 제8조”로 한다.</p>
+        <p class="pty3_dep1"><span class="bl">제19조</span> 생략</p>
+       </div> 
+      </div> 
+      <a name="J12320531" id="J12320531"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <a class="nun" onclick="arView('ar12320531','<대통령령 제15976호, 1998. 12. 31.>'); return false;" href="#AJAX"> <img id="ar12320531btn" style="vertical-align: middle;" alt="부칙 <대통령령 제15976호, 1998. 12. 31.>조문목록 접기" src="/LSW/assets/images/viewer/brn-fold.svg" /> </a> <input name="arInf" id="chk12320531" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제15976호, 1998. 12. 31.>체크박스 " value="12320531" /> <a class="nun" onclick="arView('ar12320531','<대통령령 제15976호, 1998. 12. 31.>'); return false;" href="#AJAX"> <label for="chk12320531"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제15976호, 1998. 12. 31.&gt;</span> </a> <a class="nun" onclick="fncArLawPop('조세특례제한법시행령', '19981231', '15976');" href="#AJAX"> <span class="sfon">(조세특례제한법시행령) </span> </a> <a class="nun" onclick="arView('ar12320531','<대통령령 제15976호, 1998. 12. 31.>');return false;" href="#AJAX"> <img id="ar12320531MrBtn" style="vertical-align: middle;" alt="부칙 <대통령령 제15976호, 1998. 12. 31.>보기" src="/LSW/images/button/btn_more_bu.gif" /> </a> </p> 
+       <p class="pty3_dep1"><span class="bl">제1조 (시행일)</span> 이 영은 1999년 1월 1일부터 시행한다. 다만, 제25조제1항제8호ㆍ제2항제11호, 제35조, 제36조, 제42조 내지 제44조와 제46조의 개정규정은 공포한 날부터 시행한다.</p>
+       <div id="ar12320531">
+        <p class="pty3_dep1"><span class="bl">제2조</span> 내지 제8조 생략</p>
+        <p class="pty3_dep1"><span class="bl">제9조 (다른 법령의 개정)</span> ①및 ②생략</p>
+        <p class="pty3_dep2"> ③증권거래세법시행령중 다음과 같이 개정한다.</p>
+        <p class="pty3_dep2"> 증권거래세법시행령 제3조제1항제2호 내지 제4호 및 제8호를 삭제한다.</p>
+        <p class="pty3_dep1"><span class="bl">제10조</span> 생략</p>
+       </div> 
+      </div> 
+      <a name="J12320533" id="J12320533"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <img id="ar12320533btn" style="vertical-align: middle;" alt="부칙<대통령령 제17040호, 2000. 12. 29.>조문목록 없음" src="/LSW/assets/images/viewer/ico-dot.svg" /> <input name="arInf" id="chk12320533" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제17040호, 2000. 12. 29.>체크박스 " value="12320533" /> <a class="nun" onclick="arView('ar12320533','<대통령령 제17040호, 2000. 12. 29.>'); return false;" href="#AJAX"> <label for="chk12320533"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제17040호, 2000. 12. 29.&gt;</span> </a> </p> 
+       <p class="pty3_dep1">①(시행일) 이 영은 2001년 1월 1일부터 시행한다. 다만, 제5조제1항제1호 및 제2호의 개정규정은 2001년 7월 1일부터 시행한다.</p>
+       <p class="pty3_dep1">②(적용례) 이 영은 이 영 시행후 최초로 주권등을 양도하는 분부터 적용한다. 다만, 제3조제1항제9호의 개정규정은 이 영 시행후 최초로 증권거래세의 신고기한이 도래하는 분부터 적용한다.</p>
+       <p class="pty3_dep1">③(비과세양도에 대한 경과조치) 제3조제1항제7호의 개정규정에 불구하고 이 영 시행일 전에 지정된 산업합리화대상기업의 주권을 그 산업합리화기준에 따라 양도하는 경우에는 종전의 규정에 의한다.</p> 
+      </div> 
+      <a name="J12320535" id="J12320535"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <img id="ar12320535btn" style="vertical-align: middle;" alt="부칙<대통령령 제18710호, 2005. 2. 19.>조문목록 없음" src="/LSW/assets/images/viewer/ico-dot.svg" /> <input name="arInf" id="chk12320535" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제18710호, 2005. 2. 19.>체크박스 " value="12320535" /> <a class="nun" onclick="arView('ar12320535','<대통령령 제18710호, 2005. 2. 19.>'); return false;" href="#AJAX"> <label for="chk12320535"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제18710호, 2005. 2. 19.&gt;</span> </a> </p> 
+       <p class="pty3_dep1">①(시행일) 이 영은 공포한 날부터 시행한다.</p>
+       <p class="pty3_dep1">②(가산세에 관한 적용례) 제8조의2의 개정규정은 2005년 1월 1일 이후 주권등을 양도하는 분부터 적용한다.</p>
+       <p class="pty3_dep1">③(경과조치) 이 영 시행당시 종전의 규정에 의하여 부과하였거나 부과할 가산세는 종전의 규정에 의한다.</p> 
+      </div> 
+      <a name="J12320537" id="J12320537"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <a class="nun" onclick="arView('ar12320537','<대통령령 제19893호, 2007. 2. 28.>'); return false;" href="#AJAX"> <img id="ar12320537btn" style="vertical-align: middle;" alt="부칙 <대통령령 제19893호, 2007. 2. 28.>조문목록 접기" src="/LSW/assets/images/viewer/brn-fold.svg" /> </a> <input name="arInf" id="chk12320537" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제19893호, 2007. 2. 28.>체크박스 " value="12320537" /> <a class="nun" onclick="arView('ar12320537','<대통령령 제19893호, 2007. 2. 28.>'); return false;" href="#AJAX"> <label for="chk12320537"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제19893호, 2007. 2. 28.&gt;</span> </a> <a class="nun" onclick="fncArLawPop('국세기본법 시행령', '20070228', '19893');" href="#AJAX"> <span class="sfon">(국세기본법 시행령) </span> </a> <a class="nun" onclick="arView('ar12320537','<대통령령 제19893호, 2007. 2. 28.>');return false;" href="#AJAX"> <img id="ar12320537MrBtn" style="vertical-align: middle;" alt="부칙 <대통령령 제19893호, 2007. 2. 28.>보기" src="/LSW/images/button/btn_more_bu.gif" /> </a> </p> 
+       <p class="pty3_dep1"><span class="bl">제1조 (시행일)</span> 이 영은 공포한 날부터 시행한다. &lt;단서생략&gt;</p>
+       <div id="ar12320537">
+        <p class="pty3_dep1"><span class="bl">제2조</span> 내지 제9조 생략</p>
+        <p class="pty3_dep1"><span class="bl">제10조 (다른 법령의 개정)</span> ①생략</p>
+        <p class="pty3_dep2"> ②증권거래세법 시행령 일부를 다음과 같이 개정한다.</p>
+        <p class="pty3_dep2"> 제8조의2를 삭제한다.</p>
+       </div> 
+      </div> 
+      <a name="J12320539" id="J12320539"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <a class="nun" onclick="arView('ar12320539','<대통령령 제20629호, 2008. 2. 22.>'); return false;" href="#AJAX"> <img id="ar12320539btn" style="vertical-align: middle;" alt="부칙 <대통령령 제20629호, 2008. 2. 22.>조문목록 접기" src="/LSW/assets/images/viewer/brn-fold.svg" /> </a> <input name="arInf" id="chk12320539" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제20629호, 2008. 2. 22.>체크박스 " value="12320539" /> <a class="nun" onclick="arView('ar12320539','<대통령령 제20629호, 2008. 2. 22.>'); return false;" href="#AJAX"> <label for="chk12320539"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제20629호, 2008. 2. 22.&gt;</span> </a> <a class="nun" onclick="arView('ar12320539','<대통령령 제20629호, 2008. 2. 22.>');return false;" href="#AJAX"> <img id="ar12320539MrBtn" style="vertical-align: middle;" alt="부칙 <대통령령 제20629호, 2008. 2. 22.>보기" src="/LSW/images/button/btn_more_bu.gif" /> </a> </p> 
+       <p class="pty3_dep1"><span class="bl">제1조 (시행일)</span> 이 영은 공포한 날부터 시행한다. 다만, 제4조제1항의 개정규정은 2008년 4월 1일부터 시행한다.</p>
+       <div id="ar12320539">
+        <p class="pty3_dep1"><span class="bl">제2조 (양도가액 평가방법에 관한 적용례)</span> 제4조제1항의 개정규정은 이 영 시행 후 최초로 주권등을 양도하는 분부터 적용한다.</p>
+       </div> 
+      </div> 
+      <a name="J12320541" id="J12320541"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <a class="nun" onclick="arView('ar12320541','<대통령령 제20720호, 2008. 2. 29.>'); return false;" href="#AJAX"> <img id="ar12320541btn" style="vertical-align: middle;" alt="부칙 <대통령령 제20720호, 2008. 2. 29.>조문목록 접기" src="/LSW/assets/images/viewer/brn-fold.svg" /> </a> <input name="arInf" id="chk12320541" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제20720호, 2008. 2. 29.>체크박스 " value="12320541" /> <a class="nun" onclick="arView('ar12320541','<대통령령 제20720호, 2008. 2. 29.>'); return false;" href="#AJAX"> <label for="chk12320541"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제20720호, 2008. 2. 29.&gt;</span> </a> <a class="nun" onclick="fncArLawPop('기획재정부와 그 소속기관 직제', '20080229', '20720');" href="#AJAX"> <span class="sfon">(기획재정부와 그 소속기관 직제) </span> </a> <a class="nun" onclick="arView('ar12320541','<대통령령 제20720호, 2008. 2. 29.>');return false;" href="#AJAX"> <img id="ar12320541MrBtn" style="vertical-align: middle;" alt="부칙 <대통령령 제20720호, 2008. 2. 29.>보기" src="/LSW/images/button/btn_more_bu.gif" /> </a> </p> 
+       <p class="pty3_dep1"><span class="bl">제1조(시행일)</span> 이 영은 공포한 날부터 시행한다. 다만, 부칙 제8조에 따라 개정되는 대통령령 중 이 영의 시행 전에 공포되었으나 시행일이 도래하지 아니한 대통령령을 개정한 부분은 각각 해당 대통령령의 시행일부터 시행한다.</p>
+       <div id="ar12320541">
+        <p class="pty3_dep1"><span class="bl">제2조</span> 부터 제7조까지 생략</p>
+        <p class="pty3_dep1"><span class="bl">제8조(다른 법령의 개정)</span> ① 부터 &lt;58&gt; 까지 생략</p>
+        <p class="pty3_dep2"> &lt;59&gt; 증권거래세법 시행령 일부를 다음과 같이 개정한다.</p>
+        <p class="pty3_dep2"> 제1조제3호 및 제12조 중 “재정경제부령”을 각각 “기획재정부령”으로 한다.</p>
+        <p class="pty3_dep2"> 제3조제1항제9호 중 “금융감독위원회”를 “금융위원회”로 한다.</p>
+        <p class="pty3_dep2"> &lt;60&gt; 부터 &lt;68&gt; 까지 생략</p>
+       </div> 
+      </div> 
+      <a name="J12320543" id="J12320543"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <a class="nun" onclick="arView('ar12320543','<대통령령 제21286호, 2009. 2. 3.>'); return false;" href="#AJAX"> <img id="ar12320543btn" style="vertical-align: middle;" alt="부칙 <대통령령 제21286호, 2009. 2. 3.>조문목록 접기" src="/LSW/assets/images/viewer/brn-fold.svg" /> </a> <input name="arInf" id="chk12320543" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제21286호, 2009. 2. 3.>체크박스 " value="12320543" /> <a class="nun" onclick="arView('ar12320543','<대통령령 제21286호, 2009. 2. 3.>'); return false;" href="#AJAX"> <label for="chk12320543"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제21286호, 2009. 2. 3.&gt;</span> </a> <a class="nun" onclick="arView('ar12320543','<대통령령 제21286호, 2009. 2. 3.>');return false;" href="#AJAX"> <img id="ar12320543MrBtn" style="vertical-align: middle;" alt="부칙 <대통령령 제21286호, 2009. 2. 3.>보기" src="/LSW/images/button/btn_more_bu.gif" /> </a> </p> 
+       <p class="pty3_dep1"><span class="bl">제1조(시행일)</span> 이 영은 2009년 2월 4일부터 시행한다. 다만, 제7조제3항의 개정규정은 공포한 날부터 시행한다.</p>
+       <div id="ar12320543">
+        <p class="pty3_dep1"><span class="bl">제2조(일반적 적용례)</span> 이 영은 이 영 시행 후 최초로 주권등을 양도하는 분부터 적용한다.</p>
+        <p class="pty3_dep1"><span class="bl">제3조(사업장 폐지 시 증권거래세 신고ㆍ납부기한에 관한 적용례)</span> 제7조제3항의 개정규정은 부칙 제1조 단서에 따른 제7조제3항의 개정규정의 시행 후 최초로 사업장을 폐지하는 경우부터 적용한다.</p>
+        <p class="pty3_dep1"><span class="bl">제4조(일반적 경과조치)</span> 이 영 시행 당시 종전의 규정에 따라 부과하였거나 부과할 증권거래세에 관하여는 종전의 규정에 따른다.</p>
+       </div> 
+      </div> 
+      <a name="J12320545" id="J12320545"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <a class="nun" onclick="arView('ar12320545','<대통령령 제24364호, 2013. 2. 15.>'); return false;" href="#AJAX"> <img id="ar12320545btn" style="vertical-align: middle;" alt="부칙 <대통령령 제24364호, 2013. 2. 15.>조문목록 접기" src="/LSW/assets/images/viewer/brn-fold.svg" /> </a> <input name="arInf" id="chk12320545" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제24364호, 2013. 2. 15.>체크박스 " value="12320545" /> <a class="nun" onclick="arView('ar12320545','<대통령령 제24364호, 2013. 2. 15.>'); return false;" href="#AJAX"> <label for="chk12320545"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제24364호, 2013. 2. 15.&gt;</span> </a> <a class="nun" onclick="arView('ar12320545','<대통령령 제24364호, 2013. 2. 15.>');return false;" href="#AJAX"> <img id="ar12320545MrBtn" style="vertical-align: middle;" alt="부칙 <대통령령 제24364호, 2013. 2. 15.>보기" src="/LSW/images/button/btn_more_bu.gif" /> </a> </p> 
+       <p class="pty3_dep1"><span class="bl">제1조(시행일)</span> 이 영은 공포한 날부터 시행한다.</p>
+       <div id="ar12320545">
+        <p class="pty3_dep1"><span class="bl">제2조(일반적 적용례)</span> 이 영은 이 영 시행 후 주권등을 양도하는 분부터 적용한다.</p>
+        <p class="pty3_dep1"><span class="bl">제3조(일반적 경과조치)</span> 이 영 시행 당시 종전의 규정에 따라 부과하였거나 부과할 증권거래세에 관하여는 종전의 규정에 따른다.</p>
+        <p class="pty3_dep1"><span class="bl">제4조(증권거래세 본점일괄납부 승인제에 관한 경과조치)</span> ① 이 영 시행 당시 종전의 규정에 따라 국세청장으로부터 본점일괄납부 승인을 받은 경우와 제2항에 따라 승인을 받은 경우에는 제1조의3의 개정규정에 따라 관할 세무서장에게 본점일괄납부 신고를 하여 수리된 것으로 본다.</p>
+        <p class="pty3_dep2"> ② 이 영 시행 당시 종전의 규정에 따라 국세청장에게 본점일괄납부 승인을 신청한 경우에는 종전의 규정에 따른다.</p>
+       </div> 
+      </div> 
+      <a name="J12320547" id="J12320547"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <a class="nun" onclick="arView('ar12320547','<대통령령 제24641호, 2013. 6. 28.>'); return false;" href="#AJAX"> <img id="ar12320547btn" style="vertical-align: middle;" alt="부칙 <대통령령 제24641호, 2013. 6. 28.>조문목록 접기" src="/LSW/assets/images/viewer/brn-fold.svg" /> </a> <input name="arInf" id="chk12320547" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제24641호, 2013. 6. 28.>체크박스 " value="12320547" /> <a class="nun" onclick="arView('ar12320547','<대통령령 제24641호, 2013. 6. 28.>'); return false;" href="#AJAX"> <label for="chk12320547"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제24641호, 2013. 6. 28.&gt;</span> </a> <a class="nun" onclick="arView('ar12320547','<대통령령 제24641호, 2013. 6. 28.>');return false;" href="#AJAX"> <img id="ar12320547MrBtn" style="vertical-align: middle;" alt="부칙 <대통령령 제24641호, 2013. 6. 28.>보기" src="/LSW/images/button/btn_more_bu.gif" /> </a> </p> 
+       <p class="pty3_dep1"><span class="bl">제1조(시행일)</span> 이 영은 공포한 날부터 시행한다.</p>
+       <div id="ar12320547">
+        <p class="pty3_dep1"><span class="bl">제2조(탄력세율에 관한 적용례)</span> 제5조제2호의 개정규정은 이 영 시행 후 주권을 양도하는 분부터 적용한다.</p>
+       </div> 
+      </div> 
+      <a name="J12320549" id="J12320549"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <a class="nun" onclick="arView('ar12320549','<대통령령 제24697호,  2013. 8. 27.>'); return false;" href="#AJAX"> <img id="ar12320549btn" style="vertical-align: middle;" alt="부칙 <대통령령 제24697호,  2013. 8. 27.>조문목록 접기" src="/LSW/assets/images/viewer/brn-fold.svg" /> </a> <input name="arInf" id="chk12320549" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제24697호,  2013. 8. 27.>체크박스 " value="12320549" /> <a class="nun" onclick="arView('ar12320549','<대통령령 제24697호,  2013. 8. 27.>'); return false;" href="#AJAX"> <label for="chk12320549"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제24697호, 2013. 8. 27.&gt;</span> </a> <a class="nun" onclick="fncArLawPop('자본시장과 금융투자업에 관한 법률 시행령', '20130827', '24697');" href="#AJAX"> <span class="sfon">(자본시장과 금융투자업에 관한 법률 시행령) </span> </a> <a class="nun" onclick="arView('ar12320549','<대통령령 제24697호,  2013. 8. 27.>');return false;" href="#AJAX"> <img id="ar12320549MrBtn" style="vertical-align: middle;" alt="부칙 <대통령령 제24697호,  2013. 8. 27.>보기" src="/LSW/images/button/btn_more_bu.gif" /> </a> </p> 
+       <p class="pty3_dep1"><span class="bl">제1조(시행일)</span> 이 영은 2013년 8월 29일부터 시행한다. &lt;단서 생략&gt;</p>
+       <div id="ar12320549">
+        <p class="pty3_dep1"><span class="bl">제2조</span> 부터 제11조까지 생략</p>
+        <p class="pty3_dep1"><span class="bl">제12조(다른 법령의 개정)</span> ①부터 ㉜까지 생략</p>
+        <p class="pty3_dep2"> ㉝ 증권거래세법 시행령 일부를 다음과 같이 개정한다.</p>
+        <p class="pty3_dep2"> 제1조의2제1항 중 “「자본시장과 금융투자업에 관한 법률 시행령」 제178조제1항”을 “「자본시장과 금융투자업에 관한 법률 시행령」 제78조 또는 제178조제1항”으로 한다. </p>
+        <p class="pty3_dep2"> 제2조제1호 중 “유가증권시장(이하 "유가증권시장"이라 한다) 또는 코스닥시장(이하 ”코스닥시장“이라 한다)에서 거래된”을 “증권시장에서 거래(다자간매매체결회사에서의 거래를 포함한다)된”으로 한다.</p>
+        <p class="pty3_dep2"> 제4조제2항제1호 중 “유가증권시장 및 코스닥시장”을 “증권시장 및 다자간매매체결회사”로, “「자본시장과 금융투자업에 관한 법률」 제373조에 따른 한국거래소”를 “「자본시장과 금융투자업에 관한 법률」에 따른 거래소”로 한다.</p>
+        <p class="pty3_dep2"> 제5조제1호 중 “유가증권시장”을 “유가증권시장(「자본시장과 금융투자업에 관한 법률 시행령」 제176조의9제1항에 따른 유가증권시장을 말한다)”으로 하고, 같은 조 제2호 중 “코스닥시장에서 양도되는 주권(「자본시장과 금융투자업에 관한 법률」 제11조제2항 각 호 외의 부분에 따라 금융위원회가 정하여 고시하는 법인이 발행하는 주권을 포함한다)”을 “코스닥시장(대통령령 제24697호 자본시장과 금융투자업에 관한 법률 시행령 일부개정령 부칙 제8조에 따른 코스닥시장을 말한다) 또는 코넥스시장(「자본시장과 금융투자업에 관한 법률 시행령」 제11조제2항에 따른 코넥스시장을 말한다)에서 양도되는 주권”으로 한다.</p>
+        <p class="pty3_dep2"> ㉞ 및 ㉟ 생략</p>
+        <p class="pty3_dep1"><span class="bl">제13조</span> 생략</p>
+       </div> 
+      </div> 
+      <a name="J12320551" id="J12320551"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <a class="nun" onclick="arView('ar12320551','<대통령령 제27843호, 2017. 2. 7.>'); return false;" href="#AJAX"> <img id="ar12320551btn" style="vertical-align: middle;" alt="부칙 <대통령령 제27843호, 2017. 2. 7.>조문목록 접기" src="/LSW/assets/images/viewer/brn-fold.svg" /> </a> <input name="arInf" id="chk12320551" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제27843호, 2017. 2. 7.>체크박스 " value="12320551" /> <a class="nun" onclick="arView('ar12320551','<대통령령 제27843호, 2017. 2. 7.>'); return false;" href="#AJAX"> <label for="chk12320551"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제27843호, 2017. 2. 7.&gt;</span> </a> <a class="nun" onclick="arView('ar12320551','<대통령령 제27843호, 2017. 2. 7.>');return false;" href="#AJAX"> <img id="ar12320551MrBtn" style="vertical-align: middle;" alt="부칙 <대통령령 제27843호, 2017. 2. 7.>보기" src="/LSW/images/button/btn_more_bu.gif" /> </a> </p> 
+       <p class="pty3_dep1"><span class="bl">제1조(시행일)</span> 이 영은 2017년 4월 1일부터 시행한다.</p>
+       <div id="ar12320551">
+        <p class="pty3_dep1"><span class="bl">제2조(탄력세율에 관한 적용례)</span> 제5조제2호다목의 개정규정은 이 영 시행 이후 주권을 양도하는 분부터 적용한다.</p>
+       </div> 
+      </div> 
+      <a name="J12320553" id="J12320553"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <a class="nun" onclick="arView('ar12320553','<대통령령 제29540호, 2019. 2. 12.>'); return false;" href="#AJAX"> <img id="ar12320553btn" style="vertical-align: middle;" alt="부칙 <대통령령 제29540호, 2019. 2. 12.>조문목록 접기" src="/LSW/assets/images/viewer/brn-fold.svg" /> </a> <input name="arInf" id="chk12320553" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제29540호, 2019. 2. 12.>체크박스 " value="12320553" /> <a class="nun" onclick="arView('ar12320553','<대통령령 제29540호, 2019. 2. 12.>'); return false;" href="#AJAX"> <label for="chk12320553"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제29540호, 2019. 2. 12.&gt;</span> </a> <a class="nun" onclick="arView('ar12320553','<대통령령 제29540호, 2019. 2. 12.>');return false;" href="#AJAX"> <img id="ar12320553MrBtn" style="vertical-align: middle;" alt="부칙 <대통령령 제29540호, 2019. 2. 12.>보기" src="/LSW/images/button/btn_more_bu.gif" /> </a> </p> 
+       <p class="pty3_dep1"><span class="bl">제1조(시행일)</span> 이 영은 공포한 날부터 시행한다.</p>
+       <div id="ar12320553">
+        <p class="pty3_dep1"><span class="bl">제2조(증권계좌 간 이체내역 등 제출에 관한 적용례)</span> 제6조의3제6호의 개정규정은 이 영 시행일이 속한 분기에 주권등을 양도하는 분부터 적용한다.</p>
+       </div> 
+      </div> 
+      <a name="J12320555" id="J12320555"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <a class="nun" onclick="arView('ar12320555','<대통령령 제29788호, 2019. 5. 28.>'); return false;" href="#AJAX"> <img id="ar12320555btn" style="vertical-align: middle;" alt="부칙 <대통령령 제29788호, 2019. 5. 28.>조문목록 접기" src="/LSW/assets/images/viewer/brn-fold.svg" /> </a> <input name="arInf" id="chk12320555" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제29788호, 2019. 5. 28.>체크박스 " value="12320555" /> <a class="nun" onclick="arView('ar12320555','<대통령령 제29788호, 2019. 5. 28.>'); return false;" href="#AJAX"> <label for="chk12320555"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제29788호, 2019. 5. 28.&gt;</span> </a> <a class="nun" onclick="arView('ar12320555','<대통령령 제29788호, 2019. 5. 28.>');return false;" href="#AJAX"> <img id="ar12320555MrBtn" style="vertical-align: middle;" alt="부칙 <대통령령 제29788호, 2019. 5. 28.>보기" src="/LSW/images/button/btn_more_bu.gif" /> </a> </p> 
+       <p class="pty3_dep1"><span class="bl">제1조(시행일)</span> 이 영은 2019년 6월 3일부터 시행한다.</p>
+       <div id="ar12320555">
+        <p class="pty3_dep1"><span class="bl">제2조(탄력세율에 관한 적용례)</span> 제5조의 개정규정은 이 영 시행 이후 주권을 양도하는 분부터 적용한다.</p>
+       </div> 
+      </div> 
+      <a name="J12320557" id="J12320557"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <img id="ar12320557btn" style="vertical-align: middle;" alt="부칙<대통령령 제30406호, 2020. 2. 11.>조문목록 없음" src="/LSW/assets/images/viewer/ico-dot.svg" /> <input name="arInf" id="chk12320557" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제30406호, 2020. 2. 11.>체크박스 " value="12320557" /> <a class="nun" onclick="arView('ar12320557','<대통령령 제30406호, 2020. 2. 11.>'); return false;" href="#AJAX"> <label for="chk12320557"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제30406호, 2020. 2. 11.&gt;</span> </a> </p> 
+       <p class="pty3_dep1">이 영은 공포한 날부터 시행한다.</p> 
+      </div> 
+      <a name="J12320559" id="J12320559"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <a class="nun" onclick="arView('ar12320559','<대통령령 제31290호, 2020. 12. 29.>'); return false;" href="#AJAX"> <img id="ar12320559btn" style="vertical-align: middle;" alt="부칙 <대통령령 제31290호, 2020. 12. 29.>조문목록 접기" src="/LSW/assets/images/viewer/brn-fold.svg" /> </a> <input name="arInf" id="chk12320559" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제31290호, 2020. 12. 29.>체크박스 " value="12320559" /> <a class="nun" onclick="arView('ar12320559','<대통령령 제31290호, 2020. 12. 29.>'); return false;" href="#AJAX"> <label for="chk12320559"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제31290호, 2020. 12. 29.&gt;</span> </a> <a class="nun" onclick="arView('ar12320559','<대통령령 제31290호, 2020. 12. 29.>');return false;" href="#AJAX"> <img id="ar12320559MrBtn" style="vertical-align: middle;" alt="부칙 <대통령령 제31290호, 2020. 12. 29.>보기" src="/LSW/images/button/btn_more_bu.gif" /> </a> </p> 
+       <p class="pty3_dep1"><span class="bl">제1조(시행일)</span> 이 영은 2021년 1월 1일부터 시행한다.</p>
+       <div id="ar12320559">
+        <p class="pty3_dep1"><span class="bl">제2조(탄력세율에 관한 적용례)</span> 제5조의 개정규정은 이 영 시행 이후 주권을 양도하는 분부터 적용한다.</p>
+       </div> 
+      </div> 
+      <a name="J12320561" id="J12320561"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <a class="nun" onclick="arView('ar12320561','<대통령령 제31448호,  2021. 2. 17.>'); return false;" href="#AJAX"> <img id="ar12320561btn" style="vertical-align: middle;" alt="부칙 <대통령령 제31448호,  2021. 2. 17.>조문목록 접기" src="/LSW/assets/images/viewer/brn-fold.svg" /> </a> <input name="arInf" id="chk12320561" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제31448호,  2021. 2. 17.>체크박스 " value="12320561" /> <a class="nun" onclick="arView('ar12320561','<대통령령 제31448호,  2021. 2. 17.>'); return false;" href="#AJAX"> <label for="chk12320561"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제31448호, 2021. 2. 17.&gt;</span> </a> <a class="nun" onclick="fncArLawPop('국제조세조정에 관한 법률 시행령', '20210217', '31448');" href="#AJAX"> <span class="sfon">(국제조세조정에 관한 법률 시행령) </span> </a> <a class="nun" onclick="arView('ar12320561','<대통령령 제31448호,  2021. 2. 17.>');return false;" href="#AJAX"> <img id="ar12320561MrBtn" style="vertical-align: middle;" alt="부칙 <대통령령 제31448호,  2021. 2. 17.>보기" src="/LSW/images/button/btn_more_bu.gif" /> </a> </p> 
+       <p class="pty3_dep1"><span class="bl">제1조(시행일)</span> 이 영은 공포한 날부터 시행한다. &lt;단서 생략&gt;</p>
+       <div id="ar12320561">
+        <p class="pty3_dep1"><span class="bl">제2조</span> 부터 제34조까지 생략</p>
+        <p class="pty3_dep1"><span class="bl">제35조(다른 법령의 개정)</span> ①부터 ③까지 생략</p>
+        <p class="pty3_dep2"> ④ 증권거래세법 시행령 일부를 다음과 같이 개정한다.</p>
+        <p class="pty3_dep2"> 제4조제1항제2호 중 “「국제조세조정에 관한 법률」 제5조 및 같은 법 시행령 제4조”를 “「국제조세조정에 관한 법률」 제8조 및 같은 법 시행령 제5조부터 제16조까지의 규정”으로 한다.</p>
+        <p class="pty3_dep2"> ⑤ 생략</p>
+        <p class="pty3_dep1"><span class="bl">제36조</span> 생략</p>
+       </div> 
+      </div> 
+      <a name="J12320563" id="J12320563"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <img id="ar12320563btn" style="vertical-align: middle;" alt="부칙<대통령령 제32430호,  2022. 2. 15.>조문목록 없음" src="/LSW/assets/images/viewer/ico-dot.svg" /> <input name="arInf" id="chk12320563" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제32430호,  2022. 2. 15.>체크박스 " value="12320563" /> <a class="nun" onclick="arView('ar12320563','<대통령령 제32430호,  2022. 2. 15.>'); return false;" href="#AJAX"> <label for="chk12320563"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제32430호, 2022. 2. 15.&gt;</span> </a> </p> 
+       <p class="pty3_dep1">이 영은 2022년 7월 1일부터 시행한다. 다만, 제4조제2항제4호의 개정규정은 2023년 1월 1일부터 시행한다.</p> 
+      </div> 
+      <a name="J12320565" id="J12320565"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <img id="ar12320565btn" style="vertical-align: middle;" alt="부칙<대통령령 제33209호,  2022. 12. 31.>조문목록 없음" src="/LSW/assets/images/viewer/ico-dot.svg" /> <input name="arInf" id="chk12320565" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제33209호,  2022. 12. 31.>체크박스 " value="12320565" /> <a class="nun" onclick="arView('ar12320565','<대통령령 제33209호,  2022. 12. 31.>'); return false;" href="#AJAX"> <label for="chk12320565"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제33209호, 2022. 12. 31.&gt;</span> </a> </p> 
+       <p class="pty3_dep1">이 영은 2023년 1월 1일부터 시행한다.</p> 
+      </div> 
+      <a name="J12320567" id="J12320567"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <img id="ar12320567btn" style="vertical-align: middle;" alt="부칙<대통령령 제35359호,  2025. 2. 28.>조문목록 없음" src="/LSW/assets/images/viewer/ico-dot.svg" /> <input name="arInf" id="chk12320567" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제35359호,  2025. 2. 28.>체크박스 " value="12320567" /> <a class="nun" onclick="arView('ar12320567','<대통령령 제35359호,  2025. 2. 28.>'); return false;" href="#AJAX"> <label for="chk12320567"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제35359호, 2025. 2. 28.&gt;</span> </a> </p> 
+       <p class="pty3_dep1">이 영은 공포한 날부터 시행한다.</p> 
+      </div> 
+      <a name="J12320569" id="J12320569"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <a class="nun" onclick="arView('ar12320569','<대통령령 제35947호,  2025. 12. 30.>'); return false;" href="#AJAX"> <img id="ar12320569btn" style="vertical-align: middle;" alt="부칙 <대통령령 제35947호,  2025. 12. 30.>조문목록 접기" src="/LSW/assets/images/viewer/brn-fold.svg" /> </a> <input name="arInf" id="chk12320569" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제35947호,  2025. 12. 30.>체크박스 " value="12320569" /> <a class="nun" onclick="arView('ar12320569','<대통령령 제35947호,  2025. 12. 30.>'); return false;" href="#AJAX"> <label for="chk12320569"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제35947호, 2025. 12. 30.&gt;</span> </a> <a class="nun" onclick="fncArLawPop('재정경제부 직제', '20251230', '35947');" href="#AJAX"> <span class="sfon">(재정경제부 직제) </span> </a> <a class="nun" onclick="arView('ar12320569','<대통령령 제35947호,  2025. 12. 30.>');return false;" href="#AJAX"> <img id="ar12320569MrBtn" style="vertical-align: middle;" alt="부칙 <대통령령 제35947호,  2025. 12. 30.>보기" src="/LSW/images/button/btn_more_bu.gif" /> </a> </p> 
+       <p class="pty3_dep1"><span class="bl">제1조(시행일)</span> 이 영은 2026년 1월 2일부터 시행한다. 다만, 부칙 제6조에 따라 개정되는 대통령령 중 이 영 시행 전에 공포되었으나 시행일이 도래하지 않은 대통령령을 개정한 부분은 각각 해당 대통령령의 시행일부터 시행한다.</p>
+       <div id="ar12320569">
+        <p class="pty3_dep1"><span class="bl">제2조</span> 부터 제5조까지 생략</p>
+        <p class="pty3_dep1"><span class="bl">제6조(다른 법령의 개정)</span> ①부터 &lt;61&gt;까지 생략</p>
+        <p class="pty3_dep2"> &lt;62&gt; 증권거래세법 시행령 일부를 다음과 같이 개정한다.</p>
+        <p class="pty3_dep2"> 제1조제3호 및 제12조 중 “기획재정부령”을 각각 “재정경제부령”으로 한다.</p>
+        <p class="pty3_dep2"> &lt;63&gt;부터 &lt;313&gt;까지 생략</p>
+       </div> 
+      </div> 
+      <a name="J12320571" id="J12320571"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <a class="nun" onclick="arView('ar12320571','<대통령령 제36001호,  2025. 12. 31.>'); return false;" href="#AJAX"> <img id="ar12320571btn" style="vertical-align: middle;" alt="부칙 <대통령령 제36001호,  2025. 12. 31.>조문목록 접기" src="/LSW/assets/images/viewer/brn-fold.svg" /> </a> <input name="arInf" id="chk12320571" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제36001호,  2025. 12. 31.>체크박스 " value="12320571" /> <a class="nun" onclick="arView('ar12320571','<대통령령 제36001호,  2025. 12. 31.>'); return false;" href="#AJAX"> <label for="chk12320571"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제36001호, 2025. 12. 31.&gt;</span> </a> <a class="nun" onclick="arView('ar12320571','<대통령령 제36001호,  2025. 12. 31.>');return false;" href="#AJAX"> <img id="ar12320571MrBtn" style="vertical-align: middle;" alt="부칙 <대통령령 제36001호,  2025. 12. 31.>보기" src="/LSW/images/button/btn_more_bu.gif" /> </a> </p> 
+       <p class="pty3_dep1"><span class="bl">제1조(시행일)</span> 이 영은 2026년 1월 1일부터 시행한다.</p>
+       <div id="ar12320571">
+        <p class="pty3_dep1"><span class="bl">제2조(탄력세율에 관한 적용례)</span> 제5조의 개정규정은 이 영 시행 이후 주권을 양도하는 경우부터 적용한다.</p>
+       </div> 
+      </div> 
+     </div> 
+     <!-- 부칙 영역 끝 --> 
+     <!-- 별표 서식 시작 --> 
+     <!-- 별표 서식 끝 --> 
+    </div> 
+   </div> 
+  </div> 
+ </body>
+</html>
