@@ -1365,5 +1365,5 @@ kr.exit.departure.1,kr|individual|exit|*,2026-08-01,years_resident_last_10=8;pay
 kr.exit.departure.2,kr|individual|exit|*,2026-08-01,years_resident_last_10=3;payer_listed=false;holding_pct=10;exit_assets_value=2000000000;other_taxable_income=0;amount_payee_ccy=400000000,,schedule - F,authored
 kr.exit.departure.3,kr|individual|exit|*,2026-08-01,years_resident_last_10=8;payer_listed=false;holding_pct=2;exit_assets_value=500000000;other_taxable_income=0;amount_payee_ccy=400000000,,schedule - F,authored
 kr.exit.departure.4,kr|individual|exit|*,2026-08-01,years_resident_last_10=8;payer_listed=true;holding_pct=0.5;exit_assets_value=6000000000;other_taxable_income=0;amount_payee_ccy=100000000,,schedule 20 T,authored
-kr.exit.departure.5,kr|individual|exit|*,2026-08-01,years_resident_last_10=8;payer_listed=false;other_taxable_income=0;amount_payee_ccy=400000000,,schedule 21.25 U,authored
+kr.exit.departure.5,kr|individual|exit|*,2026-08-01,years_resident_last_10=8;payer_listed=false;other_taxable_income=0;amount_payee_ccy=400000000,,"schedule 21.25 U:exit_assets_value,holding_pct",authored
 cn.exit.company.liquidation.1,cn|company|exit|*,2026-08-01,,,rate 25 T,authored

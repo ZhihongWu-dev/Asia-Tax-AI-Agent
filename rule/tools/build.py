@@ -408,14 +408,14 @@ def write_status(root, tables, errors, gaps, untested, test_failures, lib):
          "| Rules | %d |" % len(rules),
          "| Variables / predicates | %d / %d |" % (len(tables["variable"]), len(tables["predicate"])),
          "| Interpretation decisions (rows) | %d |" % len(tables["decision"]),
-         "| Golden tests (passed / total) | %d / %d |" % (len(tables["rule_test"]) - len(test_failures), len(tables["rule_test"])),
+         "| Golden tests (passed / total) | %s / %d |" % ("not run" if test_failures is None else len(tables["rule_test"]) - len(test_failures), len(tables["rule_test"])),
          "| Errors | %d |" % len(errors),
          "| Coverage gaps (jurisdiction, subject, slot) | %d |" % len(gaps),
          "| Conditioned rules without a T, F and U test | %d |" % len(untested),
          "", "## Rules by jurisdiction", "", "| Jurisdiction | Rules |", "|---|---|"]
     L += ["| %s | %d |" % (j["code"], per_jur.get(j["code"], 0)) for j in lib.juris]
     L += ["", "## Errors", ""] + (["- " + x for x in errors] or ["None."])
-    L += ["", "## Golden tests", ""] + (["- " + x for x in test_failures] or ["All passed."])
+    L += ["", "## Golden tests", ""] + (["Not run: the build had errors before the tests (see Errors)."] if test_failures is None else ["- " + x for x in test_failures] or ["All passed."])
     L += ["", "## Coverage", "", "Cells jurisdiction | subject | slot with neither a rule nor an absence record in database/decision.csv:", ""]
     L += ["- " + g for g in gaps] or ["None."]
     L += ["", "## Conditioned rules without a T, F and U test", ""] + (["- " + x for x in untested] or ["None."])
@@ -468,8 +468,9 @@ def main():
             errors.append("variable %s: no rule reads it" % v["name"])
     check_tests(tables["rule_test"], by_id, variables, predicates, errors)
 
-    test_failures = []
+    test_failures = None                                  # None: not run, because the build had errors before them
     if not errors:
+        test_failures = []
         rs = ev.RuleSet(root, db, lib=lib)
         for t in tables["rule_test"]:
             try:
@@ -485,9 +486,9 @@ def main():
 
     write_sqlite(root, tables)
     write_status(root, tables, errors, gaps, untested, test_failures, lib)
-    print("rules=%d variables=%d predicates=%d decisions=%d tests=%d failed=%d errors=%d coverage_gaps=%d" % (
+    print("rules=%d variables=%d predicates=%d decisions=%d tests=%d failed=%s errors=%d coverage_gaps=%d" % (
         len(tables["rule"]), len(tables["variable"]), len(tables["predicate"]), len(tables["decision"]),
-        len(tables["rule_test"]), len(test_failures), len(errors), len(gaps)))
+        len(tables["rule_test"]), "not_run" if test_failures is None else len(test_failures), len(errors), len(gaps)))
     for x in errors:
         print("  ! " + x)
     return 1 if errors else 0
