@@ -1,10 +1,10 @@
 # System graph: status
 
 Written by `python sysgraph/tools/build.py`; every build overwrites it. Every number here is counted by the build
-from the working tree at the time of the run (HEAD `d847bc6`, branch `ui-shell`); each table says what it counts.
+from the working tree at the time of the run (HEAD `18e1b56`, branch `ui-shell`); each table says what it counts.
 
 ```
-nodes=5519 edges=25440 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=4929f01a110e209a
+nodes=5519 edges=25455 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=3bcc62803725ff04
 ```
 
 `nodes`, `edges`: rows of `out/nodes.csv`, `out/edges.csv`. `errors`, `warnings`: rows of `out/violations.csv` by severity.
@@ -130,7 +130,7 @@ Rows of `out/edges.csv`. `mech+curated`: a curated row the program also extracts
 | D7 uses_param | 630 |  |  | 630 |
 | D7 uses_pred | 213 |  |  | 213 |
 | D7 uses_var | 680 |  |  | 680 |
-| D8 cochanges | 352 |  |  | 352 |
+| D8 cochanges | 367 |  |  | 367 |
 
 ## Candidates (G5)
 
@@ -230,9 +230,9 @@ Rows of `out/violations.csv`; the last block column holds rows without a block.
 
 ### History (D8)
 
-- commits read (`git log --no-merges`): 113
-- commits that changed 2 to 25 file nodes (they create pairs): 47; more than 25 (they only add to the count of a pair): 8
-- pairs changed together in at least 2 of the small commits (the `cochanges` edges): 352 of 1873 pairs seen
+- commits read (`git log --no-merges`): 114
+- commits that changed 2 to 25 file nodes (they create pairs): 48; more than 25 (they only add to the count of a pair): 8
+- pairs changed together in at least 2 of the small commits (the `cochanges` edges): 367 of 1906 pairs seen
 
 ## Scope: what the owner no longer maintains
 

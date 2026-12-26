@@ -43,7 +43,7 @@ import words as W  # noqa: E402  (the words of reports and checklists per langua
 PROBLEM_LINE = re.compile(r"(?im)^\s*(?:[-*]\s*)?\**\s*" + W.PROBLEM + r"\s*\**\s*" + W.COLON + r"\s*\**\s*(.*)$")
 NO_PROBLEM = re.compile(r"(?i)^(" + W.NONE + r"|-\s*$)")
 CHECKLISTS = {"draft": "review.md", "final": "review_final.md", "legal_draft": "review_legal.md", "legal_final": "review_final_legal.md"}
-LEAKS = (r"\d{8}-[0-9a-f]{8}:[a-z_]+:", r"CASE-\d{8}-[0-9a-f]{6}:[a-z_]+:", r"#[\w.()\-]+@\d+", r"\[S\d+\]", r"\b[cx]\d+\.b\d+\b", r"\bcand_id\b", r"\bbranch_id\b", r"\brun_id\b", r"\bper_100\b", r"\bchanges_rank\b",
+LEAKS = (r"\b\d{8}-[0-9a-f]{8}:[a-z_]+:", r"\bCASE-\d{8}-[0-9a-f]{6}:[a-z_]+:", r"#[\w.()\-]+@\d+\b", r"\[S\d+\]", r"\b[cx]\d+\.b\d+\b", r"\bcand_id\b", r"\bbranch_id\b", r"\brun_id\b", r"\bper_100\b", r"\bchanges_rank\b",
          r"\bopen_items\b", r"\b(floor|ceiling)\b", r"\w+\.json\b", r"\bif_(yes|no)\b", r"\btotal_N\b", r"\bslot_key\b",
          *W.LEAKS, r"(?i)\brule (tool|layer)\b", r"(?i)\boptimi[sz](er|ation layer)\b",
          r"(?i)\bnot (yet )?(on file|in the library)\b")

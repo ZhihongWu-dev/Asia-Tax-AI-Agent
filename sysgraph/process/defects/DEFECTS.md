@@ -75,6 +75,6 @@ Impact: **result** can change a figure or what the report says; **flow** a step 
 | 64 | AC | confirmed | hygiene | test_mcp_server.py hard-codes a past session scratch folder (same as item 19) | supervisor |
 | 65 | AC | confirmed | doc | THIRD_PARTY_NOTICES omits five UI dependencies | supervisor |
 | 66 | A | confirmed | doc | Part 4 title: Optimal Plan in code, Optimal in spec | supervisor |
-| 67 | supervisor | confirmed | flow | `case_server.py:46` LEAKS: three patterns (product record ids, case record ids, `cite@n`) hold literal backspace characters (0x08) for `\b`, so the report check never catches these system ids in client text; found 2026-12-26 while fixing 32 (a scan of all tracked code found no other file) | supervisor |
+| 67 | supervisor | confirmed | flow | **Fixed 2026-12-26** (backspaces replaced by `\b`; new check in `test_case_server.py`; the corrected patterns match none of the 10 reports in `cases/`). `case_server.py:46` LEAKS: three patterns (product record ids, case record ids, `cite@n`) hold literal backspace characters (0x08) for `\b`, so the report check never catches these system ids in client text; found 2026-12-26 while fixing 32 (a scan of all tracked code found no other file) | supervisor |
 
 Counts: verdict confirmed 56, not confirmed 2, partly 9; impact doc 26, flow 22, hygiene 17, scope 2 (row 67 added 2026-12-26).

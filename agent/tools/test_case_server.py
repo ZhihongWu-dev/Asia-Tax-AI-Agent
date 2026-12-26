@@ -169,6 +169,13 @@ def main():
         await call(analysis, "write_report", {"case_id": C, "run_id": "20261101-abcdef12", "name": "briefing", "content": doctored})
         r = await call(review, "report_check", {"case_id": C, "run_id": "20261101-abcdef12", "target": "draft", "text_only": True})
         check("report_check(draft) catches system vocabulary and a spoken lead-in", any("规则工具" in p for p in r.get("problems", [])) and any("spoken" in p for p in r.get("problems", [])), r)
+        ids = ("20261101-abcdef12:hop:c1.b1.h1:", "CASE-20261101-abcdef:doc:contract:", "cn.reg.eit#91@2")
+        leaky = briefing.replace("推荐由新加坡母公司直接持有深圳公司", "推荐由新加坡母公司直接持有深圳公司（%s、%s、%s）" % ids)
+        await call(analysis, "write_report", {"case_id": C, "run_id": "20261101-abcdef12", "name": "briefing", "content": leaky})
+        r = await call(review, "report_check", {"case_id": C, "run_id": "20261101-abcdef12", "target": "draft", "text_only": True})
+        got = " ".join(p for p in r.get("problems", []) if "identifiers" in p)
+        check("report_check(draft) catches product and case record ids and a versioned cite (2026-12-26)",
+              all(s in got for s in ("20261101-abcdef12:hop:", "CASE-20261101-abcdef:doc:", "#91@2")), r)
         await call(analysis, "write_report", {"case_id": C, "run_id": "20261101-abcdef12", "name": "briefing", "content": briefing})
 
         # stage 2: the reviewed draft is the client report (2026-11-06)
