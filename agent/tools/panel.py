@@ -967,12 +967,7 @@ def render_points(points, r, figs, keys=()):
 
 
 def clause_labels():
-    import csv
-    p = S.DB / "clause.csv"
-    if not p.exists():
-        return {}
-    with p.open(encoding="utf-8-sig") as f:
-        return {r["cite_id"]: r.get("label") or r["cite_id"] for r in csv.DictReader(f)}
+    return {r["cite_id"]: r.get("label") or r["cite_id"] for r in S.lib_rows("clause")}
 
 
 def build(case_id, run_id, facts=None):

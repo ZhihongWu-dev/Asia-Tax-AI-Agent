@@ -1,10 +1,10 @@
 # System graph: status
 
 Written by `python sysgraph/tools/build.py`; every build overwrites it. Every number here is counted by the build
-from the working tree at the time of the run (HEAD `84a726f`, branch `ui-shell`); each table says what it counts.
+from the working tree at the time of the run (HEAD `d847bc6`, branch `ui-shell`); each table says what it counts.
 
 ```
-nodes=5518 edges=25423 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=b040e0d3ef5206a8
+nodes=5519 edges=25440 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=4929f01a110e209a
 ```
 
 `nodes`, `edges`: rows of `out/nodes.csv`, `out/edges.csv`. `errors`, `warnings`: rows of `out/violations.csv` by severity.
@@ -79,7 +79,7 @@ Rows of `out/nodes.csv`. `shared`: an `env` or `ext` node several blocks declare
 | sec | 86 | 136 | 143 | 255 | 62 |  |  | 682 |
 | set |  | 3 |  |  | 3 |  |  | 6 |
 | slot |  |  | 9 |  |  |  |  | 9 |
-| sym | 456 | 293 | 347 | 513 | 178 |  |  | 1787 |
+| sym | 456 | 293 | 347 | 514 | 178 |  |  | 1788 |
 | table | 12 | 25 | 13 |  | 1 |  |  | 51 |
 | var |  |  | 94 |  |  |  |  | 94 |
 
@@ -89,10 +89,10 @@ Rows of `out/edges.csv`. `mech+curated`: a curated row the program also extracts
 
 | dimension and type | mech | curated | mech+curated | all |
 |---|---|---|---|---|
-| D1 contains | 5071 |  |  | 5071 |
-| D2 calls | 3625 | 393 |  | 4018 |
+| D1 contains | 5072 |  |  | 5072 |
+| D2 calls | 3630 | 393 |  | 4023 |
 | D2 exposes |  | 288 |  | 288 |
-| D2 imports | 310 | 12 |  | 322 |
+| D2 imports | 311 | 12 |  | 323 |
 | D2 invokes |  | 31 |  | 31 |
 | D3 configures |  | 83 |  | 83 |
 | D3 generates |  | 122 |  | 122 |
@@ -105,7 +105,7 @@ Rows of `out/edges.csv`. `mech+curated`: a curated row the program also extracts
 | D4 implements | 184 |  |  | 184 |
 | D4 mirrors |  | 364 |  | 364 |
 | D4 realised_by |  | 152 |  | 152 |
-| D4 refers_to | 2431 |  |  | 2431 |
+| D4 refers_to | 2429 |  |  | 2429 |
 | D4 specifies |  | 588 |  | 588 |
 | D4 supersedes |  | 3 |  | 3 |
 | D4 translates | 11 | 7 |  | 18 |
@@ -130,7 +130,7 @@ Rows of `out/edges.csv`. `mech+curated`: a curated row the program also extracts
 | D7 uses_param | 630 |  |  | 630 |
 | D7 uses_pred | 213 |  |  | 213 |
 | D7 uses_var | 680 |  |  | 680 |
-| D8 cochanges | 340 |  |  | 340 |
+| D8 cochanges | 352 |  |  | 352 |
 
 ## Candidates (G5)
 
@@ -151,7 +151,7 @@ Rows of `out/candidates.csv` by list and state; then the open ones by block. A c
 |---|---|---|---|---|
 | call |  | 23 | 3 | 26 |
 | cli |  | 86 |  | 86 |
-| data |  | 454 | 137 | 591 |
+| data |  | 451 | 137 | 588 |
 | dynload |  | 3 |  | 3 |
 | env |  | 50 | 3 | 53 |
 | mcpserver |  | 25 |  | 25 |
@@ -197,10 +197,10 @@ Rows of `out/violations.csv`; the last block column holds rows without a block.
 
 ## The mechanical layer
 
-- `imports` by resolution: inherited 2, relative 123, sibling 163, syspath 22.
-- `calls` by resolution: exact 3126, name 499.
+- `imports` by resolution: inherited 2, relative 123, sibling 163, syspath 23.
+- `calls` by resolution: exact 3130, name 500.
 - `implements` by resolution: file-unique 5, home 81, list 22, named 60, same-comment 5, words 11.
-- `refers_to` by resolution: basename 682, path 1138, relative 611.
+- `refers_to` by resolution: basename 680, path 1138, relative 611.
 - `.env.example` keys (names only): database_url, qwen_key, site_url, supabase_key, supabase_url, tax_db, tax_db_cache.
 - UI fetch wrappers: request in apps/web/src/api.ts prefixes /api.
 - Section citations that name a working paper under `sysgraph/process/` (outside the graph: no edge, no defect): 39 in 15 files.
@@ -230,9 +230,9 @@ Rows of `out/violations.csv`; the last block column holds rows without a block.
 
 ### History (D8)
 
-- commits read (`git log --no-merges`): 112
-- commits that changed 2 to 25 file nodes (they create pairs): 46; more than 25 (they only add to the count of a pair): 8
-- pairs changed together in at least 2 of the small commits (the `cochanges` edges): 340 of 1725 pairs seen
+- commits read (`git log --no-merges`): 113
+- commits that changed 2 to 25 file nodes (they create pairs): 47; more than 25 (they only add to the count of a pair): 8
+- pairs changed together in at least 2 of the small commits (the `cochanges` edges): 352 of 1873 pairs seen
 
 ## Scope: what the owner no longer maintains
 
@@ -477,17 +477,17 @@ Code without a spec (1):
 An arc a -> b: a change of a is carried to b by one edge of a carrying type (`schema/edge_types.csv`, column `impact`: calls, calls_api, cites, configures, depends_on, exposes, generates, handled_by, imports, interpreted_by, invokes, offers, prompted_by, reads, runs, served_by, serves, uses, uses_param, uses_pred, uses_var, writes),
 an edge that ends on a directory, a set or a folder pattern counting for the files, sets and patterns inside it (a `generates` or
 `writes` edge only for those without such an edge of their own and outside every folder between that has one: the nearest producer),
-a `reads` or `writes` edge at a class for its methods. 11618 arcs; 4315 of the 5518 nodes
+a `reads` or `writes` edge at a class for its methods. 11624 arcs; 4316 of the 5519 nodes
 have one. A strongly connected component is a set of nodes each of which is carried to every other by a walk as `query.py impact`
 takes it: a code file that the change reached as code does not pass it to the readers of its bytes (charter §4.1). Inside one, the
 closure of every node is the same set, which is why `impact` lists layers by distance and not the closure.
 
-Components of more than one node: 12, holding 906 nodes; the largest has 871.
+Components of more than one node: 11, holding 907 nodes; the largest has 875.
 
-### Component 1: 871 nodes
+### Component 1: 875 nodes
 
-- by kind: agent 1, cmd 10, dir 5, env 17, ext 1, file 87, flow 1, mcp 5, mcptool 58, pat 112, set 3, sym 571
-- by block: A 386, A+W 1, L 149, L+W 1, R 288, W 46
+- by kind: agent 1, cmd 10, dir 5, env 17, ext 1, file 90, flow 1, mcp 5, mcptool 58, pat 112, set 3, sym 572
+- by block: A 390, A+W 1, L 149, L+W 1, R 288, W 46
 - the 12 nodes with the most arcs inside it (arcs in and out): `ext:supabase` 172, `sym:database/tools/pull.py::update` 126, `sym:agent/tools/read_core.py::Reader.map` 108, `sym:agent/tools/read_core.py::Reader.get` 107, `sym:agent/tools/codex_files.py::Files.list_files` 99, `sym:agent/tools/codex_files.py::Files.search` 99, `sym:agent/tools/read_core.py::Reader.ref_texts` 99, `sym:agent/tools/codex_files.py::Files.read_file` 98, `sym:agent/tools/codex_files.py::Files.read_image` 98, `sym:optimization/tools/optimize.py::Optimizer.products` 51, `sym:database/tools/upload.py::lead_files` 43, `file:optimization/tools/optimize.py` 42
 
 ### Component 2: 10 nodes
@@ -504,35 +504,35 @@ Components of more than one node: 12, holding 906 nodes; the largest has 871.
 
 ### Component 4: 3 nodes
 
-- by kind: file 3
-- by block: A 3
-- its nodes: `file:agent/tools/sections.py` 4, `file:agent/tools/panel.py` 3, `file:agent/tools/report_form.py` 3
-
-### Component 5: 3 nodes
-
 - by kind: file 1, pat 1, sym 1
 - by block: L 3
 - its nodes: `pat:database/.clause_before.csv` 3, `sym:database/tools/clause_diff.py::main` 3, `file:database/tools/clause_diff.py` 2
 
-### Component 6: 3 nodes
+### Component 5: 3 nodes
 
 - by kind: sym 3
 - by block: T 3
 - its nodes: `sym:sysgraph/tools/sg_python.py::PyMod.visit` 4, `sym:sysgraph/tools/sg_python.py::PyMod.visit_class` 2, `sym:sysgraph/tools/sg_python.py::PyMod.visit_def` 2
 
-### Component 7: 3 nodes
+### Component 6: 3 nodes
 
 - by kind: sym 3
 - by block: T 3
 - its nodes: `sym:sysgraph/tools/sg_python.py::Resolver.find` 2, `sym:sysgraph/tools/sg_python.py::Resolver.module` 2, `sym:sysgraph/tools/sg_python.py::Resolver.walk_paths` 2
 
-### Component 8: 2 nodes
+### Component 7: 2 nodes
 
 - by kind: file 2
 - by block: W 2
 - its nodes: `file:apps/web/src/auth.tsx` 2, `file:apps/web/src/components/AuthPage.tsx` 2
 
-4 smaller components (sizes 2, 2, 2, 2) are not listed.
+### Component 8: 2 nodes
+
+- by kind: file 2
+- by block: W 2
+- its nodes: `file:apps/web/src/components/RunGraph.tsx` 2, `file:apps/web/src/components/RunPanel.tsx` 2
+
+3 smaller components (sizes 2, 2, 2) are not listed.
 
 ## Graph metrics
 

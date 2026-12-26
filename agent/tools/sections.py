@@ -5,6 +5,7 @@ import csv
 import json
 import re
 import shutil
+import sys
 from pathlib import Path
 
 csv.field_size_limit(2 ** 31 - 1)                     # clause texts are long
@@ -13,6 +14,8 @@ HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
 CASES = PROJECT / "cases"
 DB = PROJECT / "database"
+sys.path.append(str(DB / "tools"))
+import dbsource  # noqa: E402  the library from the folder or, with tax_db=supabase, from the remote
 
 ORDER = ["head", "1", "2", "3", "4", "5", "6", "7", "A", "B", "end"]
 TITLES = {"1": "1. Strategy", "2": "2. Current State", "3": "3. Alternatives", "4": "4. Optimal Plan", "5": "5. Tax Comparison",
@@ -679,10 +682,21 @@ def carry(case_id, run_id, base_run, keep):
     return done
 
 
+def lib_rows(name):
+    """A library table, from where the setting tax_db says (dbsource.py); the folder's csv, or [] when it is missing."""
+    if dbsource.online(DB):
+        return dbsource.remote().rows(name)
+    p = DB / ("%s.csv" % name)
+    if not p.exists():
+        return []
+    with p.open(encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
 def appendix_b(rows):
     """Appendix B from the cited sources: library provisions grouped by law, web texts, the client's documents."""
-    docs = {r["id"]: r for r in csv.DictReader(open(DB / "doc.csv", encoding="utf-8-sig"))}
-    labels = {r["cite_id"]: r["label"] for r in csv.DictReader(open(DB / "clause.csv", encoding="utf-8-sig"))}
+    docs = {r["id"]: r for r in lib_rows("doc")}
+    labels = {r["cite_id"]: r["label"] for r in lib_rows("clause")}
     by_doc = {}
     for r in rows:
         if r.get("kind") != "cite":

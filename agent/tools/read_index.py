@@ -23,7 +23,7 @@ PROJECT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 from textutil import fts_tokens  # noqa: E402
 
-INDEX_VERSION = "5"                               # 5: the case index holds the report's provenance rows (report_source)
+INDEX_VERSION = "6"                               # 6: UAE codes verbalised (2026-12-26); 5: the case index holds the report's provenance rows
 CARD_MAX = 600
 VERBAL_MAX = 300
 SCHEMA = """
@@ -66,7 +66,7 @@ def card(obj):
 
 
 JUR = {"cn": "Mainland China Chinese PRC", "hk": "Hong Kong", "sg": "Singapore", "jp": "Japan Japanese", "th": "Thailand Thai",
-       "kr": "Korea", "id": "Indonesia", "in": "India", "my": "Malaysia", "vn": "Vietnam"}
+       "kr": "Korea", "id": "Indonesia", "in": "India", "my": "Malaysia", "vn": "Vietnam", "ae": "United Arab Emirates UAE Emirates"}
 PRED = {"bo": "beneficial owner ownership", "parent_bo": "beneficial ownership of the parent", "ppt": "principal purpose test treaty abuse",
         "gaar": "general anti-avoidance rule", "fsie_mpr": "foreign-sourced income exemption main purpose rule", "substance": "economic substance",
         "lob": "limitation on benefits"}
@@ -75,9 +75,9 @@ PRED = {"bo": "beneficial owner ownership", "parent_bo": "beneficial ownership o
 def plain(text):
     """Plain words for the codes in a text (sg:company -> Singapore company, bo@cn -> beneficial owner Mainland China)."""
     out = []
-    for jur, subj in re.findall(r"([a-z]{2}):(company|individual)", text or ""):
+    for jur, subj in re.findall(r"\b([a-z]{2}):(company|individual)\b", text or ""):
         out.append("%s %s" % (JUR.get(jur, jur), subj))
-    for pred, jur in re.findall(r"([a-z_]+)@([a-z]{2})", text or ""):
+    for pred, jur in re.findall(r"\b([a-z_]+)@([a-z]{2})\b", text or ""):
         out.append("%s %s" % (PRED.get(pred, pred.replace("_", " ")), JUR.get(jur, jur)))
     for w in ("wait_months", "transfer", "indirect", "acquire"):
         if w in (text or ""):

@@ -35,12 +35,12 @@ Impact: **result** can change a figure or what the report says; **flow** a step 
 | 24 | A | confirmed | doc | polish/review_final left in .mcp.json, harness files, the .mmd, the front prompt and generated definitions; tax-db, tax-opt given to no agent | de |
 | 25 | A | confirmed | hygiene | test_codex.py leaves a test case in cases/ | supervisor |
 | 26 | A | confirmed | flow | TAX_NODE only set on Codex; on Claude the review lanes share reads and bugs/review.md | de |
-| 27 | A | confirmed | flow | sections.py and panel.py read doc.csv and clause.csv from the folder, bypassing the remote switch | supervisor |
+| 27 | A | confirmed | flow | **Fixed 2026-12-26** (`process/maintenance/2026-12-26-defects-27-32.md`). sections.py and panel.py read doc.csv and clause.csv from the folder, bypassing the remote switch | supervisor |
 | 28 | A | confirmed | doc | case spec polish/tax-db, law index location, README 6 vs 111-112, missing deny list, machine Python path | de |
 | 29 | T | confirmed | hygiene | seven gateway keys copied by hand | de |
 | 30 | supervisor | confirmed | scope | site_url and the cloud README section: cloud deployment is out of maintenance | supervisor |
 | 31 | A | confirmed | flow | **Fixed 2026-12-26** (`process/maintenance/2026-12-26-defects-23-31.md`). draft checklist, blocks/, edges/, front pack under report/ all refused by access.py | de |
-| 32 | A | confirmed | flow | read_index.JUR lacks ae | de |
+| 32 | A | confirmed | flow | **Fixed 2026-12-26** (`process/maintenance/2026-12-26-defects-27-32.md`). read_index.JUR lacks ae; the cause was wider: the two regexes of `plain` held literal backspace characters (0x08) for `\b`, so no jurisdiction or predicate code was ever verbalised | de |
 | 33 | A | partly | flow | update.json unread, --preview unused, reader unbound on Claude; MCP key removal is not redundant; "18 files" unclear | de |
 | 34 | A | confirmed | doc | stale README/spec lines and polish branches in code | de |
 | 35 | R | partly | doc | intake_check and run input confirmed; constraint keys mostly named in spec §3 line 119 | de |
@@ -75,5 +75,6 @@ Impact: **result** can change a figure or what the report says; **flow** a step 
 | 64 | AC | confirmed | hygiene | test_mcp_server.py hard-codes a past session scratch folder (same as item 19) | supervisor |
 | 65 | AC | confirmed | doc | THIRD_PARTY_NOTICES omits five UI dependencies | supervisor |
 | 66 | A | confirmed | doc | Part 4 title: Optimal Plan in code, Optimal in spec | supervisor |
+| 67 | supervisor | confirmed | flow | `case_server.py:46` LEAKS: three patterns (product record ids, case record ids, `cite@n`) hold literal backspace characters (0x08) for `\b`, so the report check never catches these system ids in client text; found 2026-12-26 while fixing 32 (a scan of all tracked code found no other file) | supervisor |
 
-Counts: verdict confirmed 55, not confirmed 2, partly 9; impact doc 26, flow 21, hygiene 17, scope 2.
+Counts: verdict confirmed 56, not confirmed 2, partly 9; impact doc 26, flow 22, hygiene 17, scope 2 (row 67 added 2026-12-26).

@@ -219,7 +219,7 @@ file:agent/tools/read_core.py --documents--> pat:cases/<case>/intake/products/<r
 file:agent/tools/read_core.py --documents--> pat:cases/<case>/intake/products/<run>/tax.json,ee390d6e0e05,A,A,R,R,confirmed,R: confirm
 file:agent/tools/read_core.py --documents--> pat:cases/<case>/intake/products/<run>/transfers/<id>.json,d0fab33dfa77,A,A,R,R,confirmed,R: confirm
 file:agent/tools/read_core.py --documents--> pat:cases/<case>/intake/products/<run>/variants.json,21e7a4203e9d,A,A,R,R,confirmed,R: confirm
-file:agent/tools/read_index.py --mirrors--> file:database/jurisdiction.csv,954a711bf766,A,A,L,L,confirmed,L: confirm
+file:agent/tools/read_index.py --mirrors--> file:database/jurisdiction.csv,508c3d2e981f,A,A,L,L,confirmed,L: confirm
 file:agent/tools/sections.py --mirrors--> file:database/jurisdiction.csv,4a8c0bda4b7d,A,A,L,L,confirmed,L: confirm
 file:apps/api/atlas.py --imports--> file:database/tools/mcp_server.py,6396371bddf5,W,W,L,L,confirmed,L: confirm
 file:apps/api/atlas.py --mirrors--> file:database/jurisdiction.csv,7960f1e60215,W,W,L,L,confirmed,L: confirm
@@ -614,7 +614,7 @@ sym:agent/tools/panel.py::Parts.relocation_line --reads--> pat:cases/<case>/inta
 sym:agent/tools/panel.py::Parts.requirements --reads--> pat:cases/<case>/intake/products/<run>/hops/<id>.json,f3bc8b60bf5d,A,A,R,R,confirmed,R: confirm
 sym:agent/tools/panel.py::Parts.requirements --reads--> pat:cases/<case>/intake/products/<run>/requirements/<id>.json,4fac72a4b1bf,A,A,R,R,confirmed,R: confirm
 sym:agent/tools/panel.py::_assumed --reads--> pat:cases/<case>/intake/products/<run>/tax.json,429e1f56a811,A,A,R,R,confirmed,R: confirm
-sym:agent/tools/panel.py::clause_labels --reads--> file:database/clause.csv,cdce36efdaca,A,A,L,L,confirmed,L: confirm
+sym:agent/tools/panel.py::clause_labels --reads--> file:database/clause.csv,65493a52ddfb,A,A,L,L,confirmed,L: confirm
 sym:agent/tools/panel.py::figure_table --reads--> pat:cases/<case>/intake/products/<run>/brief.json,412e8808748f,A,A,R,R,confirmed,R: confirm
 sym:agent/tools/panel.py::figure_table --reads--> pat:cases/<case>/intake/products/<run>/deltas.json,7ed1618c155c,A,A,R,R,confirmed,R: confirm
 sym:agent/tools/panel.py::figure_table --reads--> pat:cases/<case>/intake/products/<run>/tax.json,35ce75b3f1ca,A,A,R,R,confirmed,R: confirm
@@ -660,8 +660,8 @@ sym:agent/tools/read_index.py::build_products --reads--> pat:cases/<case>/intake
 sym:agent/tools/read_index.py::rules_table --reads--> file:rule/rule.csv,22ec981b4ed1,A,A,R,R,confirmed,R: confirm
 sym:agent/tools/reasons.py::build --reads--> file:rule/decision.csv,3094ec9df1b0,A,A,R,R,confirmed,R: confirm
 sym:agent/tools/rerank.py::_load --depends_on--> ext:huggingface,e0370adf616c,W,A,W,A,confirmed,A: confirm
-sym:agent/tools/sections.py::appendix_b --reads--> file:database/clause.csv,6dd7fb6c352e,A,A,L,L,confirmed,L: confirm
-sym:agent/tools/sections.py::appendix_b --reads--> file:database/doc.csv,76bdb17dd630,A,A,L,L,confirmed,L: confirm
+sym:agent/tools/sections.py::appendix_b --reads--> file:database/clause.csv,d131609d4fc0,A,A,L,L,confirmed,L: confirm
+sym:agent/tools/sections.py::appendix_b --reads--> file:database/doc.csv,2304bb8df2b4,A,A,L,L,confirmed,L: confirm
 sym:agent/tools/sections.py::baseline_cand --reads--> pat:cases/<case>/intake/products/<run>/brief.json,0fe0b180566a,A,A,R,R,confirmed,R: confirm
 sym:agent/tools/sections.py::baseline_cand --reads--> pat:cases/<case>/intake/products/<run>/deltas.json,b6536e4f7ffc,A,A,R,R,confirmed,R: confirm
 sym:agent/tools/sections.py::build_frame --reads--> pat:cases/<case>/intake/products/<run>/brief.json,de66ab51f64c,A,A,R,R,confirmed,R: confirm
