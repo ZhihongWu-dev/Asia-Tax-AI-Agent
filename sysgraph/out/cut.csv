@@ -1,5 +1,5 @@
 edge,sig,writer,src_block,dst_block,signers,state,detail
-agent:analysis --reads--> pat:cases/<case>/intake/products/<run>/hops/<id>.json,bb053473f310,A,A,R,R,confirmed,R: confirm
+agent:analysis --reads--> pat:cases/<case>/intake/products/<run>/hops/<id>.json,d803a22b8d85,A,A,R,R,confirmed,R: confirm
 agent:front --prompted_by--> file:apps/api/server.py,c41a6a401ea6,W,A,W,A,confirmed,A: confirm
 agent:review --reads--> pat:cases/<case>/intake/products/<run>/deltas.json,8685cf4cc97c,A,A,R,R,confirmed,R: confirm
 agent:review --reads--> pat:cases/<case>/intake/products/<run>/hops/<id>.json,0b034f3e2dab,A,A,R,R,confirmed,R: confirm

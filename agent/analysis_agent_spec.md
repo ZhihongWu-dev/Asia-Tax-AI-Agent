@@ -18,7 +18,7 @@ Context principle: the resident context carries only the intake package (facts, 
 
 ## 2. Inputs
 
-`cases/<case_id>/intake/` (see front agent specification §3). Precondition: `intake/review_intake.md` exists and its last line is RUNNABLE; if it is missing or says REVISE, do not write the blocks; only leave a one-line note in `report/<run_id>/` returning the case to the front agent. Read `handoff.md` first, then the prefetch pack and the frame (`report/<run_id>/frame/frame.md`: the structure names, the figures table, the skeleton of Part 7, the points of Appendix A, the word limits); when a number needs tracing, read hops/, edges/ and the rule layer trace.
+`cases/<case_id>/intake/` (see front agent specification §3). Precondition: `intake/review_intake.md` exists and its last line is RUNNABLE; if it is missing or says REVISE, do not write the blocks; only leave a one-line note in `report/<run_id>/` returning the case to the front agent. Read `handoff.md` first, then the prefetch pack and the frame (`report/<run_id>/frame/frame.md`: the structure names, the figures table, the skeleton of Part 7, the points of Appendix A, the word limits); when a number needs tracing, read hops/ and the rule layer trace (edges/, the whole search graph, is not read: it repeats hops/ at full size, 2026-11-15).
 
 ## 3. Outputs
 

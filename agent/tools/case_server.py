@@ -151,6 +151,33 @@ def passed(path, which, since):
             and verdict_of(path.read_text(encoding="utf-8"), which) == VERDICTS[which][0])
 
 
+def reviewed(rd):
+    """The draft of report folder `rd` exists and every review lane passed it."""
+    draft = draft_files(rd)
+    if not draft[0].exists():
+        return False
+    since = newest(*draft)
+    return passed(rd / CHECKLISTS["draft"], "draft", since) and (
+        not (rd / ".lanes").exists() or passed(rd / CHECKLISTS["legal_draft"], "legal_draft", since))
+
+
+def delivered(rd):
+    """Whether report folder `rd` holds a delivered edition (orchestration spec §13): the reviewed draft rendered, the PDF newer than
+    the draft and the checklists; a case from before 2026-11-06 is read by the old rule, its final checklists after polish."""
+    if not reviewed(rd):
+        return False
+    review, legal, lanes = rd / CHECKLISTS["draft"], rd / CHECKLISTS["legal_draft"], (rd / ".lanes").exists()
+    checked = max(review.stat().st_mtime, legal.stat().st_mtime if lanes else 0)
+    pdf, pol = rd / "briefing.pdf", rd / "briefing.polished.md"
+    if pdf.exists() and pdf.stat().st_mtime >= max(newest(*draft_files(rd)), checked):
+        return True
+    if pol.exists() and pol.stat().st_mtime >= checked:
+        since = newest(*report_files(rd))
+        return passed(rd / CHECKLISTS["final"], "final", since) and (
+            not lanes or passed(rd / CHECKLISTS["legal_final"], "legal_final", since))
+    return False
+
+
 FACT_KEYS = ("date", "mode", "amount", "currency", "payer", "payee", "payment", "assume", "entities", "destinations", "valuation",
              "as_of", "fx", "limits", "constraints", "case", "note", "instructed_on", "past_payments", "answers",
              "names", "annual_dividend", "relocation")         # names: legal names for the report diagram, never computed; annual_dividend: the
@@ -418,29 +445,16 @@ class Case:
             return "intake_ok"                                 # checked again after the run: the products are stale
         if run_id:
             rd = cd / "report" / run_id
-            draft = draft_files(rd)
-            pol, review = rd / "briefing.polished.md", rd / "review.md"
-            if not draft[0].exists():
+            if not draft_files(rd)[0].exists():
                 return "ran"
             # file times carry the order: a rewritten draft drops the case back to drafted, whatever came after it
-            lanes = (rd / ".lanes").exists()
-            legal = rd / CHECKLISTS["legal_draft"]
-            if not passed(review, "draft", newest(*draft)) or (lanes and not passed(legal, "legal_draft", newest(*draft))):
+            if not reviewed(rd):
                 return "drafted"
-            # 2026-11-06: the reviewed draft is the client report; the program renders it, and the PDF newer than draft and checklists means delivered
-            pdf = rd / "briefing.pdf"
-            checked = max(review.stat().st_mtime, legal.stat().st_mtime if lanes else 0)
-            if pdf.exists() and pdf.stat().st_mtime >= max(newest(*draft), checked):
-                return "delivered"
-            if pol.exists() and pol.stat().st_mtime >= checked:                 # old cases (polish stage): their final checklists decide
-                since = newest(*report_files(rd))
-                if passed(rd / "review_final.md", "final", since) and (not lanes or passed(rd / CHECKLISTS["legal_final"], "legal_final", since)):
-                    return "delivered"
-            return "reviewed"
+            return "delivered" if delivered(rd) else "reviewed"
         if ri.exists() and verdict_of(ri.read_text(encoding="utf-8"), "intake") == "RUNNABLE":
             last_write = cur.get("last_intake_write") or ""
-            reviewed = cur.get("review_intake_written") or ""
-            if reviewed and reviewed > last_write:
+            checked = cur.get("review_intake_written") or ""
+            if checked and checked > last_write:
                 return "intake_ok"
         return "intake"
 

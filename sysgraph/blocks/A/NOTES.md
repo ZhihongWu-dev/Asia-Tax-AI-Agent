@@ -1,7 +1,7 @@
 # Block A: `agent/`, `.claude/`, `.codex/`, `.mcp.json`, the case folder `cases/`
 
 Builder A, round 1, after step 4a of phase 4 (rulings to S126), 2026-12-25, HEAD `6231c76`. Rows of the files here: 72 file roles, 242
-nodes, 1,969 edges, 86 dismissals. Last `build.py --check --block A --candidates`: errors 0, warnings 0, open candidates 0, unverified 0. No
+nodes, 1,979 edges, 89 dismissals. Last `build.py --check --block A --candidates`: errors 0, warnings 0, open candidates 0, unverified 0. No
 `sets.jsonl`, no `local_files.jsonl` (no untracked system file). Every check: `process/round-1/convert/A.md`, `A-2b.md`, `A-2b-close.md`.
 
 ## What it is
@@ -31,7 +31,7 @@ nodes, 1,969 edges, 86 dismissals. Last `build.py --check --block A --candidates
   paths, 12 `nocaller` (10 test methods the unittest runner calls; `reasons.unchanged_from`, `sections.scenario_words`: dead).
 
 ## How these sources are written
-- **Agents and keys**: 50 `reads` from an agent to a file the allowlist admits and a prompt or task names (S33). `writes` from the
+- **Agents and keys**: 54 `reads` from an agent to a file the allowlist admits and a prompt or task names (S33). `writes` from the
   symbol that sets a key (37), `reads` where code reads one (19), `configures` from a key to the agents whose CLI it sets up (28).
 - **Calls the extractor cannot type** (charter §7): 107 `calls` with `dynamic=yes`: the functions replaced at
   `orchestrate_codex.py:63`, the reader class replaced at `codex_mcp.py:153`, calls through what a function returns or is handed
@@ -45,9 +45,9 @@ nodes, 1,969 edges, 86 dismissals. Last `build.py --check --block A --candidates
   the path of the file a callee opens (2 "Builds the path"; a base folder is a switch); that builds, changes or brings in what a callee stores or
   selects by (54 "Hands down the content"); or at the class that holds the data (3, `panel.Parts`). A relay, a locating id: none. Nor an access
   that only serves the write of the same file (its presence before, the comparison, the kept copy, its stat after; S106). Remote: L (S82).
-- **`mirrors`** (O13, S17, S31): 116 (2 the start marker of `make_codex.py`; 32 spec sections restating others, AC-R1-04; 7 spec sections
+- **`mirrors`** (O13, S17, S31): 117 (2 the start marker of `make_codex.py`; 32 spec sections restating others, AC-R1-04; 7 spec sections
   restating the read allowlist that `access.py::denied` decides, AC-R2-01; 6 copies of the report's part names and the
-  checklist fields, AC-R4-01). 23 to W's house rules and goals sections, 5 lists of jurisdictions to
+  checklist fields, AC-R4-01; analysis §2 on edges/, 2026-12-26). 23 to W's house rules and goals sections, 5 lists of jurisdictions to
   `database/jurisdiction.csv`, 15 stand-ins the tests build (4 of R's products), 23 values and lists copied by hand inside the
   block, 2 copies of the optimizer's constraint keys (R), `textutil.cn2int` (L's `build.cn2int`). What is mirrored: the note; the
   four of step 2b carry `what` as well (S58). **`documents`**: 27 from `read_core.py` (its `WHAT` table, S32); sections to keys (S20).

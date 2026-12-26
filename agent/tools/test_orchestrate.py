@@ -155,6 +155,16 @@ def main():
     Case(root, "front").write_intake("C6", "facts", '{"fixed": true}')
     r = orch.run_case("C6")
     check("the new round runs under a new run_id", r["stop"] == "delivered" and r["run_id"].endswith("-2") and r["nodes"] == happy, r)
+    check("an earlier round sent back to the front is no baseline", orch.imp().baseline("C6") is None, orch.imp().baseline("C6"))
+    Case(root, "front").round_new("C6")
+    check("a revision starts from the last delivered edition (rendered after review, no polish stage)",
+          orch.imp().baseline("C6") == {"round": 2, "run_id": r["run_id"]}, orch.imp().baseline("C6"))
+    docs = root.parent / "docs"
+    docs.mkdir()
+    (docs / "a.pdf").write_bytes(b"one")
+    before = orch.imp().doc_list(docs)
+    (docs / "a.pdf").write_bytes(b"two")
+    check("a document replaced under the same name counts as changed", before != orch.imp().doc_list(docs), before)
 
     s = fresh(root, "C7")
     calls = []

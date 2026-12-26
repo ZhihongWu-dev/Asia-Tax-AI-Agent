@@ -47,7 +47,7 @@
 
 ## 4. 工具与权限
 
-全部开放：读 PDF / 图片、规则层 `variables()` / `predicates()` / `judgment_points` / `gap`、优化层 `open_items`（`diff` 由编排器调用；`run` 交接前可预跑一次看缺口，正式运行由编排器调用）、`fx.py`、联网（查公开注册信息、交叉核对）、CLI。工具分三路：读案卷的文件、PDF、图片用宿主自带的 Read / Glob / Grep，只能读 `agent/tools/access.py` 白名单给前台列的（2026-11-12：案卷目录以外一律不读；案卷里是交接包和客户单据、自己本轮的底稿、自己的预取包，以及报告里交付的那一份 briefing；产物经 tax-opt-front 读）；查询与计算经 MCP——`tax-db`、`tax-rule`、`tax-opt`（优化层的 run 和 diff 只在前台挂的 `tax-opt-front` 里有）；写案卷经本身份的 `tax-case`（见 `case_mcp_spec.zh.md`）。联网用宿主自带的搜索与抓取。隔离靠子 Agent 定义的工具白名单与路径权限规则，不靠自觉。跨服务同名工具提到时带服务名（规则层的 requirements、优化层的 diff）。限制的是写：只写 `cases/<case_id>/intake/`、自己的底稿目录 `cases/<case_id>/notes/front/round-N/` 和 `cases/<case_id>/bugs/front.md`，不写库、不写规则、不写产物内部；`intake/review_intake.md` 归复核 Agent 写，前台不动它。
+全部开放：读 PDF / 图片、规则层 `variables()` / `predicates()` / `judgment_points` / `gap`、优化层 `open_items`（`diff` 由编排器调用；`run` 交接前可预跑一次看缺口，正式运行由编排器调用）、`fx.py`、联网（查公开注册信息、交叉核对）、CLI。工具分三路：读案卷的文件、PDF、图片用宿主自带的 Read / Glob / Grep，只能读 `agent/tools/access.py` 白名单给前台列的（2026-11-12：案卷目录以外一律不读；案卷里是交接包和客户单据、自己本轮的底稿、自己的预取包，以及报告里交付的那一份 briefing 和编排器以 `need_front` 停下时点名的那份复核清单；产物经 tax-opt-front 读）；查询与计算经 MCP——`tax-db`、`tax-rule`、`tax-opt`（优化层的 run 和 diff 只在前台挂的 `tax-opt-front` 里有）；写案卷经本身份的 `tax-case`（见 `case_mcp_spec.zh.md`）。联网用宿主自带的搜索与抓取。隔离靠子 Agent 定义的工具白名单与路径权限规则，不靠自觉。跨服务同名工具提到时带服务名（规则层的 requirements、优化层的 diff）。限制的是写：只写 `cases/<case_id>/intake/`、自己的底稿目录 `cases/<case_id>/notes/front/round-N/` 和 `cases/<case_id>/bugs/front.md`，不写库、不写规则、不写产物内部；`intake/review_intake.md` 归复核 Agent 写，前台不动它。
 
 ## 4a. 底稿（四本）
 

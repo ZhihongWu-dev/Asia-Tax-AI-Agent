@@ -18,7 +18,7 @@
 
 ## 2. 输入
 
-`cases/<case_id>/intake/`（见前台规范 §3）。前提：`intake/review_intake.md` 存在且末行是 RUNNABLE；缺失或为 REVISE 时不写块，只在 `report/<run_id>/` 留一行说明退回前台。先读 `handoff.md`，再读预取包和框架（`report/<run_id>/frame/frame.md`：结构名、数字表、第 7 部分骨架、附录 A 的判断点、词数上限）；要追一个数时读 hops/、edges/ 和规则层 trace。
+`cases/<case_id>/intake/`（见前台规范 §3）。前提：`intake/review_intake.md` 存在且末行是 RUNNABLE；缺失或为 REVISE 时不写块，只在 `report/<run_id>/` 留一行说明退回前台。先读 `handoff.md`，再读预取包和框架（`report/<run_id>/frame/frame.md`：结构名、数字表、第 7 部分骨架、附录 A 的判断点、词数上限）；要追一个数时读 hops/ 和规则层 trace（edges/ 是整张搜索图，与 hops/ 重复且体量大，不读，2026-11-15）。
 
 ## 3. 输出
 

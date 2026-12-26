@@ -122,12 +122,16 @@ def denied(agent, rel, cases_root, node=None):
         if not rest:
             return None
         name = rest[0]
-        if agent == "front":
-            return None if rest == ["briefing.polished.md"] else no
+        if agent == "front":                                   # the delivered report; the checklist a need_front stop names; its own pack
+            if rest == ["briefing.polished.md"] or (len(rest) == 1 and name in ("review.md", "review_legal.md")):
+                return None
+            return None if name == "pack" and (len(rest) == 1 or rest[1] in packs_of(agent, node)) else no
         if name in ("briefing.md", "briefing.sources.json", "impact.json", "frame"):
             return None
         if name == "sections":
             return None if agent in ("analysis", "polish") else no
+        if name == "blocks":                                   # its own blocks; a revised edition starts from the copies (spec §17)
+            return None if agent == "analysis" else no
         if name == "pack":
             return None if len(rest) == 1 or rest[1] in packs_of(agent, node) else no
         if name in ("review.md", "review_legal.md"):

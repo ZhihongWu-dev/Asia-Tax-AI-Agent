@@ -19,14 +19,6 @@ def jload(p):
     return json.loads(Path(p).read_text(encoding="utf-8-sig"))
 
 
-def last_line(p):
-    p = Path(p)
-    if not p.exists():
-        return ""
-    lines = [l.strip() for l in p.read_text(encoding="utf-8", errors="replace").splitlines() if l.strip()]
-    return lines[-1] if lines else ""
-
-
 # ------------------------------------------------------------ signatures
 def signatures(products):
     """cand_id -> signature: path, moves and kind of restructuring. Stable across runs, unlike cand_id."""
@@ -62,15 +54,24 @@ def ledger(case_id):
 
 
 def baseline(case_id):
-    """The last delivered edition of an earlier round: {round, run_id} or None."""
+    """The last delivered edition of an earlier round: {round, run_id} or None. Delivered is the case server's rule, so the baseline
+    and the status never disagree (until 2026-12-26 this looked for the polish stage's review_final.md, which no node writes since
+    2026-11-06, so no edition was ever found)."""
+    from case_server import delivered
     led = ledger(case_id)
     for r in sorted(led["rounds"], key=lambda r: -r["round"]):
         if r["round"] == led["current"] or not r.get("run_id"):
             continue
-        rd = CASES / case_id / "report" / r["run_id"]
-        if last_line(rd / "review_final.md") == "DELIVERABLE":
+        if delivered(CASES / case_id / "report" / r["run_id"]):
             return {"round": r["round"], "run_id": r["run_id"]}
     return None
+
+
+def doc_list(docs):
+    """The client's documents as 'name sha256' lines, so that a document replaced under the same name counts as changed."""
+    if not Path(docs).exists():
+        return []
+    return ["%s %s" % (p.name, hashlib.sha256(p.read_bytes()).hexdigest()[:16]) for p in sorted(Path(docs).iterdir()) if p.is_file()]
 
 
 def products_dir(case_id, run_id):
@@ -362,7 +363,7 @@ def intake_light(case_id, snapshot_dir, snapshot_round):
     import difflib
     it = CASES / case_id / "intake"
     snap = Path(snapshot_dir)
-    docs_now = sorted(p.name for p in (it / "documents").iterdir()) if (it / "documents").exists() else []
+    docs_now = doc_list(it / "documents")          # a snapshot listing names only (before 2026-12-26) never matches: full review
     docs_then = (snap / "documents.txt").read_text(encoding="utf-8").splitlines() if (snap / "documents.txt").exists() else None
     if docs_then is None or docs_now != docs_then:
         return None, "documents changed or no document list in the snapshot"

@@ -431,8 +431,7 @@ def keep_reviewed(node, case_id, cur):
             shutil.copyfile(path, folder / path.name)
     (folder / "round.txt").write_text(str(cur.get("round")), encoding="utf-8")
     (folder / "run.txt").write_text(str(cur.get("run_id")), encoding="utf-8")
-    docs = CASES / case_id / "intake" / "documents"
-    (folder / "documents.txt").write_text("\n".join(sorted(p.name for p in docs.iterdir())) if docs.exists() else "", encoding="utf-8")
+    (folder / "documents.txt").write_text("\n".join(imp().doc_list(CASES / case_id / "intake" / "documents")), encoding="utf-8")
 
 
 def changes_since_review(node, case_id, cur):

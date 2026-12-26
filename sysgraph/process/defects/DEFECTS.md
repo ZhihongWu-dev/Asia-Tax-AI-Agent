@@ -31,7 +31,7 @@ Impact: **result** can change a figure or what the report says; **flow** a step 
 | 20 | R | confirmed | doc | run switches, `version`, test columns, run_id, "only adds", FastMCP, `tax-opt-calc` all disagree | de |
 | 21 | R | confirmed | doc | two requirements shapes, unnamed `input.json`, spec's `card` subcommand lives in `agent/tools/impact.py` | de |
 | 22 | R | partly | hygiene | no generator for `program_results.json` (note records sources); fx file records its fetch | de |
-| 23 | A | confirmed | flow | baseline() needs review_final.md, which no node writes: revisions, preview cards and the light intake review are unreachable | supervisor |
+| 23 | A | confirmed | flow | **Fixed 2026-12-26** (`process/maintenance/2026-12-26-defects-23-31.md`). baseline() needs review_final.md, which no node writes: revisions, preview cards and the light intake review are unreachable | supervisor |
 | 24 | A | confirmed | doc | polish/review_final left in .mcp.json, harness files, the .mmd, the front prompt and generated definitions; tax-db, tax-opt given to no agent | de |
 | 25 | A | confirmed | hygiene | test_codex.py leaves a test case in cases/ | supervisor |
 | 26 | A | confirmed | flow | TAX_NODE only set on Codex; on Claude the review lanes share reads and bugs/review.md | de |
@@ -39,7 +39,7 @@ Impact: **result** can change a figure or what the report says; **flow** a step 
 | 28 | A | confirmed | doc | case spec polish/tax-db, law index location, README 6 vs 111-112, missing deny list, machine Python path | de |
 | 29 | T | confirmed | hygiene | seven gateway keys copied by hand | de |
 | 30 | supervisor | confirmed | scope | site_url and the cloud README section: cloud deployment is out of maintenance | supervisor |
-| 31 | A | confirmed | flow | draft checklist, blocks/, edges/, front pack under report/ all refused by access.py | de |
+| 31 | A | confirmed | flow | **Fixed 2026-12-26** (`process/maintenance/2026-12-26-defects-23-31.md`). draft checklist, blocks/, edges/, front pack under report/ all refused by access.py | de |
 | 32 | A | confirmed | flow | read_index.JUR lacks ae | de |
 | 33 | A | partly | flow | update.json unread, --preview unused, reader unbound on Claude; MCP key removal is not redundant; "18 files" unclear | de |
 | 34 | A | confirmed | doc | stale README/spec lines and polish branches in code | de |
@@ -64,7 +64,7 @@ Impact: **result** can change a figure or what the report says; **flow** a step 
 | 53 | L | confirmed | flow | `coverage/` takes the remote's copy on `--update`, by design | de |
 | 54 | A | confirmed | flow | Claude path: the guard checks only the folder a search starts from | supervisor |
 | 55 | A | confirmed | doc | 10 leaves vs 40 lines, no exemption for full rewrite, baseline files, no_change message, copy_baseline on any level | de |
-| 56 | A | confirmed | flow | documents compared by name; unreachable because baseline() needs review_final.md | de |
+| 56 | A | confirmed | flow | **Fixed 2026-12-26** (`process/maintenance/2026-12-26-defects-23-31.md`). documents compared by name; unreachable because baseline() needs review_final.md | de |
 | 57 | L | confirmed | flow | pull.py --update --take tools replaces locally changed kit files | supervisor |
 | 58 | L | confirmed | flow | export.py never clears --out; the manifest lists files of earlier runs | supervisor |
 | 59 | A | confirmed | doc | two agent specs disagree on where the flowchart goes | supervisor |

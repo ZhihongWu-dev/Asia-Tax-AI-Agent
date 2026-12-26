@@ -5,7 +5,7 @@ counted by that build from the working tree. How to ask the graph and how to kee
 (Chinese: `sysgraph/sysgraph_spec.zh.md`). Gates, coverage and the defects the graph shows: `STATUS.md`.
 
 ```
-nodes=5516 edges=25395 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=8ceb855a9e50b854
+nodes=5518 edges=25423 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=b040e0d3ef5206a8
 ```
 
 ## Blocks and their sources
@@ -21,21 +21,21 @@ extracts counts here too).
 | T | graph tools | `sysgraph/` | 65 | 12 | 285 |
 | L | library and export | `database/` `export/` `.cache/` | 60 | 130 | 888 |
 | R | rule, optimization, validation | `rule/` `optimization/` `validation/` | 51 | 124 | 945 |
-| A | agents and orchestration | `agent/` `.claude/` `.codex/` `.mcp.json` `cases/` | 72 | 242 | 1969 |
+| A | agents and orchestration | `agent/` `.claude/` `.codex/` `.mcp.json` `cases/` | 72 | 242 | 1979 |
 | W | web apps and project level | `apps/` `case_end2end/` `case_end2end_jp/` `ui/` `*` | 84 | 158 | 1058 |
 
 ## Node kinds and edge types in use
 
 What each kind and type means: `sysgraph/schema/node_kinds.csv`, `edge_types.csv`, `dims.csv`.
 
-- nodes by kind: agent 3, api 32, block 5, cmd 90, conv 121, dec 6, dir 52, env 36, ext 24, file 332, flow 8, jur 11, lawdec 106, lawdoc 319, mcp 14, mcptool 80, param 991, pat 134, pred 11, repo 1, req 60, rule 453, sec 682, set 6, slot 9, sym 1785, table 51, var 94
+- nodes by kind: agent 3, api 32, block 5, cmd 90, conv 121, dec 6, dir 52, env 36, ext 24, file 332, flow 8, jur 11, lawdec 106, lawdoc 319, mcp 14, mcptool 80, param 991, pat 134, pred 11, repo 1, req 60, rule 453, sec 682, set 6, slot 9, sym 1787, table 51, var 94
 
 Edges by dimension and type:
 
-- D1 structure: contains 5069
-- D2 code: calls 4005, exposes 288, imports 321, invokes 31
-- D3 data: configures 83, generates 122, reads 1090, serves 4, writes 490
-- D4 governance: decides 36, documents 306, governs 420, implements 182, mirrors 363, realised_by 152, refers_to 2431, specifies 588, supersedes 3, translates 18
+- D1 structure: contains 5071
+- D2 code: calls 4018, exposes 288, imports 322, invokes 31
+- D3 data: configures 83, generates 122, reads 1099, serves 4, writes 490
+- D4 governance: decides 36, documents 306, governs 420, implements 184, mirrors 364, realised_by 152, refers_to 2431, specifies 588, supersedes 3, translates 18
 - D5 verification: checks 155, expects 21, tests 631
 - D6 runtime: calls_api 57, depends_on 44, flows_to 12, handled_by 41, offers 140, prompted_by 23, runs 21, served_by 24, uses 24
 - D7 law content: cites 1743, in_jur 2198, in_slot 1444, interpreted_by 289, overrides 7, stored_as 656, uses_param 630, uses_pred 213, uses_var 680
