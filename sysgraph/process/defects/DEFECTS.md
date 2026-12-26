@@ -49,7 +49,7 @@ Impact: **result** can change a figure or what the report says; **flow** a step 
 | 38 | L | partly | doc | 5 of 6 example rows short; treaty_list 731 rows; viewer 9 categories; old spec names | de |
 | 39 | L | confirmed | doc | kit and task sheet say upload without asking; repo AGENTS.md says only when asked | de |
 | 40 | W | confirmed | flow | `network` and `attachment_invalid` reach the banner untranslated; no Retry for `network` | de |
-| 41 | W | confirmed | flow | Word/Excel accepted but parsed to no pages; 13 of 16 upload codes, 3 warnings, case_limit never produced; Attachment lacks id | de |
+| 41 | W | confirmed | flow | **Word/Excel parsing fixed 2026-12-26** (`process/maintenance/2026-12-26-defect-41.md`); the UI parts (unused upload codes, case_limit, Attachment id) are not. Word/Excel accepted but parsed to no pages; 13 of 16 upload codes, 3 warnings, case_limit never produced; Attachment lacks id | de |
 | 42 | W | confirmed | flow | jargon filter vs spec list (7 of 15/9 shared), "polished report", counters differ, README folders, TAXRORA_API_URL | de |
 | 43 | W | confirmed | doc | README `{bo}` vs expected `DISCRETION:bo, DISCRETION:parent_bo` | de |
 | 44 | W | partly | hygiene | numbering outside lock confirmed; host excludes concurrent runs, only a narrow relay window, no overwrite | de |

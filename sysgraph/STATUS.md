@@ -1,10 +1,10 @@
 # System graph: status
 
 Written by `python sysgraph/tools/build.py`; every build overwrites it. Every number here is counted by the build
-from the working tree at the time of the run (HEAD `18e1b56`, branch `ui-shell`); each table says what it counts.
+from the working tree at the time of the run (HEAD `d622c92`, branch `ui-shell`); each table says what it counts.
 
 ```
-nodes=5519 edges=25455 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=3bcc62803725ff04
+nodes=5525 edges=25482 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=e4447a2824c538d0
 ```
 
 `nodes`, `edges`: rows of `out/nodes.csv`, `out/edges.csv`. `errors`, `warnings`: rows of `out/violations.csv` by severity.
@@ -61,7 +61,7 @@ Rows of `out/nodes.csv`. `shared`: an `env` or `ext` node several blocks declare
 | conv | 3 | 27 | 28 | 37 | 26 |  |  | 121 |
 | dec |  | 6 |  |  |  |  |  | 6 |
 | dir | 10 | 12 | 6 | 8 | 16 |  |  | 52 |
-| env |  | 1 | 1 | 20 | 5 | 9 |  | 36 |
+| env |  | 1 | 1 | 21 | 5 | 9 |  | 37 |
 | ext |  | 3 | 5 | 2 | 2 | 12 |  | 24 |
 | file | 65 | 60 | 51 | 72 | 84 |  |  | 332 |
 | flow |  |  |  | 8 |  |  |  | 8 |
@@ -79,7 +79,7 @@ Rows of `out/nodes.csv`. `shared`: an `env` or `ext` node several blocks declare
 | sec | 86 | 136 | 143 | 255 | 62 |  |  | 682 |
 | set |  | 3 |  |  | 3 |  |  | 6 |
 | slot |  |  | 9 |  |  |  |  | 9 |
-| sym | 456 | 293 | 347 | 514 | 178 |  |  | 1788 |
+| sym | 456 | 293 | 347 | 519 | 178 |  |  | 1793 |
 | table | 12 | 25 | 13 |  | 1 |  |  | 51 |
 | var |  |  | 94 |  |  |  |  | 94 |
 
@@ -89,14 +89,14 @@ Rows of `out/edges.csv`. `mech+curated`: a curated row the program also extracts
 
 | dimension and type | mech | curated | mech+curated | all |
 |---|---|---|---|---|
-| D1 contains | 5072 |  |  | 5072 |
-| D2 calls | 3630 | 393 |  | 4023 |
+| D1 contains | 5077 |  |  | 5077 |
+| D2 calls | 3640 | 393 |  | 4033 |
 | D2 exposes |  | 288 |  | 288 |
-| D2 imports | 311 | 12 |  | 323 |
-| D2 invokes |  | 31 |  | 31 |
+| D2 imports | 312 | 12 |  | 324 |
+| D2 invokes |  | 32 |  | 32 |
 | D3 configures |  | 83 |  | 83 |
 | D3 generates |  | 122 |  | 122 |
-| D3 reads |  | 1099 |  | 1099 |
+| D3 reads |  | 1100 |  | 1100 |
 | D3 serves |  | 4 |  | 4 |
 | D3 writes |  | 490 |  | 490 |
 | D4 decides |  | 36 |  | 36 |
@@ -105,15 +105,15 @@ Rows of `out/edges.csv`. `mech+curated`: a curated row the program also extracts
 | D4 implements | 184 |  |  | 184 |
 | D4 mirrors |  | 364 |  | 364 |
 | D4 realised_by |  | 152 |  | 152 |
-| D4 refers_to | 2429 |  |  | 2429 |
-| D4 specifies |  | 588 |  | 588 |
+| D4 refers_to | 2430 |  |  | 2430 |
+| D4 specifies |  | 589 |  | 589 |
 | D4 supersedes |  | 3 |  | 3 |
 | D4 translates | 11 | 7 |  | 18 |
 | D5 checks |  | 155 |  | 155 |
 | D5 expects |  | 21 |  | 21 |
 | D5 tests | 426 | 205 |  | 631 |
 | D6 calls_api |  | 57 |  | 57 |
-| D6 depends_on |  | 44 |  | 44 |
+| D6 depends_on |  | 45 |  | 45 |
 | D6 flows_to |  | 12 |  | 12 |
 | D6 handled_by |  | 41 |  | 41 |
 | D6 offers |  | 140 |  | 140 |
@@ -130,7 +130,7 @@ Rows of `out/edges.csv`. `mech+curated`: a curated row the program also extracts
 | D7 uses_param | 630 |  |  | 630 |
 | D7 uses_pred | 213 |  |  | 213 |
 | D7 uses_var | 680 |  |  | 680 |
-| D8 cochanges | 367 |  |  | 367 |
+| D8 cochanges | 373 |  |  | 373 |
 
 ## Candidates (G5)
 
@@ -151,13 +151,13 @@ Rows of `out/candidates.csv` by list and state; then the open ones by block. A c
 |---|---|---|---|---|
 | call |  | 23 | 3 | 26 |
 | cli |  | 86 |  | 86 |
-| data |  | 451 | 137 | 588 |
+| data |  | 451 | 142 | 593 |
 | dynload |  | 3 |  | 3 |
-| env |  | 50 | 3 | 53 |
+| env |  | 51 | 3 | 54 |
 | mcpserver |  | 25 |  | 25 |
 | mcptool |  | 80 |  | 80 |
 | nocaller |  | 123 | 19 | 142 |
-| proc |  | 25 |  | 25 |
+| proc |  | 26 |  | 26 |
 | route |  | 22 |  | 22 |
 
 ## Cut edges (G7)
@@ -169,6 +169,7 @@ the edges whose signature went stale: 0.
 | writer -> signers | unsigned | disputed | confirmed | all |
 |---|---|---|---|---|
 | A -> L |  |  | 42 | 42 |
+| A -> L\|W |  |  | 2 | 2 |
 | A -> R |  |  | 177 | 177 |
 | A -> W |  |  | 50 | 50 |
 | L -> A |  |  | 14 | 14 |
@@ -197,10 +198,10 @@ Rows of `out/violations.csv`; the last block column holds rows without a block.
 
 ## The mechanical layer
 
-- `imports` by resolution: inherited 2, relative 123, sibling 163, syspath 23.
-- `calls` by resolution: exact 3130, name 500.
+- `imports` by resolution: inherited 2, relative 123, sibling 164, syspath 23.
+- `calls` by resolution: exact 3140, name 500.
 - `implements` by resolution: file-unique 5, home 81, list 22, named 60, same-comment 5, words 11.
-- `refers_to` by resolution: basename 680, path 1138, relative 611.
+- `refers_to` by resolution: basename 680, path 1139, relative 611.
 - `.env.example` keys (names only): database_url, qwen_key, site_url, supabase_key, supabase_url, tax_db, tax_db_cache.
 - UI fetch wrappers: request in apps/web/src/api.ts prefixes /api.
 - Section citations that name a working paper under `sysgraph/process/` (outside the graph: no edge, no defect): 39 in 15 files.
@@ -230,9 +231,9 @@ Rows of `out/violations.csv`; the last block column holds rows without a block.
 
 ### History (D8)
 
-- commits read (`git log --no-merges`): 114
-- commits that changed 2 to 25 file nodes (they create pairs): 48; more than 25 (they only add to the count of a pair): 8
-- pairs changed together in at least 2 of the small commits (the `cochanges` edges): 367 of 1906 pairs seen
+- commits read (`git log --no-merges`): 115
+- commits that changed 2 to 25 file nodes (they create pairs): 49; more than 25 (they only add to the count of a pair): 8
+- pairs changed together in at least 2 of the small commits (the `cochanges` edges): 373 of 1911 pairs seen
 
 ## Scope: what the owner no longer maintains
 
@@ -477,7 +478,7 @@ Code without a spec (1):
 An arc a -> b: a change of a is carried to b by one edge of a carrying type (`schema/edge_types.csv`, column `impact`: calls, calls_api, cites, configures, depends_on, exposes, generates, handled_by, imports, interpreted_by, invokes, offers, prompted_by, reads, runs, served_by, serves, uses, uses_param, uses_pred, uses_var, writes),
 an edge that ends on a directory, a set or a folder pattern counting for the files, sets and patterns inside it (a `generates` or
 `writes` edge only for those without such an edge of their own and outside every folder between that has one: the nearest producer),
-a `reads` or `writes` edge at a class for its methods. 11624 arcs; 4316 of the 5519 nodes
+a `reads` or `writes` edge at a class for its methods. 11637 arcs; 4322 of the 5525 nodes
 have one. A strongly connected component is a set of nodes each of which is carried to every other by a walk as `query.py impact`
 takes it: a code file that the change reached as code does not pass it to the readers of its bytes (charter §4.1). Inside one, the
 closure of every node is the same set, which is why `impact` lists layers by distance and not the closure.
@@ -547,7 +548,7 @@ Rows of `out/edges.csv` with source `curated` or `mech+curated`; the block is th
 | checks | 41 | 33 | 43 | 33 | 5 | 155 |
 | configures | 2 | 5 |  | 62 | 14 | 83 |
 | decides |  | 36 |  |  |  | 36 |
-| depends_on | 2 | 12 | 5 | 11 | 14 | 44 |
+| depends_on | 2 | 12 | 5 | 12 | 14 | 45 |
 | documents | 10 | 57 | 8 | 85 | 146 | 306 |
 | expects |  | 1 | 7 |  | 13 | 21 |
 | exposes | 18 | 42 | 113 | 111 | 4 | 288 |
@@ -556,16 +557,16 @@ Rows of `out/edges.csv` with source `curated` or `mech+curated`; the block is th
 | governs | 1 | 70 | 67 | 107 | 165 | 410 |
 | handled_by |  | 10 |  |  | 31 | 41 |
 | imports |  | 5 | 1 | 4 | 2 | 12 |
-| invokes | 2 | 5 |  | 19 | 5 | 31 |
+| invokes | 2 | 5 |  | 20 | 5 | 32 |
 | mirrors | 11 | 77 | 42 | 117 | 117 | 364 |
 | offers |  |  |  | 140 |  | 140 |
 | prompted_by |  |  |  | 22 | 1 | 23 |
-| reads | 92 | 242 | 223 | 491 | 51 | 1099 |
+| reads | 92 | 242 | 223 | 492 | 51 | 1100 |
 | realised_by |  |  |  |  | 152 | 152 |
 | runs |  |  |  | 16 | 5 | 21 |
 | served_by |  |  |  | 24 |  | 24 |
 | serves |  | 1 |  |  | 3 | 4 |
-| specifies | 26 | 84 | 178 | 291 | 9 | 588 |
+| specifies | 26 | 84 | 178 | 292 | 9 | 589 |
 | supersedes |  |  |  | 3 |  | 3 |
 | tests | 14 | 23 | 46 | 84 | 38 | 205 |
 | translates | 1 | 4 |  |  | 2 | 7 |
@@ -583,7 +584,7 @@ at a class whose instances hold the data; from a `cmd` what the command declares
 | reads, held by: class |  | 1 | 29 | 3 |  | 33 |
 | reads, held by: cmd |  |  | 11 |  | 6 | 17 |
 | reads, held by: file |  | 1 | 1 | 2 | 7 | 11 |
-| reads, held by: function | 72 | 200 | 64 | 296 | 31 | 663 |
+| reads, held by: function | 72 | 200 | 64 | 297 | 31 | 664 |
 | reads, held by: method | 20 | 40 | 118 | 136 | 7 | 321 |
 | writes, held by: cmd |  |  | 1 |  |  | 1 |
 | writes, held by: file |  |  |  | 1 |  | 1 |

@@ -10,7 +10,8 @@
 # (qwen_key is the only one required; the Supabase entries only for tax_db=supabase). README.md, "Keys and .env", lists every entry and the service it is for.
 #
 # Outside Python:
-#   - LibreOffice, only for .doc / .rtf / .xls / .ppt originals in database/ (SOFFICE at the top of database/tools/build.py)
+#   - LibreOffice, for .doc / .rtf / .xls / .ppt originals in database/ (SOFFICE at the top of database/tools/build.py)
+#     and a client's .doc / .xls in a case (agent/tools/doc_parse.py; TAX_SOFFICE, else the default path or PATH)
 #   - xelatex with ctex (TeX Live or MiKTeX), for the client PDF (agent/tools/render_pdf.py)
 #   - Codex CLI, which runs the agents by default (agent/tools/orchestrate_codex.py, agent/harness.json): the Codex app's
 #     bundled codex.exe under %LOCALAPPDATA%\OpenAI\Codex\bin (preferred over an npm install) or TAX_CODEX_BIN; tested with

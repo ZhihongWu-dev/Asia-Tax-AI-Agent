@@ -26,7 +26,7 @@ and the agents write and review a report, which the program typesets. The projec
 ## Environment
 
 - Python 3.11 (conda env `tax`): `pip install -r requirements.txt`. Node.js for `apps/web`.
-- Outside Python: xelatex with ctex (report PDF), Codex CLI (runs the agents by default since 2026-11-07, driving qwen3.8-flash through Token Plan's OpenAI-compatible endpoint; `TAX_CODEX_BIN` or the app-bundled `codex.exe`; config `agent/harness.json`, see `.codex/README.md`), Claude Code CLI (the earlier path, `agent/tools/orchestrate.py`; `CLAUDE_BIN` or `claude` on PATH), LibreOffice (old Office originals in `database/` only).
+- Outside Python: xelatex with ctex (report PDF), Codex CLI (runs the agents by default since 2026-11-07, driving qwen3.8-flash through Token Plan's OpenAI-compatible endpoint; `TAX_CODEX_BIN` or the app-bundled `codex.exe`; config `agent/harness.json`, see `.codex/README.md`), Claude Code CLI (the earlier path, `agent/tools/orchestrate.py`; `CLAUDE_BIN` or `claude` on PATH), LibreOffice (old Office originals in `database/`, and a client's `.doc` / `.xls` in a case).
 - Keys are not in git (since 2026-11-20): `.env` at the root is read by the code and `key.md` is the owner's list; both are git-ignored and their earlier commits were removed from the history. Create `.env` from `.env.example` with the values the project lead gives you. Never commit either file, and never print a value in logs or reports.
 
 ## Checks

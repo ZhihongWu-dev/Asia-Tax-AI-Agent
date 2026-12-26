@@ -259,7 +259,7 @@ file:case_end2end/facts.json --expects--> cmd:rule/tools/query.py judgment_point
 file:case_end2end/facts.json --expects--> pat:cases/<case>/intake/facts.json,d3464bf46397,W,W,A,A,confirmed,A: confirm
 file:case_end2end/facts.json --expects--> pat:cases/<case>/intake/sources.json,be362421b680,W,W,A,A,confirmed,A: confirm
 file:database/database_mcp_spec.en.md --specifies--> mcp:tax-db,6a41e9239b65,L,L,A,A,confirmed,A: confirm
-file:database/requirements.txt --mirrors--> conv:programs-outside-python,8c75a5cff5f8,L,L,W,W,confirmed,W: confirm
+file:database/requirements.txt --mirrors--> conv:programs-outside-python,3f3fb90cf24d,L,L,W,W,confirmed,W: confirm
 file:database/requirements.txt --mirrors--> conv:python-311-conda-env-tax,73d67e29cfc2,L,L,W,W,confirmed,W: confirm
 file:database/tools/test_mcp_server.py --tests--> mcp:tax-db,fe67349fe127,L,L,A,A,confirmed,A: confirm
 file:goals.en.md --specifies--> dir:agent/,0c29ee53ce71,W,W,A,A,confirmed,A: confirm
@@ -540,7 +540,7 @@ sec:case_end2end/README.md#regenerating --documents--> cmd:rule/tools/eval.py,06
 sec:case_end2end/README.md#regenerating --documents--> cmd:rule/tools/trace.py,70246eb34fa3,W,W,R,R,confirmed,R: confirm
 sec:case_end2end_jp/README.md#second-end-to-end-case-japan-singapore-individual --documents--> pat:cases/<case>/intake/products/<run>/sequence.json,af0e0ea07f67,W,W,R,R,confirmed,R: confirm
 sec:database/collection_task_sheet.en.md#0 --documents--> env:HF_HUB_OFFLINE,f20101818d9c,L,L,A,A,confirmed,A: confirm
-sec:database/collection_task_sheet.en.md#0 --mirrors--> conv:programs-outside-python,d033b42067f9,L,L,W,W,confirmed,W: confirm
+sec:database/collection_task_sheet.en.md#0 --mirrors--> conv:programs-outside-python,d6b535987a14,L,L,W,W,confirmed,W: confirm
 sec:database/collection_task_sheet.en.md#0 --mirrors--> conv:python-311-conda-env-tax,31e516d58d3c,L,L,W,W,confirmed,W: confirm
 sec:database/database_mcp_spec.en.md#1 --specifies--> mcp:tax-db,a37a12db75d8,L,L,A,A,confirmed,A: confirm
 sec:database/database_mcp_spec.en.md#3 --mirrors--> sec:agent/case_mcp_spec.md#5,1f4fe54f54bc,L,L,A,A,confirmed,A: confirm
@@ -548,7 +548,7 @@ sec:database/database_mcp_spec.en.md#3 --mirrors--> sec:optimization/optimizatio
 sec:database/database_mcp_spec.en.md#3 --mirrors--> sec:rule/rule_mcp_spec.md#3,6a150f520555,L,L,R,R,confirmed,R: confirm
 sec:database/database_mcp_spec.en.md#4 --specifies--> mcp:tax-db,fedf1840bf56,L,L,A,A,confirmed,A: confirm
 sec:database/database_mcp_spec.en.md#7 --specifies--> mcp:tax-db,8842f901d52a,L,L,A,A,confirmed,A: confirm
-sec:database/database_spec.en.md#3 --mirrors--> conv:programs-outside-python,9ff139b6dc24,L,L,W,W,confirmed,W: confirm
+sec:database/database_spec.en.md#3 --mirrors--> conv:programs-outside-python,baf9322b3081,L,L,W,W,confirmed,W: confirm
 sec:database/database_spec.en.md#3 --mirrors--> conv:python-311-conda-env-tax,2b940e8521a8,L,L,W,W,confirmed,W: confirm
 sec:database/database_spec.en.md#4.1 --documents--> ext:qwen3-vl,e3b5c1244744,L,L,A+W,A|W,confirmed,"A|W: confirm, confirm"
 sec:database/database_spec.en.md#4.10 --specifies--> mcp:tax-db,693cbc5875a1,L,L,A,A,confirmed,A: confirm
@@ -570,6 +570,8 @@ sym:agent/tools/case_server.py::rule_jurisdictions --reads--> file:rule/rule.csv
 sym:agent/tools/case_server.py::variable_names --reads--> file:rule/variable.csv,c5c74eb9f60d,A,A,R,R,confirmed,R: confirm
 sym:agent/tools/codex_adapter.py::tool_names --reads--> file:optimization/tools/mcp_server.py,1a8763806052,A,A,R,R,confirmed,R: confirm
 sym:agent/tools/codex_adapter.py::tool_names --reads--> file:rule/tools/mcp_server.py,33ef4baac7af,A,A,R,R,confirmed,R: confirm
+sym:agent/tools/doc_parse.py::legacy_pages --depends_on--> ext:libreoffice,139225c30103,A,A,L+W,L|W,confirmed,L|W: confirm
+sym:agent/tools/doc_parse.py::legacy_pages --invokes--> ext:libreoffice,91b3a4f8c077,A,A,L+W,L|W,confirmed,L|W: confirm
 sym:agent/tools/doc_parse.py::ocr_engine --depends_on--> ext:huggingface,1e027edd67c4,W,A,W,A,confirmed,A: confirm
 sym:agent/tools/harness.py::process_env --reads--> file:.env,dd6c3a666aef,A,A,W,W,confirmed,W: confirm
 sym:agent/tools/harness.py::secrets --reads--> file:.env,fcac29b2efb6,A,A,W,W,confirmed,W: confirm

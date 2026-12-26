@@ -367,6 +367,39 @@ def main():
     p = subprocess.run([PY, str(HERE / "render_pdf.py"), str(bad_flow), str(root / "bad.pdf")], capture_output=True, text=True, encoding="utf-8", errors="replace")
     check("a malformed flow block is an error", p.returncode != 0 and "flow block" in p.stderr, p.stderr[-200:])
 
+    # Word and Excel documents reach the case index (defect 41, 2026-12-26)
+    import zipfile
+    import datetime
+    import doc_parse
+    docs = root / "office"
+    docs.mkdir()
+    ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+    body = ('<w:document %s><w:body><w:p><w:r><w:t>Dividend declared: USD 1,200,000</w:t></w:r></w:p><w:tbl>'
+            '<w:tr><w:tc><w:p><w:r><w:t>Shareholder</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Share</w:t></w:r></w:p></w:tc></w:tr>'
+            '<w:tr><w:tc><w:p><w:r><w:t>Brightpeak</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>100%%</w:t></w:r></w:p></w:tc></w:tr>'
+            '</w:tbl></w:body></w:document>') % ns
+    with zipfile.ZipFile(docs / "resolution.docx", "w") as z:
+        z.writestr("word/document.xml", body)
+    import openpyxl
+    wb = openpyxl.Workbook()
+    wb.active.title = "Bank"
+    wb.active.append(["Date", "Amount"])
+    wb.active.append([datetime.date(2024, 6, 28), 1140000.0])
+    wb.create_sheet("Empty")
+    wb.save(docs / "bank.xlsx")
+    (docs / "broken.xlsx").write_bytes(b"not a workbook")
+    word = doc_parse.parse(docs / "resolution.docx", docs / "parsed")
+    check("a .docx gives its text and its table", word["status"] == "parsed" and "USD 1,200,000" in word["pages"][0]["text"]
+          and word["pages"][0]["tables"] == [[["Shareholder", "Share"], ["Brightpeak", "100%"]]], word)
+    sheet = doc_parse.parse(docs / "bank.xlsx", docs / "parsed")
+    check("an .xlsx gives one page per sheet with cells, dates as dates", sheet["status"] == "parsed" and [p["page"] for p in sheet["pages"]] == [1]
+          and sheet["pages"][0]["tables"] == [[["Date", "Amount"], ["2024-06-28", "1140000"]]], sheet)
+    bad = doc_parse.parse(docs / "broken.xlsx", docs / "parsed")
+    check("a damaged workbook is unreadable with a note", bad["status"] == "unreadable" and bad.get("note"), bad)
+    cp = doc_parse.cache_path(docs / "resolution.docx", docs / "parsed")
+    cp.write_text(json.dumps({"parser": "2", "status": "unreadable", "pages": []}), encoding="utf-8")
+    check("an old result for a Word file is parsed again", doc_parse.cached(docs / "resolution.docx", docs / "parsed") is None)
+
     print("tax-case checks: %s  (root %s)" % ("PASSED" if not fails else "%d failed" % len(fails), root))
     return 1 if fails else 0
 

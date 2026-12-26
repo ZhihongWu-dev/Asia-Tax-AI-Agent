@@ -762,7 +762,7 @@ class Reader:
                 return err("forbidden", "file ids are relative to the cases folder: file:<case_id>/<path>")
             if not p.is_file():
                 return err("not_found", "no file %s" % rel)
-            if p.suffix.lower() in (".pdf", ".png", ".jpg", ".jpeg"):
+            if p.suffix.lower() in (".pdf", ".png", ".jpg", ".jpeg", ".webp", ".docx", ".doc", ".xlsx", ".xlsm", ".xls"):
                 return err("invalid", "a document is read by page: get('<case_id>:page:<doc>:<n>') or the host's Read")
             return self.tick("get", {"id": id}, dict({"id": id}, **self.page(p.read_text(encoding="utf-8", errors="replace"), offset, max_chars)))
         unit = None
