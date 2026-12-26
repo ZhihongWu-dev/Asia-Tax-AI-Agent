@@ -70,3 +70,4 @@
 {"path": "agent/tools/textutil.py", "role": "code", "generated": false, "note": "text helpers of the retrieval layer: unit splitting, FTS tokens, verbatim and tolerant anchoring"}
 {"path": "agent/tools/words.py", "role": "code", "generated": false, "note": "word counting and the word lists of the report checks"}
 {"path": "agent/备忘.md", "role": "memo", "generated": false, "note": "design memo of the agent layer (2026-10-31, 2026-11-01), in Chinese; 'not a specification'"}
+{"path": "agent/tools/hf_cache.py", "role": "code", "generated": false, "note": "whether a Hugging Face model is in the local cache, so its loads pass local_files_only (defect 13)"}

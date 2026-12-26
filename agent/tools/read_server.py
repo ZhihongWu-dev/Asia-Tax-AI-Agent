@@ -86,7 +86,7 @@ def build_server(root, db, rule, agent):
 
 def main():
     import os
-    for k, v in (("TQDM_DISABLE", "1"), ("TRANSFORMERS_VERBOSITY", "error"), ("TOKENIZERS_PARALLELISM", "false"), ("HF_HUB_OFFLINE", "1")):
+    for k, v in (("TQDM_DISABLE", "1"), ("TRANSFORMERS_VERBOSITY", "error"), ("TOKENIZERS_PARALLELISM", "false")):
         os.environ.setdefault(k, v)                              # stdout carries the protocol: no progress bars, no chatter
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="cases")

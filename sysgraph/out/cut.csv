@@ -539,7 +539,7 @@ sec:agent/retrieval_spec.md#14 --mirrors--> sec:goals.en.md#5,34ab232cfca4,A,A,W
 sec:case_end2end/README.md#regenerating --documents--> cmd:rule/tools/eval.py,065ce15dfa38,W,W,R,R,confirmed,R: confirm
 sec:case_end2end/README.md#regenerating --documents--> cmd:rule/tools/trace.py,70246eb34fa3,W,W,R,R,confirmed,R: confirm
 sec:case_end2end_jp/README.md#second-end-to-end-case-japan-singapore-individual --documents--> pat:cases/<case>/intake/products/<run>/sequence.json,af0e0ea07f67,W,W,R,R,confirmed,R: confirm
-sec:database/collection_task_sheet.en.md#0 --documents--> env:HF_HUB_OFFLINE,f20101818d9c,L,L,A,A,confirmed,A: confirm
+sec:database/collection_task_sheet.en.md#0 --documents--> env:HF_HUB_OFFLINE,75bd7de8da4c,L,L,A,A,confirmed,A: confirm
 sec:database/collection_task_sheet.en.md#0 --mirrors--> conv:programs-outside-python,d6b535987a14,L,L,W,W,confirmed,W: confirm
 sec:database/collection_task_sheet.en.md#0 --mirrors--> conv:python-311-conda-env-tax,31e516d58d3c,L,L,W,W,confirmed,W: confirm
 sec:database/database_mcp_spec.en.md#1 --specifies--> mcp:tax-db,a37a12db75d8,L,L,A,A,confirmed,A: confirm
@@ -572,9 +572,10 @@ sym:agent/tools/codex_adapter.py::tool_names --reads--> file:optimization/tools/
 sym:agent/tools/codex_adapter.py::tool_names --reads--> file:rule/tools/mcp_server.py,33ef4baac7af,A,A,R,R,confirmed,R: confirm
 sym:agent/tools/doc_parse.py::legacy_pages --depends_on--> ext:libreoffice,139225c30103,A,A,L+W,L|W,confirmed,L|W: confirm
 sym:agent/tools/doc_parse.py::legacy_pages --invokes--> ext:libreoffice,91b3a4f8c077,A,A,L+W,L|W,confirmed,L|W: confirm
-sym:agent/tools/doc_parse.py::ocr_engine --depends_on--> ext:huggingface,1e027edd67c4,W,A,W,A,confirmed,A: confirm
+sym:agent/tools/doc_parse.py::ocr_engine --depends_on--> ext:huggingface,facfa51dd57d,W,A,W,A,confirmed,A: confirm
 sym:agent/tools/harness.py::process_env --reads--> file:.env,dd6c3a666aef,A,A,W,W,confirmed,W: confirm
 sym:agent/tools/harness.py::secrets --reads--> file:.env,fcac29b2efb6,A,A,W,W,confirmed,W: confirm
+sym:agent/tools/hf_cache.py::local --reads--> ext:huggingface,75b1943e1837,A,A,W,W,confirmed,W: confirm
 sym:agent/tools/impact.py::amounts_in --reads--> pat:cases/<case>/intake/products/<run>/brief.json,2280dbbf90e1,A,A,R,R,confirmed,R: confirm
 sym:agent/tools/impact.py::amounts_in --reads--> pat:cases/<case>/intake/products/<run>/deltas.json,4ceb5d4c899a,A,A,R,R,confirmed,R: confirm
 sym:agent/tools/impact.py::amounts_in --reads--> pat:cases/<case>/intake/products/<run>/past_payments.json,d74ce8943ace,A,A,R,R,confirmed,R: confirm
@@ -596,7 +597,7 @@ sym:agent/tools/law_index.py::build --reads--> file:database/decision.csv,092f95
 sym:agent/tools/law_index.py::build --reads--> file:database/doc.csv,2246f620bf04,A,A,L,L,confirmed,L: confirm
 sym:agent/tools/law_index.py::build --reads--> file:database/param.csv,c975cb5cce44,A,A,L,L,confirmed,L: confirm
 sym:agent/tools/law_index.py::build --reads--> file:rule/rule.csv,bf8f247a583a,A,A,R,R,confirmed,R: confirm
-sym:agent/tools/law_index.py::build_vectors --depends_on--> ext:huggingface,a10a1122531f,W,A,W,A,confirmed,A: confirm
+sym:agent/tools/law_index.py::build_vectors --depends_on--> ext:huggingface,3b73a570ed6f,W,A,W,A,confirmed,A: confirm
 sym:agent/tools/law_index.py::build_vectors --reads--> file:database/clause.csv,f47c1dc507a2,A,A,L,L,confirmed,L: confirm
 sym:agent/tools/law_index.py::fingerprint --reads--> file:database/clause.csv,df8d9940be83,A,A,L,L,confirmed,L: confirm
 sym:agent/tools/law_index.py::fingerprint --reads--> file:database/decision.csv,f74c5563b396,A,A,L,L,confirmed,L: confirm
@@ -626,7 +627,7 @@ sym:agent/tools/panel.py::relocation_figures --reads--> pat:cases/<case>/intake/
 sym:agent/tools/panel.py::skeleton --reads--> pat:cases/<case>/intake/products/<run>/brief.json,ec5183e20eb1,A,A,R,R,confirmed,R: confirm
 sym:agent/tools/panel.py::skeleton --reads--> pat:cases/<case>/intake/products/<run>/requirements/<id>.json,5503268c1f04,A,A,R,R,confirmed,R: confirm
 sym:agent/tools/read_core.py::Reader.case_of_run --reads--> pat:cases/<case>/intake/products/<run>/version.json,e877fb6227ed,A,A,R,R,confirmed,R: confirm
-sym:agent/tools/read_core.py::Reader.dense_law --depends_on--> ext:huggingface,ddcb3e865977,W,A,W,A,confirmed,A: confirm
+sym:agent/tools/read_core.py::Reader.dense_law --depends_on--> ext:huggingface,b27952910f0a,W,A,W,A,confirmed,A: confirm
 sym:agent/tools/read_core.py::Reader.lib --calls--> sym:database/tools/dbsource.py::Remote.rows,92c27f897bc6,A,A,L,L,confirmed,L: confirm
 sym:agent/tools/read_core.py::Reader.lib --reads--> file:database/blocked.csv,13de0f7f69a9,A,A,L,L,confirmed,L: confirm
 sym:agent/tools/read_core.py::Reader.lib --reads--> file:database/decision.csv,f47a541d8ec8,A,A,L,L,confirmed,L: confirm
@@ -661,7 +662,7 @@ sym:agent/tools/read_index.py::build_products --reads--> pat:cases/<case>/intake
 sym:agent/tools/read_index.py::build_products --reads--> pat:cases/<case>/intake/products/<run>/version.json,7f3c1d7f89fc,A,A,R,R,confirmed,R: confirm
 sym:agent/tools/read_index.py::rules_table --reads--> file:rule/rule.csv,22ec981b4ed1,A,A,R,R,confirmed,R: confirm
 sym:agent/tools/reasons.py::build --reads--> file:rule/decision.csv,3094ec9df1b0,A,A,R,R,confirmed,R: confirm
-sym:agent/tools/rerank.py::_load --depends_on--> ext:huggingface,e0370adf616c,W,A,W,A,confirmed,A: confirm
+sym:agent/tools/rerank.py::_load --depends_on--> ext:huggingface,319cf30b5a46,W,A,W,A,confirmed,A: confirm
 sym:agent/tools/sections.py::appendix_b --reads--> file:database/clause.csv,d131609d4fc0,A,A,L,L,confirmed,L: confirm
 sym:agent/tools/sections.py::appendix_b --reads--> file:database/doc.csv,2304bb8df2b4,A,A,L,L,confirmed,L: confirm
 sym:agent/tools/sections.py::baseline_cand --reads--> pat:cases/<case>/intake/products/<run>/brief.json,0fe0b180566a,A,A,R,R,confirmed,R: confirm

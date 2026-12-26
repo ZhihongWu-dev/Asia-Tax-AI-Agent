@@ -55,7 +55,7 @@ def process_env(backend, home=None, provider=None):
     env = {k: v for k, v in os.environ.items()
            if not SECRET.search(k) and k.lower() != "gpt"
            and not k.upper().startswith(("ANTHROPIC_", "OPENAI_", "QWEN_", "GPT_", "CLAUDE_", "CODEX_"))}
-    env.update(LANGSMITH_TRACING="false", PYTHONIOENCODING="utf-8", HF_HUB_OFFLINE="1", TQDM_DISABLE="1")
+    env.update(LANGSMITH_TRACING="false", PYTHONIOENCODING="utf-8", TQDM_DISABLE="1")    # models: hf_cache.local per load
     if backend == "codex":
         env["CODEX_HOME"] = str(home)
         if provider and provider.get("key_from"):                  # another OpenAI-compatible provider gets only its own key

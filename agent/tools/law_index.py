@@ -284,9 +284,7 @@ def build(force=False):
 
 def build_vectors(batch=64):
     """BGE-M3 vectors of every unit (header + text), cached by text hash: a rebuild only embeds what changed."""
-    import os
     import numpy as np
-    os.environ.setdefault("HF_HUB_OFFLINE", "1")
     con = sqlite3.connect(str(OUT / "law.sqlite"))
     texts = {}
     clause_text = {c["cite_id"]: c["text"] for c in read_csv("clause.csv")}
@@ -301,7 +299,8 @@ def build_vectors(batch=64):
     print("dense: %d units, %d to embed" % (len(texts), len(todo)))
     if todo:
         from sentence_transformers import SentenceTransformer
-        model = SentenceTransformer(DENSE_MODEL, device="cuda")
+        from hf_cache import local
+        model = SentenceTransformer(DENSE_MODEL, device="cuda", local_files_only=local(DENSE_MODEL))
         model.half()
         todo.sort(key=lambda x: len(x[1]))
         for i in range(0, len(todo), batch * 16):

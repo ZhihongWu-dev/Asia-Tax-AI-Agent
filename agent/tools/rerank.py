@@ -1,6 +1,5 @@
 """Qwen3-Reranker-0.6B as a local cross-encoder (agent/retrieval_spec.md §4.2 item 6), following the model card's
 transformers recipe. Only the order is used: the probability never leaves this module (no scores in returns)."""
-import os
 
 MODEL = "Qwen/Qwen3-Reranker-0.6B"
 MAX_LEN = 2048
@@ -17,12 +16,12 @@ _m = None
 def _load():
     global _m
     if _m is None:
-        os.environ.setdefault("HF_HUB_OFFLINE", "1")
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
-        dev = "cuda" if torch.cuda.is_available() else "cpu"
-        tok = AutoTokenizer.from_pretrained(MODEL, padding_side="left")
-        model = AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=torch.float16 if dev == "cuda" else torch.float32).to(dev).eval()
+        from hf_cache import local
+        dev, lo = "cuda" if torch.cuda.is_available() else "cpu", local(MODEL)
+        tok = AutoTokenizer.from_pretrained(MODEL, padding_side="left", local_files_only=lo)
+        model = AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=torch.float16 if dev == "cuda" else torch.float32, local_files_only=lo).to(dev).eval()
         prefix = ("<|im_start|>system\nJudge whether the Document meets the requirements based on the Query and the Instruct provided. "
                   "Note that the answer can only be \"yes\" or \"no\".<|im_end|>\n<|im_start|>user\n")
         suffix = "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"

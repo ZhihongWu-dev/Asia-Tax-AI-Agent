@@ -1,7 +1,7 @@
 # Block A: `agent/`, `.claude/`, `.codex/`, `.mcp.json`, the case folder `cases/`
 
-Builder A, round 1, after step 4a of phase 4 (rulings to S126), 2026-12-25, HEAD `6231c76`. Rows of the files here: 72 file roles, 243
-nodes, 1,983 edges, 94 dismissals. Last `build.py --check --block A --candidates`: errors 0, warnings 0, open candidates 0, unverified 0. No
+Builder A, round 1, after step 4a of phase 4 (rulings to S126), 2026-12-25, HEAD `6231c76`. Rows of the files here: 73 file roles, 243
+nodes, 1,973 edges, 95 dismissals. Last `build.py --check --block A --candidates`: errors 0, warnings 0, open candidates 0, unverified 0. No
 `sets.jsonl`, no `local_files.jsonl` (no untracked system file). Every check: `process/round-1/convert/A.md`, `A-2b.md`, `A-2b-close.md`.
 
 ## What it is

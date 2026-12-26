@@ -21,6 +21,7 @@
 #     with TAX_HARNESS=claude)
 #   - Node.js, for the web front end (apps/web, its own package.json)
 # Models are downloaded from Hugging Face on first use: BAAI/bge-m3, Qwen/Qwen3-Reranker-0.6B, Qwen/Qwen3-VL-4B-Instruct (OCR).
+# A model already in the local cache loads without asking the hub (agent/tools/hf_cache.py); HF_HUB_OFFLINE=1 forces offline.
 
 # Law library tools (database/tools: build, fetch, find, upload), same pins as database/requirements.txt
 pymupdf==2.0

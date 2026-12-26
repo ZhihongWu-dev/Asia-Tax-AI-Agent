@@ -213,17 +213,17 @@ def ocr_engine():
     """Qwen3-VL-4B-Instruct through transformers' own implementation, loaded once per process on the GPU when there is one."""
     global _ocr
     if _ocr is None:
-        import os
-        os.environ.setdefault("HF_HUB_OFFLINE", "1")
         import torch
         from transformers import AutoProcessor, Qwen3VLForConditionalGeneration
+        from hf_cache import local
         dev = "cuda" if torch.cuda.is_available() else "cpu"
         dtype = torch.bfloat16 if dev == "cuda" else torch.float32
         name = OCR_MODEL
         if dev == "cuda" and torch.cuda.mem_get_info()[0] / 2 ** 30 < NEED_GB:
             name = OCR_SMALL
-        model = Qwen3VLForConditionalGeneration.from_pretrained(name, dtype=dtype, attn_implementation="sdpa").to(dev).eval()
-        proc = AutoProcessor.from_pretrained(name)
+        lo = local(name)                                         # cached: no hub request; else downloaded on first use
+        model = Qwen3VLForConditionalGeneration.from_pretrained(name, dtype=dtype, attn_implementation="sdpa", local_files_only=lo).to(dev).eval()
+        proc = AutoProcessor.from_pretrained(name, local_files_only=lo)
         _ocr = (model, proc, dev, name)
     return _ocr
 

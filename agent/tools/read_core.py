@@ -477,10 +477,10 @@ class Reader:
         if self._vec is False:
             return []
         if self._dense is None:
-            os.environ.setdefault("HF_HUB_OFFLINE", "1")
             from sentence_transformers import SentenceTransformer
             import torch
-            m = SentenceTransformer("BAAI/bge-m3", device="cuda" if torch.cuda.is_available() else "cpu")
+            from hf_cache import local
+            m = SentenceTransformer("BAAI/bge-m3", device="cuda" if torch.cuda.is_available() else "cpu", local_files_only=local("BAAI/bge-m3"))
             if torch.cuda.is_available():
                 m.half()
             self._dense = m

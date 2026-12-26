@@ -21,7 +21,7 @@ Impact: **result** can change a figure or what the report says; **flow** a step 
 | 10 | L | not confirmed | hygiene | no `__pycache__` under `database/tools/` now | de |
 | 11 | W | confirmed | doc | README lists 13 of 21 routes and writes `{id}` for `{case_id}` | de |
 | 12 | W | confirmed | doc | `site_url` read by nothing, `render.yaml` absent; `bot_api_key` documented only in fx.py | de |
-| 13 | W | confirmed | flow | HF_HUB_OFFLINE forced to 1 in six places (harness.py overrides) against "downloaded on first use"; no doc names it | de |
+| 13 | W | confirmed | flow | **Fixed 2026-12-26** (`process/maintenance/2026-12-26-defect-13.md`): no code sets it; each load passes `local_files_only` when the model is cached (`hf_cache.py`), requirements.txt says so. HF_HUB_OFFLINE forced to 1 in six places (harness.py overrides) against "downloaded on first use"; no doc names it | de |
 | 14 | W | confirmed | doc | goals.en.md and 目标.md: 5 jurisdictions, polish agent, relocation "in progress" | de |
 | 15 | W | confirmed | hygiene | no apps/api test, UI check is the build, logo-mark x2, THIRD_PARTY_NOTICES, .node-version unreferenced | de |
 | 16 | W | confirmed | doc | AGENTS.md law-content rule omits optimization/*.csv and export/mapping.csv | de |
