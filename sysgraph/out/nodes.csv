@@ -629,71 +629,71 @@ file:rule/tools/rule_tool.py,file,R,mech,rule/tools/rule_tool.py,,rule_tool.py,c
 file:rule/tools/test_mcp_server.py,file,R,mech,rule/tools/test_mcp_server.py,,test_mcp_server.py,test,no,yes,verified,,,"Construction checks of tax-rule: each tool once in-process, compared with a direct call of the layer function"
 file:rule/tools/trace.py,file,R,mech,rule/tools/trace.py,,trace.py,code,no,yes,verified,,,"Trace-back of evaluation items to rules, parameters, clauses and decisions (PASS / FAIL per item)"
 file:rule/variable.csv,file,R,mech,rule/variable.csv,,variable.csv,table,no,yes,verified,,,"Authored: the variables that conditions read (client facts, structure variables, derived)"
-file:sysgraph/MAP.md,file,T,mech,sysgraph/MAP.md,,MAP.md,doc,yes,new,verified,,,"output of the full build: the one-page map (blocks, kinds and types, entry points, the question table), at most 200 lines"
-file:sysgraph/STATUS.md,file,T,mech,sysgraph/STATUS.md,,STATUS.md,doc,yes,new,verified,,,"output of the full build: the counts, the gates and the defects the graph shows"
-file:sysgraph/blocks/A/NOTES.md,file,T,mech,sysgraph/blocks/A/NOTES.md,,NOTES.md,doc,no,new,verified,,,"the notes of block A: the block in short, for the other builders"
-file:sysgraph/blocks/A/countersign.jsonl,file,T,mech,sysgraph/blocks/A/countersign.jsonl,,countersign.jsonl,table,no,new,verified,,,curated source of block A: its signatures under the cut edges other blocks wrote
-file:sysgraph/blocks/A/dismissed.jsonl,file,T,mech,sysgraph/blocks/A/dismissed.jsonl,,dismissed.jsonl,table,no,new,verified,,,"curated source of block A: the candidates it dismisses and the stale mentions it explains, each with a reason"
-file:sysgraph/blocks/A/edges.jsonl,file,T,mech,sysgraph/blocks/A/edges.jsonl,,edges.jsonl,table,no,new,verified,,,"curated source of block A: its curated edges, each with its evidence"
-file:sysgraph/blocks/A/file_attrs.jsonl,file,T,mech,sysgraph/blocks/A/file_attrs.jsonl,,file_attrs.jsonl,table,no,new,verified,,,curated source of block A: the role and the generated flag of every file of the block
-file:sysgraph/blocks/A/nodes.jsonl,file,T,mech,sysgraph/blocks/A/nodes.jsonl,,nodes.jsonl,table,no,new,verified,,,"curated source of block A: its curated nodes, each with its evidence"
-file:sysgraph/blocks/L/NOTES.md,file,T,mech,sysgraph/blocks/L/NOTES.md,,NOTES.md,doc,no,new,verified,,,"the notes of block L: the block in short, for the other builders"
-file:sysgraph/blocks/L/countersign.jsonl,file,T,mech,sysgraph/blocks/L/countersign.jsonl,,countersign.jsonl,table,no,new,verified,,,curated source of block L: its signatures under the cut edges other blocks wrote
-file:sysgraph/blocks/L/dismissed.jsonl,file,T,mech,sysgraph/blocks/L/dismissed.jsonl,,dismissed.jsonl,table,no,new,verified,,,"curated source of block L: the candidates it dismisses and the stale mentions it explains, each with a reason"
-file:sysgraph/blocks/L/edges.jsonl,file,T,mech,sysgraph/blocks/L/edges.jsonl,,edges.jsonl,table,no,new,verified,,,"curated source of block L: its curated edges, each with its evidence"
-file:sysgraph/blocks/L/file_attrs.jsonl,file,T,mech,sysgraph/blocks/L/file_attrs.jsonl,,file_attrs.jsonl,table,no,new,verified,,,curated source of block L: the role and the generated flag of every file of the block
-file:sysgraph/blocks/L/local_files.jsonl,file,T,mech,sysgraph/blocks/L/local_files.jsonl,,local_files.jsonl,table,no,new,verified,,,curated source of block L: the local-only system files it declares
-file:sysgraph/blocks/L/nodes.jsonl,file,T,mech,sysgraph/blocks/L/nodes.jsonl,,nodes.jsonl,table,no,new,verified,,,"curated source of block L: its curated nodes, each with its evidence"
-file:sysgraph/blocks/L/sets.jsonl,file,T,mech,sysgraph/blocks/L/sets.jsonl,,sets.jsonl,table,no,new,verified,,,curated source of block L: the sets it declares: homogeneous groups of files as one node
-file:sysgraph/blocks/R/NOTES.md,file,T,mech,sysgraph/blocks/R/NOTES.md,,NOTES.md,doc,no,new,verified,,,"the notes of block R: the block in short, for the other builders"
-file:sysgraph/blocks/R/countersign.jsonl,file,T,mech,sysgraph/blocks/R/countersign.jsonl,,countersign.jsonl,table,no,new,verified,,,curated source of block R: its signatures under the cut edges other blocks wrote
-file:sysgraph/blocks/R/dismissed.jsonl,file,T,mech,sysgraph/blocks/R/dismissed.jsonl,,dismissed.jsonl,table,no,new,verified,,,"curated source of block R: the candidates it dismisses and the stale mentions it explains, each with a reason"
-file:sysgraph/blocks/R/edges.jsonl,file,T,mech,sysgraph/blocks/R/edges.jsonl,,edges.jsonl,table,no,new,verified,,,"curated source of block R: its curated edges, each with its evidence"
-file:sysgraph/blocks/R/file_attrs.jsonl,file,T,mech,sysgraph/blocks/R/file_attrs.jsonl,,file_attrs.jsonl,table,no,new,verified,,,curated source of block R: the role and the generated flag of every file of the block
-file:sysgraph/blocks/R/nodes.jsonl,file,T,mech,sysgraph/blocks/R/nodes.jsonl,,nodes.jsonl,table,no,new,verified,,,"curated source of block R: its curated nodes, each with its evidence"
-file:sysgraph/blocks/T/NOTES.md,file,T,mech,sysgraph/blocks/T/NOTES.md,,NOTES.md,doc,no,new,verified,,,the notes of block T: the manual of the tools until the spec exists
-file:sysgraph/blocks/T/countersign.jsonl,file,T,mech,sysgraph/blocks/T/countersign.jsonl,,countersign.jsonl,table,no,new,verified,,,curated source of block T: its signatures under the cut edges other blocks wrote
-file:sysgraph/blocks/T/dismissed.jsonl,file,T,mech,sysgraph/blocks/T/dismissed.jsonl,,dismissed.jsonl,table,no,new,verified,,,"curated source of block T: the candidates it dismisses and the stale mentions it explains, each with a reason"
-file:sysgraph/blocks/T/edges.jsonl,file,T,mech,sysgraph/blocks/T/edges.jsonl,,edges.jsonl,table,no,new,verified,,,"curated source of block T: its curated edges, each with its evidence"
-file:sysgraph/blocks/T/file_attrs.jsonl,file,T,mech,sysgraph/blocks/T/file_attrs.jsonl,,file_attrs.jsonl,table,no,new,verified,,,curated source of block T: the role and the generated flag of every file of the block
-file:sysgraph/blocks/T/nodes.jsonl,file,T,mech,sysgraph/blocks/T/nodes.jsonl,,nodes.jsonl,table,no,new,verified,,,"curated source of block T: its curated nodes, each with its evidence"
-file:sysgraph/blocks/W/NOTES.md,file,T,mech,sysgraph/blocks/W/NOTES.md,,NOTES.md,doc,no,new,verified,,,"the notes of block W: the block in short, for the other builders"
-file:sysgraph/blocks/W/countersign.jsonl,file,T,mech,sysgraph/blocks/W/countersign.jsonl,,countersign.jsonl,table,no,new,verified,,,curated source of block W: its signatures under the cut edges other blocks wrote
-file:sysgraph/blocks/W/dismissed.jsonl,file,T,mech,sysgraph/blocks/W/dismissed.jsonl,,dismissed.jsonl,table,no,new,verified,,,"curated source of block W: the candidates it dismisses and the stale mentions it explains, each with a reason"
-file:sysgraph/blocks/W/edges.jsonl,file,T,mech,sysgraph/blocks/W/edges.jsonl,,edges.jsonl,table,no,new,verified,,,"curated source of block W: its curated edges, each with its evidence"
-file:sysgraph/blocks/W/file_attrs.jsonl,file,T,mech,sysgraph/blocks/W/file_attrs.jsonl,,file_attrs.jsonl,table,no,new,verified,,,curated source of block W: the role and the generated flag of every file of the block
-file:sysgraph/blocks/W/local_files.jsonl,file,T,mech,sysgraph/blocks/W/local_files.jsonl,,local_files.jsonl,table,no,new,verified,,,curated source of block W: the local-only system files it declares
-file:sysgraph/blocks/W/nodes.jsonl,file,T,mech,sysgraph/blocks/W/nodes.jsonl,,nodes.jsonl,table,no,new,verified,,,"curated source of block W: its curated nodes, each with its evidence"
-file:sysgraph/blocks/W/sets.jsonl,file,T,mech,sysgraph/blocks/W/sets.jsonl,,sets.jsonl,table,no,new,verified,,,curated source of block W: the sets it declares: homogeneous groups of files as one node
-file:sysgraph/out/candidates.csv,file,T,mech,sysgraph/out/candidates.csv,,candidates.csv,table,yes,new,verified,,,"output of the full build: the published snapshot, never edited by hand"
-file:sysgraph/out/cut.csv,file,T,mech,sysgraph/out/cut.csv,,cut.csv,table,yes,new,verified,,,"output of the full build: the published snapshot, never edited by hand"
-file:sysgraph/out/edges.csv,file,T,mech,sysgraph/out/edges.csv,,edges.csv,table,yes,new,verified,,,"output of the full build: the published snapshot, never edited by hand"
-file:sysgraph/out/nodes.csv,file,T,mech,sysgraph/out/nodes.csv,,nodes.csv,table,yes,new,verified,,,"output of the full build: the published snapshot, never edited by hand"
-file:sysgraph/out/violations.csv,file,T,mech,sysgraph/out/violations.csv,,violations.csv,table,yes,new,verified,,,"output of the full build: the published snapshot, never edited by hand"
-file:sysgraph/schema/blocks.csv,file,T,mech,sysgraph/schema/blocks.csv,,blocks.csv,schema,no,new,verified,,,the partition into five blocks by path prefix
-file:sysgraph/schema/dims.csv,file,T,mech,sysgraph/schema/dims.csv,,dims.csv,schema,no,new,verified,,,the eight dimensions
-file:sysgraph/schema/edge_types.csv,file,T,mech,sysgraph/schema/edge_types.csv,,edge_types.csv,schema,no,new,verified,,,"the edge types: dimension, what carries, what notifies, the direction of flow, the allowed ends"
-file:sysgraph/schema/node_kinds.csv,file,T,mech,sysgraph/schema/node_kinds.csv,,node_kinds.csv,schema,no,new,verified,,,the node kinds with their id forms
-file:sysgraph/schema/roles.csv,file,T,mech,sysgraph/schema/roles.csv,,roles.csv,schema,no,new,verified,,,the file roles
-file:sysgraph/schema/scope.csv,file,T,mech,sysgraph/schema/scope.csv,,scope.csv,table,no,new,verified,,,the owner's scope rules and the nodes each binds: the supervisor's table
-file:sysgraph/schema/waivers.csv,file,T,mech,sysgraph/schema/waivers.csv,,waivers.csv,table,no,new,verified,,,"the unverified items the supervisor waived, each with its reason"
-file:sysgraph/sysgraph_spec.md,file,T,mech,sysgraph/sysgraph_spec.md,,sysgraph_spec.md,spec,no,new,verified,,,"the durable spec of the graph and its tools (the master, English)"
-file:sysgraph/sysgraph_spec.zh.md,file,T,mech,sysgraph/sysgraph_spec.zh.md,,sysgraph_spec.zh.md,spec_translation,no,new,verified,,,the Chinese translation of sysgraph_spec.md
-file:sysgraph/tools/build.py,file,T,mech,sysgraph/tools/build.py,,build.py,code,no,new,verified,,,"the build: runs the extractors, merges and validates the sources, writes or only checks"
-file:sysgraph/tools/query.py,file,T,mech,sysgraph/tools/query.py,,query.py,code,no,new,verified,,,"the query tool over a snapshot: brief, impact, path, neighbors, sample, candidates, cut, stats"
-file:sysgraph/tools/selftest.py,file,T,mech,sysgraph/tools/selftest.py,,selftest.py,test,no,new,verified,,,the self-test: every check of the build made to fail once on a scratch copy of blocks/ and schema/
-file:sysgraph/tools/sg_base.py,file,T,mech,sysgraph/tools/sg_base.py,,sg_base.py,code,no,new,verified,,,"shared base: paths, the schema reader, the graph, guarded file reading, the readers of the source files, git"
-file:sysgraph/tools/sg_cand.py,file,T,mech,sysgraph/tools/sg_cand.py,,sg_cand.py,code,no,new,verified,,,"the candidate lists, what accounts for each, the dismissals"
-file:sysgraph/tools/sg_curated.py,file,T,mech,sysgraph/tools/sg_curated.py,,sg_curated.py,code,no,new,verified,,,"merge and validation of the curated sources: nodes, edges, evidence, cut edges and signatures, gates G4 to G7"
-file:sysgraph/tools/sg_history.py,file,T,mech,sysgraph/tools/sg_history.py,,sg_history.py,code,no,new,verified,,,D8: files that changed together in git
-file:sysgraph/tools/sg_law.py,file,T,mech,sysgraph/tools/sg_law.py,,sg_law.py,code,no,new,verified,,,"D7 law content from eight tables of the library and the rule layer, and the golden tests of the rules"
-file:sysgraph/tools/sg_map.py,file,T,mech,sysgraph/tools/sg_map.py,,sg_map.py,code,no,new,verified,,,MAP.md: the text the build writes beside STATUS.md
-file:sysgraph/tools/sg_out.py,file,T,mech,sysgraph/tools/sg_out.py,,sg_out.py,code,no,new,verified,,,"the output tables, the summary line and hash, STATUS.md"
-file:sysgraph/tools/sg_python.py,file,T,mech,sysgraph/tools/sg_python.py,,sg_python.py,code,no,new,verified,,,"Python by ast: symbols, imports, calls"
-file:sysgraph/tools/sg_scope.py,file,T,mech,sysgraph/tools/sg_scope.py,,sg_scope.py,code,no,new,verified,,,the scope rules of schema/scope.csv as conv nodes and governs edges
-file:sysgraph/tools/sg_text.py,file,T,mech,sysgraph/tools/sg_text.py,,sg_text.py,code,no,new,verified,,,"TypeScript, Markdown sections, CSV and sqlite tables, section citations, path mentions, translation pairs"
-file:sysgraph/tools/sg_universe.py,file,T,mech,sysgraph/tools/sg_universe.py,,sg_universe.py,code,no,new,verified,,,"the universe and D1: files, sets, local-only files, the directory tree, roles, coverage"
-file:sysgraph/tools/sg_walk.py,file,T,mech,sysgraph/tools/sg_walk.py,,sg_walk.py,code,no,new,verified,,,"the walks over the graph: what carries, what notifies, the direction of flow, the components"
+file:sysgraph/MAP.md,file,T,mech,sysgraph/MAP.md,,MAP.md,doc,yes,yes,verified,,,"output of the full build: the one-page map (blocks, kinds and types, entry points, the question table), at most 200 lines"
+file:sysgraph/STATUS.md,file,T,mech,sysgraph/STATUS.md,,STATUS.md,doc,yes,yes,verified,,,"output of the full build: the counts, the gates and the defects the graph shows"
+file:sysgraph/blocks/A/NOTES.md,file,T,mech,sysgraph/blocks/A/NOTES.md,,NOTES.md,doc,no,yes,verified,,,"the notes of block A: the block in short, for the other builders"
+file:sysgraph/blocks/A/countersign.jsonl,file,T,mech,sysgraph/blocks/A/countersign.jsonl,,countersign.jsonl,table,no,yes,verified,,,curated source of block A: its signatures under the cut edges other blocks wrote
+file:sysgraph/blocks/A/dismissed.jsonl,file,T,mech,sysgraph/blocks/A/dismissed.jsonl,,dismissed.jsonl,table,no,yes,verified,,,"curated source of block A: the candidates it dismisses and the stale mentions it explains, each with a reason"
+file:sysgraph/blocks/A/edges.jsonl,file,T,mech,sysgraph/blocks/A/edges.jsonl,,edges.jsonl,table,no,yes,verified,,,"curated source of block A: its curated edges, each with its evidence"
+file:sysgraph/blocks/A/file_attrs.jsonl,file,T,mech,sysgraph/blocks/A/file_attrs.jsonl,,file_attrs.jsonl,table,no,yes,verified,,,curated source of block A: the role and the generated flag of every file of the block
+file:sysgraph/blocks/A/nodes.jsonl,file,T,mech,sysgraph/blocks/A/nodes.jsonl,,nodes.jsonl,table,no,yes,verified,,,"curated source of block A: its curated nodes, each with its evidence"
+file:sysgraph/blocks/L/NOTES.md,file,T,mech,sysgraph/blocks/L/NOTES.md,,NOTES.md,doc,no,yes,verified,,,"the notes of block L: the block in short, for the other builders"
+file:sysgraph/blocks/L/countersign.jsonl,file,T,mech,sysgraph/blocks/L/countersign.jsonl,,countersign.jsonl,table,no,yes,verified,,,curated source of block L: its signatures under the cut edges other blocks wrote
+file:sysgraph/blocks/L/dismissed.jsonl,file,T,mech,sysgraph/blocks/L/dismissed.jsonl,,dismissed.jsonl,table,no,yes,verified,,,"curated source of block L: the candidates it dismisses and the stale mentions it explains, each with a reason"
+file:sysgraph/blocks/L/edges.jsonl,file,T,mech,sysgraph/blocks/L/edges.jsonl,,edges.jsonl,table,no,yes,verified,,,"curated source of block L: its curated edges, each with its evidence"
+file:sysgraph/blocks/L/file_attrs.jsonl,file,T,mech,sysgraph/blocks/L/file_attrs.jsonl,,file_attrs.jsonl,table,no,yes,verified,,,curated source of block L: the role and the generated flag of every file of the block
+file:sysgraph/blocks/L/local_files.jsonl,file,T,mech,sysgraph/blocks/L/local_files.jsonl,,local_files.jsonl,table,no,yes,verified,,,curated source of block L: the local-only system files it declares
+file:sysgraph/blocks/L/nodes.jsonl,file,T,mech,sysgraph/blocks/L/nodes.jsonl,,nodes.jsonl,table,no,yes,verified,,,"curated source of block L: its curated nodes, each with its evidence"
+file:sysgraph/blocks/L/sets.jsonl,file,T,mech,sysgraph/blocks/L/sets.jsonl,,sets.jsonl,table,no,yes,verified,,,curated source of block L: the sets it declares: homogeneous groups of files as one node
+file:sysgraph/blocks/R/NOTES.md,file,T,mech,sysgraph/blocks/R/NOTES.md,,NOTES.md,doc,no,yes,verified,,,"the notes of block R: the block in short, for the other builders"
+file:sysgraph/blocks/R/countersign.jsonl,file,T,mech,sysgraph/blocks/R/countersign.jsonl,,countersign.jsonl,table,no,yes,verified,,,curated source of block R: its signatures under the cut edges other blocks wrote
+file:sysgraph/blocks/R/dismissed.jsonl,file,T,mech,sysgraph/blocks/R/dismissed.jsonl,,dismissed.jsonl,table,no,yes,verified,,,"curated source of block R: the candidates it dismisses and the stale mentions it explains, each with a reason"
+file:sysgraph/blocks/R/edges.jsonl,file,T,mech,sysgraph/blocks/R/edges.jsonl,,edges.jsonl,table,no,yes,verified,,,"curated source of block R: its curated edges, each with its evidence"
+file:sysgraph/blocks/R/file_attrs.jsonl,file,T,mech,sysgraph/blocks/R/file_attrs.jsonl,,file_attrs.jsonl,table,no,yes,verified,,,curated source of block R: the role and the generated flag of every file of the block
+file:sysgraph/blocks/R/nodes.jsonl,file,T,mech,sysgraph/blocks/R/nodes.jsonl,,nodes.jsonl,table,no,yes,verified,,,"curated source of block R: its curated nodes, each with its evidence"
+file:sysgraph/blocks/T/NOTES.md,file,T,mech,sysgraph/blocks/T/NOTES.md,,NOTES.md,doc,no,yes,verified,,,the notes of block T: the manual of the tools until the spec exists
+file:sysgraph/blocks/T/countersign.jsonl,file,T,mech,sysgraph/blocks/T/countersign.jsonl,,countersign.jsonl,table,no,yes,verified,,,curated source of block T: its signatures under the cut edges other blocks wrote
+file:sysgraph/blocks/T/dismissed.jsonl,file,T,mech,sysgraph/blocks/T/dismissed.jsonl,,dismissed.jsonl,table,no,yes,verified,,,"curated source of block T: the candidates it dismisses and the stale mentions it explains, each with a reason"
+file:sysgraph/blocks/T/edges.jsonl,file,T,mech,sysgraph/blocks/T/edges.jsonl,,edges.jsonl,table,no,yes,verified,,,"curated source of block T: its curated edges, each with its evidence"
+file:sysgraph/blocks/T/file_attrs.jsonl,file,T,mech,sysgraph/blocks/T/file_attrs.jsonl,,file_attrs.jsonl,table,no,yes,verified,,,curated source of block T: the role and the generated flag of every file of the block
+file:sysgraph/blocks/T/nodes.jsonl,file,T,mech,sysgraph/blocks/T/nodes.jsonl,,nodes.jsonl,table,no,yes,verified,,,"curated source of block T: its curated nodes, each with its evidence"
+file:sysgraph/blocks/W/NOTES.md,file,T,mech,sysgraph/blocks/W/NOTES.md,,NOTES.md,doc,no,yes,verified,,,"the notes of block W: the block in short, for the other builders"
+file:sysgraph/blocks/W/countersign.jsonl,file,T,mech,sysgraph/blocks/W/countersign.jsonl,,countersign.jsonl,table,no,yes,verified,,,curated source of block W: its signatures under the cut edges other blocks wrote
+file:sysgraph/blocks/W/dismissed.jsonl,file,T,mech,sysgraph/blocks/W/dismissed.jsonl,,dismissed.jsonl,table,no,yes,verified,,,"curated source of block W: the candidates it dismisses and the stale mentions it explains, each with a reason"
+file:sysgraph/blocks/W/edges.jsonl,file,T,mech,sysgraph/blocks/W/edges.jsonl,,edges.jsonl,table,no,yes,verified,,,"curated source of block W: its curated edges, each with its evidence"
+file:sysgraph/blocks/W/file_attrs.jsonl,file,T,mech,sysgraph/blocks/W/file_attrs.jsonl,,file_attrs.jsonl,table,no,yes,verified,,,curated source of block W: the role and the generated flag of every file of the block
+file:sysgraph/blocks/W/local_files.jsonl,file,T,mech,sysgraph/blocks/W/local_files.jsonl,,local_files.jsonl,table,no,yes,verified,,,curated source of block W: the local-only system files it declares
+file:sysgraph/blocks/W/nodes.jsonl,file,T,mech,sysgraph/blocks/W/nodes.jsonl,,nodes.jsonl,table,no,yes,verified,,,"curated source of block W: its curated nodes, each with its evidence"
+file:sysgraph/blocks/W/sets.jsonl,file,T,mech,sysgraph/blocks/W/sets.jsonl,,sets.jsonl,table,no,yes,verified,,,curated source of block W: the sets it declares: homogeneous groups of files as one node
+file:sysgraph/out/candidates.csv,file,T,mech,sysgraph/out/candidates.csv,,candidates.csv,table,yes,yes,verified,,,"output of the full build: the published snapshot, never edited by hand"
+file:sysgraph/out/cut.csv,file,T,mech,sysgraph/out/cut.csv,,cut.csv,table,yes,yes,verified,,,"output of the full build: the published snapshot, never edited by hand"
+file:sysgraph/out/edges.csv,file,T,mech,sysgraph/out/edges.csv,,edges.csv,table,yes,yes,verified,,,"output of the full build: the published snapshot, never edited by hand"
+file:sysgraph/out/nodes.csv,file,T,mech,sysgraph/out/nodes.csv,,nodes.csv,table,yes,yes,verified,,,"output of the full build: the published snapshot, never edited by hand"
+file:sysgraph/out/violations.csv,file,T,mech,sysgraph/out/violations.csv,,violations.csv,table,yes,yes,verified,,,"output of the full build: the published snapshot, never edited by hand"
+file:sysgraph/schema/blocks.csv,file,T,mech,sysgraph/schema/blocks.csv,,blocks.csv,schema,no,yes,verified,,,the partition into five blocks by path prefix
+file:sysgraph/schema/dims.csv,file,T,mech,sysgraph/schema/dims.csv,,dims.csv,schema,no,yes,verified,,,the eight dimensions
+file:sysgraph/schema/edge_types.csv,file,T,mech,sysgraph/schema/edge_types.csv,,edge_types.csv,schema,no,yes,verified,,,"the edge types: dimension, what carries, what notifies, the direction of flow, the allowed ends"
+file:sysgraph/schema/node_kinds.csv,file,T,mech,sysgraph/schema/node_kinds.csv,,node_kinds.csv,schema,no,yes,verified,,,the node kinds with their id forms
+file:sysgraph/schema/roles.csv,file,T,mech,sysgraph/schema/roles.csv,,roles.csv,schema,no,yes,verified,,,the file roles
+file:sysgraph/schema/scope.csv,file,T,mech,sysgraph/schema/scope.csv,,scope.csv,table,no,yes,verified,,,the owner's scope rules and the nodes each binds: the supervisor's table
+file:sysgraph/schema/waivers.csv,file,T,mech,sysgraph/schema/waivers.csv,,waivers.csv,table,no,yes,verified,,,"the unverified items the supervisor waived, each with its reason"
+file:sysgraph/sysgraph_spec.md,file,T,mech,sysgraph/sysgraph_spec.md,,sysgraph_spec.md,spec,no,yes,verified,,,"the durable spec of the graph and its tools (the master, English)"
+file:sysgraph/sysgraph_spec.zh.md,file,T,mech,sysgraph/sysgraph_spec.zh.md,,sysgraph_spec.zh.md,spec_translation,no,yes,verified,,,the Chinese translation of sysgraph_spec.md
+file:sysgraph/tools/build.py,file,T,mech,sysgraph/tools/build.py,,build.py,code,no,yes,verified,,,"the build: runs the extractors, merges and validates the sources, writes or only checks"
+file:sysgraph/tools/query.py,file,T,mech,sysgraph/tools/query.py,,query.py,code,no,yes,verified,,,"the query tool over a snapshot: brief, impact, path, neighbors, sample, candidates, cut, stats"
+file:sysgraph/tools/selftest.py,file,T,mech,sysgraph/tools/selftest.py,,selftest.py,test,no,yes,verified,,,the self-test: every check of the build made to fail once on a scratch copy of blocks/ and schema/
+file:sysgraph/tools/sg_base.py,file,T,mech,sysgraph/tools/sg_base.py,,sg_base.py,code,no,yes,verified,,,"shared base: paths, the schema reader, the graph, guarded file reading, the readers of the source files, git"
+file:sysgraph/tools/sg_cand.py,file,T,mech,sysgraph/tools/sg_cand.py,,sg_cand.py,code,no,yes,verified,,,"the candidate lists, what accounts for each, the dismissals"
+file:sysgraph/tools/sg_curated.py,file,T,mech,sysgraph/tools/sg_curated.py,,sg_curated.py,code,no,yes,verified,,,"merge and validation of the curated sources: nodes, edges, evidence, cut edges and signatures, gates G4 to G7"
+file:sysgraph/tools/sg_history.py,file,T,mech,sysgraph/tools/sg_history.py,,sg_history.py,code,no,yes,verified,,,D8: files that changed together in git
+file:sysgraph/tools/sg_law.py,file,T,mech,sysgraph/tools/sg_law.py,,sg_law.py,code,no,yes,verified,,,"D7 law content from eight tables of the library and the rule layer, and the golden tests of the rules"
+file:sysgraph/tools/sg_map.py,file,T,mech,sysgraph/tools/sg_map.py,,sg_map.py,code,no,yes,verified,,,MAP.md: the text the build writes beside STATUS.md
+file:sysgraph/tools/sg_out.py,file,T,mech,sysgraph/tools/sg_out.py,,sg_out.py,code,no,yes,verified,,,"the output tables, the summary line and hash, STATUS.md"
+file:sysgraph/tools/sg_python.py,file,T,mech,sysgraph/tools/sg_python.py,,sg_python.py,code,no,yes,verified,,,"Python by ast: symbols, imports, calls"
+file:sysgraph/tools/sg_scope.py,file,T,mech,sysgraph/tools/sg_scope.py,,sg_scope.py,code,no,yes,verified,,,the scope rules of schema/scope.csv as conv nodes and governs edges
+file:sysgraph/tools/sg_text.py,file,T,mech,sysgraph/tools/sg_text.py,,sg_text.py,code,no,yes,verified,,,"TypeScript, Markdown sections, CSV and sqlite tables, section citations, path mentions, translation pairs"
+file:sysgraph/tools/sg_universe.py,file,T,mech,sysgraph/tools/sg_universe.py,,sg_universe.py,code,no,yes,verified,,,"the universe and D1: files, sets, local-only files, the directory tree, roles, coverage"
+file:sysgraph/tools/sg_walk.py,file,T,mech,sysgraph/tools/sg_walk.py,,sg_walk.py,code,no,yes,verified,,,"the walks over the graph: what carries, what notifies, the direction of flow, the components"
 file:ui/备忘.md,file,W,mech,ui/备忘.md,,备忘.md,memo,no,yes,verified,,,design notes for the UI layer of 2026-10-31; 'not a spec' by its own words
 file:validation/build_hand_calculation.py,file,R,mech,validation/build_hand_calculation.py,,build_hand_calculation.py,test,no,yes,verified,,,"Builds the Excel hand calculation: four cases recomputed with formulas from the law and set against the program's recorded figures; a check script, it runs neither the optimizer nor the rule layer"
 file:validation/hand_calculation.xlsx,file,R,mech,validation/hand_calculation.xlsx,,hand_calculation.xlsx,asset,yes,yes,verified,,,"Written by validation/build_hand_calculation.py (wb.save); binary workbook, its formulas are computed when Excel or LibreOffice recalculates it"

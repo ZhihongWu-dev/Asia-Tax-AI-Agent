@@ -1,10 +1,10 @@
 # System graph: status
 
 Written by `python sysgraph/tools/build.py`; every build overwrites it. Every number here is counted by the build
-from the working tree at the time of the run (HEAD `6231c76`, branch `ui-shell`); each table says what it counts.
+from the working tree at the time of the run (HEAD `77f99c4`, branch `ui-shell`); each table says what it counts.
 
 ```
-nodes=5516 edges=25395 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=0cb5d8522f239cb9
+nodes=5516 edges=25395 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=8ceb855a9e50b854
 ```
 
 `nodes`, `edges`: rows of `out/nodes.csv`, `out/edges.csv`. `errors`, `warnings`: rows of `out/violations.csv` by severity.
@@ -31,8 +31,8 @@ not `confirmed`. `unverified`: nodes and edges with status `unverified` that `sc
 | what | count |
 |---|---|
 | files of the universe (`git ls-files -co --exclude-standard` without `sysgraph/process/`; the 7 outputs of the build count whether written yet or not) | 980 |
-| of them tracked by git | 915 |
-| file nodes: tracked / new and not ignored / local-only (declared in `local_files.jsonl`) | 234 / 65 / 33 |
+| of them tracked by git | 980 |
+| file nodes: tracked / new and not ignored / local-only (declared in `local_files.jsonl`) | 299 / 0 / 33 |
 | sets (declared in `sets.jsonl`) and the universe files they cover | 6 / 681 |
 | file nodes without a role | 0 |
 | roles stated ahead in `file_attrs.jsonl` for source files of the blocks that are not written yet | 6 |
@@ -230,8 +230,8 @@ Rows of `out/violations.csv`; the last block column holds rows without a block.
 
 ### History (D8)
 
-- commits read (`git log --no-merges`): 110
-- commits that changed 2 to 25 file nodes (they create pairs): 45; more than 25 (they only add to the count of a pair): 7
+- commits read (`git log --no-merges`): 111
+- commits that changed 2 to 25 file nodes (they create pairs): 45; more than 25 (they only add to the count of a pair): 8
 - pairs changed together in at least 2 of the small commits (the `cochanges` edges): 340 of 1719 pairs seen
 
 ## Scope: what the owner no longer maintains

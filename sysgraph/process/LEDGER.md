@@ -357,6 +357,8 @@ S115 to S126, each with the condition the supervisor read, are in `process/round
 
 ## Seen in the system (reported by builders; to verify from the originals before telling the owner)
 
+Verified one by one on 2026-12-26 (the owner: 问题先逐条核实): `process/defects/DEFECTS.md` gives each row below, by its number in this table, a verdict and an impact (confirmed 55, partly 9, not confirmed 2; doc 26, flow 21, hygiene 17, scope 2, result 0), with the evidence in `process/defects/`.
+
 | Reported by | Item | Verified |
 |---|---|---|
 | T and W, round 1 phase 1 | The UI calls routes the host does not declare: `apps/web/src/auth.tsx:27` (`/auth/callback`), `apps/web/src/components/AuthPage.tsx:36` (`/auth/resend`), `:63` (`/auth/password`), `:68` (`/auth/${mode}`: signup, recover); the host declares session, login and logout only | yes, 2026-12-25: the supervisor read the four lines and the route decorators of `apps/api/server.py`. **Out of maintenance by the owner's decision of 2026-12-25 (S40): not to be fixed** |

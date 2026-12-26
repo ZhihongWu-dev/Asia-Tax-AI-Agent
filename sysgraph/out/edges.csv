@@ -1325,7 +1325,7 @@ file:.mcp.json,refers_to,file:agent/tools/read_server.py,D4,mech,A,,verified,.mc
 file:.mcp.json,refers_to,file:database/tools/mcp_server.py,D4,mech,A,,verified,.mcp.json:6,"{""count"":1,""resolution"":""path""}",,
 file:.mcp.json,refers_to,file:optimization/tools/mcp_server.py,D4,mech,A,,verified,.mcp.json:26,"{""count"":3,""resolution"":""path""}",,
 file:.mcp.json,refers_to,file:rule/tools/mcp_server.py,D4,mech,A,,verified,.mcp.json:14,"{""count"":1,""resolution"":""path""}",,
-file:AGENTS.md,cochanges,file:README.md,D8,mech,W,,verified,,"{""commits"":5,""small_commits"":3}",,
+file:AGENTS.md,cochanges,file:README.md,D8,mech,W,,verified,,"{""commits"":6,""small_commits"":3}",,
 file:AGENTS.md,cochanges,file:database/database_spec.en.md,D8,mech,W,,verified,,"{""commits"":4,""small_commits"":2}",,
 file:AGENTS.md,cochanges,file:database/tools/upload.py,D8,mech,W,,verified,,"{""commits"":3,""small_commits"":2}",,
 file:AGENTS.md,cochanges,file:database/数据库规范.md,D8,mech,W,,verified,,"{""commits"":4,""small_commits"":2}",,
