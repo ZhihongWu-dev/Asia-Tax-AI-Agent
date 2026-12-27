@@ -363,3 +363,15 @@ One section per session, appended at the end (format: 采集任务单.md, part 4
   - H1 id.dgt.dta-list (repeats the item of 2026-11-26): open https://www.pajak.go.id/en/international-tax/tax-treaty in a browser, press "Load more" until every entry is shown (72 expected), save the page and register it with --register-file (category page_treaties); then transcribe it into treaty_list.csv and run pairs.py --write.
 - Tool changes: none
 - Acceptance: sg NOT PASSED (errors=0, gaps=3: the three blocked rows of sg.sda1929); id NOT PASSED (errors=0, gaps=2: the treaty list and the blocked id.dgt.dta-list). Rule build: rules=453, tests=1368, failed=0, errors=0.
+
+## 2026-12-27 sg
+- Registered: sg.sda1929 (Internet Archive capture 20250401065130 of the SSO PDF, `--register-file`, spec §4.1 step 7, on the project lead's approval of the H1 hand-over above; 885654 bytes, %%EOF, 240 pages; 2021 Revised Edition, informal consolidation, version in force from 9/3/2025; effective_from 2025-03-09, effective_to 2025-07-03). The SSO timeline archived 20260109042655 lists two later versions, in force from 4 Jul 2025 (S 480/2025) and from 1 Oct 2025 (Act 12 of 2020; current as at 09 Jan 2026); no archived copy of either exists. The three blocked rows of sg.sda1929 are resolved.
+- Download failures: none
+- Parameters added: none
+- Absence records added: none
+- Slicing problems: sg.sda1929 sliced as page, 240 clauses
+- Rate-table mismatches: none
+- Handoff to a person:
+  - H1 sg.sda1929 (current version): https://sso.agc.gov.sg/Act/SDA1929 answers 403 to plain requests (three attempts, see blocked.csv); open it in a browser, download the PDF of the current version (in force from 1 Oct 2025) and register it under a new id or with `--force` and the right effective dates; the archived 9/3/2025 version stays as the earlier version.
+- Tool changes: none
+- Acceptance: sg PASSED (errors=0, gaps=0). Rule build: rules=453, tests=1368, failed=0, errors=0.

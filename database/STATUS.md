@@ -4,8 +4,8 @@ Written by `tools/build.py` at every build; do not edit. The acceptance of one j
 
 | What | Count |
 |---|---|
-| Documents | 319 |
-| Clauses | 44222 |
+| Documents | 320 |
+| Clauses | 44462 |
 | Clauses left out (superseded.csv) | 217 |
 | Repealed-provision stubs left out | 50 |
 | Parameters | 991 |
@@ -13,7 +13,7 @@ Written by `tools/build.py` at every build; do not edit. The acceptance of one j
 | Treaty list entries | 731 |
 | Absence records | 57 |
 | Errors / warnings | 0 / 123 |
-| Gaps: (jurisdiction, category) / (jurisdiction, subject, slot) / treaty lists / pairs / unresolved downloads | 0 / 0 / 3 / 0 / 2 |
+| Gaps: (jurisdiction, category) / (jurisdiction, subject, slot) / treaty lists / pairs / unresolved downloads | 0 / 0 / 3 / 0 / 3 |
 
 ## Documents
 
@@ -196,6 +196,7 @@ Written by `tools/build.py` at every build; do not edit. The acceptance of one j
 | sg.iras.stamp.shares | sg | guidance | 9 | html | ok | html_section | 8 | IRAS: Stamp Duty for Shares - Buying or Acquiring Shares |
 | sg.iras.wht-rates | sg | page | page_rates | html | ok | whole | 1 | IRAS: Types of payment and withholding tax rates |
 | sg.ita1947 | sg | law | 1;2;4;9;10 | html | ok | sso_section | 358 | Income Tax Act 1947 |
+| sg.sda1929 | sg | law | 9 | pdf | ok | page | 240 | Stamp Duties Act 1929 |
 | th.mof.fx.2548 | th | guidance | 1 | html | ok | th_clause | 12 | ประกาศกระทรวงการคลัง เรื่อง อัตราแลกเปลี่ยนเงินตราต่างประเทศ |
 | th.rc1.th | th | law | 1 | html | ok | th_section | 21 | ประมวลรัษฎากร ลักษณะ 1 ข้อความเบื้องต้น มาตรา 5-13 |
 | th.rc2.th | th | law | 10 | html | ok | th_section | 23 | ประมวลรัษฎากร หมวด 2 วิธีการเกี่ยวแก่ภาษีอากรประเมิน มาตรา 1 |
@@ -491,8 +492,9 @@ None.
 
 Downloads in blocked.csv not yet in doc.csv:
 
-- sg.sda1929 (Singapore Statutes Online answered 403 to a plain request and hung on retries with the fetch tool; not retried with disguised requests. The IRAS page sg.iras.stamp.shares carries the 0.2% rate and the NAV valuation in the meantime.)
-- sg.sda1929 (Second plain attempt 2026-10-31 (requests engine, no disguise): the request hung with no answer and was stopped after 120 s; the first attempt answered 403. Not retried with disguised requests. The IRAS page sg.iras.stamp.shares remains the source of the 0.2% rate and the NAV valuation.)
+- vn.gdt.dta-list (2026-12-27: gdt.gov.vn answers 'Request Rejected' (web application firewall) to plain requests on every address tried; not bypassed)
+- in.itd.dtaa-list (2026-12-27: www.incometaxindia.gov.in answers HTTP 403 to plain requests on every address (home, robots.txt, /en/dtaa, the old dtaa.aspx); not bypassed)
+- id.dgt.dta-list (2026-12-27: every official Indonesian host tried (www.pajak.go.id, pajak.go.id, stats.pajak.go.id, fiskal.kemenkeu.go.id, jdih.kemenkeu.go.id, www.kemenkeu.go.id) timed out on connect (about 21 s, repeated over several hours; other countries' hosts answered). On 2026-11-26 the page showed five entries and loaded the rest through /api/v1/datasets/tax-treaty, which the site's robots.txt disallows for automated clients; the registered id.dgt.treaty-index (page 1 of the old list, 15 partners) answers 404. The Internet Archive was offline. Not bypassed. Handed to a person (H1).)
 
 ## Repealed-provision stubs left out
 

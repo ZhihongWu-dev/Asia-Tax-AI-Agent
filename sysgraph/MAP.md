@@ -5,7 +5,7 @@ counted by that build from the working tree. How to ask the graph and how to kee
 (Chinese: `sysgraph/sysgraph_spec.zh.md`). Gates, coverage and the defects the graph shows: `STATUS.md`.
 
 ```
-nodes=5593 edges=26302 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=17d10315a528c41f
+nodes=5595 edges=26342 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=5ae944cc868cf2be
 ```
 
 ## Blocks and their sources
@@ -28,18 +28,18 @@ extracts counts here too).
 
 What each kind and type means: `sysgraph/schema/node_kinds.csv`, `edge_types.csv`, `dims.csv`.
 
-- nodes by kind: agent 3, api 32, block 5, cmd 93, conv 121, dec 6, dir 54, env 38, ext 24, file 347, flow 8, jur 11, lawdec 106, lawdoc 319, mcp 12, mcptool 77, param 991, pat 133, pred 11, repo 1, req 60, rule 453, sec 705, set 6, slot 9, sym 1828, table 46, var 94
+- nodes by kind: agent 3, api 32, block 5, cmd 93, conv 121, dec 6, dir 54, env 38, ext 24, file 347, flow 8, jur 11, lawdec 106, lawdoc 320, mcp 12, mcptool 77, param 991, pat 133, pred 11, repo 1, req 60, rule 453, sec 706, set 6, slot 9, sym 1828, table 46, var 94
 
 Edges by dimension and type:
 
-- D1 structure: contains 5146
+- D1 structure: contains 5148
 - D2 code: calls 4160, exposes 284, imports 338, invokes 34
 - D3 data: configures 81, generates 118, reads 1096, serves 4, writes 481
-- D4 governance: decides 36, documents 329, governs 417, implements 230, mirrors 358, realised_by 152, refers_to 2862, specifies 582, supersedes 2, translates 17
+- D4 governance: decides 36, documents 329, governs 417, implements 230, mirrors 358, realised_by 152, refers_to 2863, specifies 582, supersedes 2, translates 17
 - D5 verification: checks 158, expects 21, tests 635
 - D6 runtime: calls_api 57, depends_on 45, flows_to 12, handled_by 41, offers 123, prompted_by 23, runs 21, served_by 22, uses 24
-- D7 law content: cites 1743, in_jur 2198, in_slot 1444, interpreted_by 289, overrides 7, stored_as 656, uses_param 630, uses_pred 213, uses_var 680
-- D8 history: cochanges 533
+- D7 law content: cites 1743, in_jur 2199, in_slot 1444, interpreted_by 289, overrides 7, stored_as 658, uses_param 630, uses_pred 213, uses_var 680
+- D8 history: cochanges 567
 
 ## Entry points
 
