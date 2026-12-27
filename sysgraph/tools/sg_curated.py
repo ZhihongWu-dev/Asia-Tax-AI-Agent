@@ -1,7 +1,7 @@
-"""Merge and validation of the curated sources (sysgraph/process/CHARTER.md §4.3, §4.4, §5, §6 and the gates G1, G3,
-G4, G6, G7 of §9): nodes.jsonl, edges.jsonl and countersign.jsonl of the five blocks, the evidence of every row, the
-place of the patterns in the tree, the scope rules, the cut edges with the digest a signature is bound to, and the
-invariants of the whole graph.
+"""Merge and validation of the curated sources (sysgraph/sysgraph_spec.md §1.4, §2.1, §2.3, §5.5 and the gates G1, G3,
+G4, G6, G7 of sysgraph/process/CHARTER.md §9): nodes.jsonl, edges.jsonl and countersign.jsonl of the five blocks, the
+evidence of every row, the place of the patterns in the tree, the scope rules, the cut edges with the digest a
+signature is bound to, and the invariants of the whole graph.
 
 A row with a defect is reported with its file and line and left out; nothing here stops the build.
 
@@ -223,7 +223,7 @@ def hang_patterns(g: Graph):
 
 def hang_requirements(g: Graph):
     """S123: contains from the innermost section of a requirement's file whose lines hold the first evidence line in
-    that file, or else from the file: a query from the document then reaches its items (§4.1)."""
+    that file, or else from the file: a query from the document then reaches its items (sysgraph/sysgraph_spec.md §4.3)."""
     secs = collections.defaultdict(list)
     for nid, n in g.nodes.items():
         if n["kind"] == "sec" and n["line"]:

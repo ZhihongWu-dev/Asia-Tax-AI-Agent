@@ -1,6 +1,6 @@
 # 案卷 MCP 规范（tax-case，最小集）
 
-2026-11-01。四个 MCP 服务之一（另三个：`database/数据库MCP规范.md`、`rule/rule_mcp_spec.zh.md`、`optimization/optimization_mcp_spec.zh.md`；本文只定案卷服务）。案卷服务是三个 Agent 对 `cases/<case_id>/` 的**唯一写入口**；读不经它——宿主自带的 Read（文件、PDF 按页、图片）、Glob、Grep 比服务做得好，直接用。写权限按 Agent 身份在服务里硬编码，读权限靠宿主的子 Agent 工具白名单加一个 PreToolUse 守卫钩子（`agent/tools/guard_hook.py`，按钩子输入里的 `agent_type` 判）。联网不建服务，用宿主自带的搜索与抓取，策略写在三份 Agent 规范的 prompt 里。调用日志也不由服务记，由宿主的 PostToolUse 钩子记（§5）。
+2026-11-01。`.mcp.json` 里的 MCP 服务之一；2026-11-03 加入检索服务 `tax-read` 后共五个（另四个：`database/数据库MCP规范.md`、`rule/rule_mcp_spec.zh.md`、`optimization/optimization_mcp_spec.zh.md`，以及定 `tax-read` 的 `agent/retrieval_spec.zh.md` §10；本文只定案卷服务）。案卷服务是三个 Agent 对 `cases/<case_id>/` 的**唯一写入口**；读不经它——宿主自带的 Read（文件、PDF 按页、图片）、Glob、Grep 比服务做得好，直接用。写权限按 Agent 身份在服务里硬编码，读权限靠宿主的子 Agent 工具白名单加一个 PreToolUse 守卫钩子（`agent/tools/guard_hook.py`，按钩子输入里的 `agent_type` 判）。联网不建服务，用宿主自带的搜索与抓取，策略写在三份 Agent 规范的 prompt 里。调用日志也不由服务记，由宿主的 PostToolUse 钩子记（§5）。
 
 **语言**：本文是英文版 `agent/case_mcp_spec.md` 的中文译本；自 2026-11-25 起以英文版为准，改英文版时同步更新本译本。AI 写进文件的一切自写文字用英文——代码、注释、工具说明、prompt（系统实际递交的是英文副本里的那段）、底稿、核对单、handoff、bug 反馈、日志、产物字段；原件、条文、引文、客户原话保持原文，不翻译。唯一例外是给客户看的文字（对客户的回话、briefing）跟客户的语言。核对单的总判断用英文记号：交接包 `RUNNABLE` / `REVISE`，草稿 `DELIVERABLE` / `REVISE`。
 
@@ -9,7 +9,7 @@
 - 一个案子一个目录 `cases/<case_id>/`，四块：`intake/`（前台交接包）、`report/<run_id>/`（分析草稿、排版步骤写的客户版、PDF、复核单）、`notes/<agent>/round-N/`（底稿）、`bugs/<agent>.md`（bug 反馈）。
 - 服务启动时带两个参数：`--root cases` 和 `--agent front|analysis|review`。同一份代码起三个进程，各一个身份；每个子 Agent 的工具白名单只挂自己身份的那个，所以拿不到别的身份。
 - 服务做四件事：带语义的写（追加不覆盖、.prev、JSON 校验、总判断末句校验）、账本（round、run_id、状态推导）、两个只读自检、编排器排版步骤的 PDF 渲染（`render_pdf` 子进程调 `agent/tools/render_pdf.py`，固定模板，服务本身不做排版判断）。不做读、不做日志、不做税务判断、不调另外三层；优化层 `run` 的产物由 `tax-opt` 直接写进 `intake/products/<run_id>/`，案卷服务只登记 run_id。
-- 路径约定与另三个服务一致：凡是路径参数，一律相对 `cases/` 根（即带 case_id）。工具的 `case_id` 参数显式传。
+- 路径约定与另三份 MCP 规范的服务一致：凡是路径参数，一律相对 `cases/` 根（即带 case_id）。工具的 `case_id` 参数显式传。
 
 ## 2. 目录与账本
 
@@ -28,11 +28,12 @@ cases/<case_id>/
     briefing.polished.md  briefing.polished.sources.json  客户版，排版步骤写出
     briefing.pdf                                          排版步骤出的 PDF
     review.md  review_legal.md                            复核第二段及其法律线的核对单
+  report/<run_id>.round-<n>/   更早第 n 轮的报告：后来一轮登记了同一个 run_id，它被移到这里（2026-12-27，缺陷 71）
   notes/front/round-N/  notes/analysis/round-N/  notes/review/round-N/
   bugs/front.md  bugs/analysis.md  bugs/review.md
 ```
 
-`rounds.json`：`{"current": N, "rounds": [{"round": N, "revision": k, "run_id": "...|null", "opened": 日期, "intake_dirty": bool}]}`。由服务维护，Agent 只能通过 `case_new` / `round_new` / `round_revise` / `round_set_run` 改；读它用 Read。
+`rounds.json`：`{"current": N, "rounds": [{"round": N, "revision": k, "run_id": "...|null", "opened": 日期, "intake_dirty": bool, "report": "<run_id>.round-<n>"}]}`；`report` 只出现在报告文件夹被移开的那一轮（2026-12-27，缺陷 71）。由服务维护，Agent 只能通过 `case_new` / `round_new` / `round_revise` / `round_set_run` 改；读它用 Read。
 
 状态不存、不手改，`round_current` 现场从文件推出：
 
@@ -82,7 +83,7 @@ cases/<case_id>/
 
 ## 4. 工具
 
-全部工具显式传 `case_id`。返回 JSON；出错返回 `{"error": 类型, "detail": 说明, "path": 涉及路径}`，类型只有 `forbidden`（身份不允许）、`not_found`、`conflict`（覆盖追加文件、账本状态不对、目录已存在）、`invalid`（JSON 不合法、字段缺、末句不合法）。
+全部工具显式传 `case_id`。返回 JSON；出错返回 `{"error": 类型, "detail": 说明, "path": 涉及路径}`，类型只有 `forbidden`（身份不允许）、`not_found`、`conflict`（覆盖追加文件、账本状态不对、目录已存在、报告文件夹移不开）、`invalid`（JSON 不合法、字段缺、末句不合法）。
 
 **写（按身份）**
 
@@ -107,7 +108,7 @@ cases/<case_id>/
 | `case_new` | case_id → 建 `cases/<case_id>/` 全部子目录、空 rounds.json（current = 1）、每个 Agent 一个 `notes/<agent>/round-1/`；已存在则 `conflict` |
 | `round_new` | case_id → current + 1，每个 Agent 建一个 `notes/<agent>/round-N/`；要求状态是 delivered，或报告阶段的核对单写着 `RETURN: front` |
 | `round_revise` | case_id → 修订号 + 1（复核退回后改完再交） |
-| `round_set_run` | case_id, run_id → 登记到当前轮；要求推出的状态是 intake_ok，且 `intake/products/<run_id>/version.json` 存在；登记后 intake_dirty 清零 |
+| `round_set_run` | case_id, run_id → 登记到当前轮；要求推出的状态是 intake_ok，且 `intake/products/<run_id>/version.json` 存在；登记后 intake_dirty 清零。更早一轮登记过的 run_id 也接受：除非那一轮是最近一次交付版本，先把它的报告文件夹移到 `report/<run_id>.round-<n>`，并在它的账本条目写 `report`（2026-12-27 起；编排规范 §2）。Windows 不让文件夹移动时（里面有文件开着），短暂重试后答 `conflict` 并写明文件夹；不登记，账本和文件夹都不变 |
 
 **状态与自检（任何身份，只读）**
 
@@ -157,7 +158,7 @@ cases/<case_id>/
 }
 ```
 
-- 环境：四个服务同一个 Python（`tax`），`conda activate tax` 后 `pip install "mcp[cli]"`（2026-11-01 查过还没装）；`<tax env python>` 填该环境的解释器路径。
+- 环境：五个服务同一个 Python（`tax`），`conda activate tax` 后 `pip install "mcp[cli]"`（2026-11-01 查过还没装）；`<tax env python>` 填该环境的解释器路径。
 - 文件 `agent/tools/case_server.py`，依赖只有 `mcp` 和标准库；自检 import `optimization/tools/optimize.py` 与 `database/tools/mcp_server.py` 的读函数。
 - 三个子 Agent 定义由 `agent/tools/make_agents.py` 从三份 Agent 规范的 ```text prompt 块生成到 `.claude/agents/<front|analysis|review>.md`（frontmatter：name、description、tools 白名单、model: inherit；复核的 body 含三段 prompt，由编排器的任务说明指定用哪段）。它同时生成 `.claude/agents.json`，供无头调用的 `--agents` 使用。改了规范就重跑它，不手改生成文件。
 - 钩子在 `.claude/settings.json`：PreToolUse（matcher `Read|Grep|Glob|Edit|Write|MultiEdit|NotebookEdit` → guard_hook.py）和 PostToolUse（matcher 空 → log_hook.py），exec 形式，命令是 `tax` 环境解释器的绝对路径，脚本路径用 `${CLAUDE_PROJECT_DIR}`。
@@ -165,9 +166,9 @@ cases/<case_id>/
 
 **构建记录（2026-11-01）**：case_server、log_hook、guard_hook、make_agents、`.mcp.json`、`.claude/settings.json`、三个子 Agent 定义都已建；test_case_server 52 项、守卫 21 项通过；三个身份的 stdio 握手实测通过。状态推导的一处修正：intake_ok 看 `review_intake_written` 严格晚于 `last_intake_write`（微秒级时间戳），复核写入后 intake_dirty 清零。
 
-**构建记录（2026-11-01 晚，加润色 Agent）**：第四个身份 polish 加入——流程改为分析写草稿（状态 drafted）→ 润色重写出 polished.md / polished.sources.json + PDF（状态 polished）→ 复核核润色稿（对比草稿确认结论和数字没变）→ delivered；状态按文件 mtime 推（草稿重写 → 回 drafted，润色重写 → 回 polished）。`write_polished`、`render_pdf`（子进程调 render_pdf.py，ctexart 模板；不用 `-halt-on-error`，否则一个未定义控制序列就把整份截成 1 页；flow 代码块的 JSON 由模板用 TikZ 按固定版式绘制流程图，润色不画图；其他代码块原样保留空格；支持编号列表、跨页长表）、report_check 加 target 和三项对账（`number_drift` 比两版正文全部数字，`claims_changed` 比两张出处表，`where_unlocated` 查片段逐字定位），系统自用语进 LEAKS。第一次实跑（qwen3.7-max，CASE-E2E-001）：10 页，数字一致，但 40 / 81 条 where 定位不到、正文留有规则工具和模型等词、散文 6,130 字超目标，尚未重跑。guard / log / make_agents / .mcp.json 加 polish；test_case_server 更新后通过。润色用 qwen3.7-max。
+**构建记录（2026-11-01 晚，加润色 Agent）** *（已被取代的记录：润色环节已于 2026-11-06 取消，见下文“变更（2026-11-06）：取消润色环节”。）*：第四个身份 polish 加入——流程改为分析写草稿（状态 drafted）→ 润色重写出 polished.md / polished.sources.json + PDF（状态 polished）→ 复核核润色稿（对比草稿确认结论和数字没变）→ delivered；状态按文件 mtime 推（草稿重写 → 回 drafted，润色重写 → 回 polished）。`write_polished`、`render_pdf`（子进程调 render_pdf.py，ctexart 模板；不用 `-halt-on-error`，否则一个未定义控制序列就把整份截成 1 页；flow 代码块的 JSON 由模板用 TikZ 按固定版式绘制流程图，润色不画图；其他代码块原样保留空格；支持编号列表、跨页长表）、report_check 加 target 和三项对账（`number_drift` 比两版正文全部数字，`claims_changed` 比两张出处表，`where_unlocated` 查片段逐字定位），系统自用语进 LEAKS。第一次实跑（qwen3.7-max，CASE-E2E-001）：10 页，数字一致，但 40 / 81 条 where 定位不到、正文留有规则工具和模型等词、散文 6,130 字超目标，尚未重跑。guard / log / make_agents / .mcp.json 加 polish；test_case_server 更新后通过。润色用 qwen3.7-max。
 
-**构建记录（2026-11-01 深夜，改为先复核再润色）**：状态加 reviewed，复核分三段（`review.md` 核草稿，`review_final.md` 比对成稿），`RETURN` 行校验，`round_current` 返回 `return_to`，`round_new` 放宽，`write_polished` 要求草稿已通过，sources 和 notes 的写入也会让交接包回到待复核；中文总判断记号不再接受；`report_check` 能读英文报告的口语标签和过程性说明。编排器 `agent/tools/orchestrate.py` 见 `orchestration_cli_spec.zh.md`。
+**构建记录（2026-11-01 深夜，改为先复核再润色）** *（已被取代的记录：润色环节已于 2026-11-06 取消，见下文“变更（2026-11-06）：取消润色环节”。）*：状态加 reviewed，复核分三段（`review.md` 核草稿，`review_final.md` 比对成稿），`RETURN` 行校验，`round_current` 返回 `return_to`，`round_new` 放宽，`write_polished` 要求草稿已通过，sources 和 notes 的写入也会让交接包回到待复核；中文总判断记号不再接受；`report_check` 能读英文报告的口语标签和过程性说明。编排器 `agent/tools/orchestrate.py` 见 `orchestration_cli_spec.zh.md`。
 
 ## 8. 不做
 
@@ -176,7 +177,7 @@ cases/<case_id>/
 ## 变更（2026-11-06）：取消润色环节
 
 - `write_review`：`which` 为 intake、draft、legal_draft；draft 和 legal_draft 的通过记号改为 `DELIVERABLE`（旧的 `POLISHABLE` 仍按通过读）；`final`、`legal_final` 只为旧案卷保留。REVISE 必须有至少一条写明问题的条目；再核时只引用未改动行且上次未退回的 REVISE 被拒收。核对单可带 ```replacements 块（JSON 列表 `[{"old", "new"}]`），由程序 `apply_replacements` 改进草稿，这类核对单判 DELIVERABLE。
-- `render_pdf`：分析身份和程序可调；从 `briefing.md` 生成客户副本（展开 `{{block:...}}`，删去含案号或 run_id 的行，写成 `briefing.polished.md`）并排版；`report_check(target=draft, text_only=true)` 有问题时拒绝排版。
+- `render_pdf`：分析身份和程序可调（到 2026-11-12 为止；此后只归程序，见下文 2026-11-12 的变更）；从 `briefing.md` 生成客户副本（展开 `{{block:...}}`，删去含案号或 run_id 的行，写成 `briefing.polished.md`）并排版；`report_check(target=draft, text_only=true)` 有问题时拒绝排版。
 - `report_check(target=draft)`：加查流程图块、口语标签、优化层用语、长句、PDF 是否最新与正文页数（5 到 10 页）。
 - `bug_append`：`affects_result=true` 必须带 `effect`（本案哪个数或排名从什么变成什么），否则拒收；本案结果不变的建模缺口标 false。
 - 程序专用：`apply_replacements(case_id, run_id)`、`autofix_draft(case_id, run_id)`、`client_copy(rd, case_id, run_id)`。

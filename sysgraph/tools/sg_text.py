@@ -1,4 +1,4 @@
-"""What the program reads out of text (sysgraph/process/CHARTER.md §7): TypeScript imports and exports, Markdown
+"""What the program reads out of text (sysgraph/sysgraph_spec.md §2.2): TypeScript imports and exports, Markdown
 sections, CSV and sqlite tables (D1, D2), and the mechanical part of governance D4: `implements` from the section
 citations in comments and docstrings, `refers_to` from repository paths written in text, `translates` by the naming
 convention of AGENTS.md.

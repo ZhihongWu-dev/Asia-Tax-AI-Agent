@@ -10,7 +10,7 @@ This English version is the master (since 2026-11-25); `agent/orchestration_cli_
 
 | Layer | Uses | Owns |
 |---|---|---|
-| Execution | Claude Code | Running agents: dialogue, tools, MCP, hooks |
+| Execution | The Codex CLI by default since 2026-11-07 (§14); Claude Code on the earlier path | Running agents: dialogue, tools, MCP, hooks |
 | Orchestration | LangGraph | The next step: nodes, branches, return loops, stops |
 | Facts | Case files | Status, products, checklists |
 
@@ -75,12 +75,12 @@ On every `REVISE` return the program first calls `round_revise`, which adds one 
 | `delivered` | The report can be delivered | The front hands it to the client |
 | `need_front` | The intake package or the facts must change | The front reads the checklist, fixes the package, asks the client if needed and calls `run` again |
 | `revision_limit` | One node has run 6 times in one `run` (raised from 4 on 2026-11-05: a trial stopped one wording fix short; past the limit a person resumes it) | A person |
-| `agent_failed` | Process failure, timeout, turn limit, or no file updated | A person |
+| `agent_failed` | Process failure, timeout, turn limit, or no file updated; also a program step's error, with its detail (for example the case server's `conflict` when an earlier round's report folder cannot be set aside, below) | A person |
 | `system_defect` | An `affects_result` bug of this round is not cleared | A person: after the fix, `orchestrate.py clear <case_id> <agent/B-n>`, then continue |
 | `rate_limited` | The gateway is rate limiting | A person, who calls `run` again when quota returns |
 | `busy` | A `run` already holds this case | Wait for it to end |
 
-In a round with a registered run_id, a return to the front means the facts change and the results must be recomputed. The front then calls `round_new` to open a new round with a new run_id. `round_new` requires the status delivered or a report-stage checklist that says `RETURN: front`. With unchanged facts the optimizer gives no new run_id, and the orchestrator stops with `need_front`.
+In a round with a registered run_id, a return to the front means the facts change and the results must be recomputed. The front then calls `round_new` to open a new round. `round_new` requires the status delivered or a report-stage checklist that says `RETURN: front`. The run_id names the input and the code on the day, so the same facts on the same day give the same run_id. When it is the run of the last delivered edition (`baseline` in `agent/tools/impact.py`), the orchestrator stops with `no_change`: that report stands. When an earlier round that is not that edition registered it (a round sent back without delivery, or an earlier edition: the same run_id means the same input, so that edition answered these facts, and the later edition that replaced it answered other facts), that round's report folder is set aside as `report/<run_id>.round-<n>` (`set_aside` in the case server, recorded as `report` in that round's ledger entry), and the new round goes the normal way: §9.5 impact against the last delivered edition, a full report when there is none. When Windows will not let the folder move (a file inside open), the case server retries briefly and then answers `conflict` with the ledger and the folder unchanged, and the orchestrator stops with `agent_failed` and that detail (2026-12-27, defect 71). Within one round the same run_id resumes the round's own report. (On 2026-11-02 any earlier round's run_id stopped the orchestrator with `need_front`; from 2026-11-04 to 2026-12-27 with `no_change`, which could tell the client that a report stood when none had been delivered or when it answered other facts: AU2 F2.)
 
 ## 3. CLI
 
@@ -132,8 +132,8 @@ claude -p "<task>" --agents .claude/agents.json --agent <name> --mcp-config .cla
 | Node | Task |
 |---|---|
 | `review_intake` | `Check the intake package of case <case_id>.` |
-| `analysis` | `Write the briefing draft for case <case_id>, run <run_id>.` |
-| `review_draft` | `Check the briefing draft of case <case_id>, run <run_id>.` |
+| `analysis` | `Write your three blocks of the client report for case <case_id>, run <run_id> with write_block: strategy (Part 1), plan (Part 7) and points (Appendix A). The program writes the other parts and renders the report from your blocks.` |
+| `review_draft` | `Check the report draft of case <case_id>, run <run_id>.` |
 
 A repeat run adds `Revision <n>. Reason: <reason>`, where the reason is the checklist path (`see <path>`) or the self-check problems.
 
@@ -161,6 +161,8 @@ A repeat run adds `Revision <n>. Reason: <reason>`, where the reason is the chec
 
 ## 6. Build record
 
+*A dated record, superseded where it names the polish agent or the final comparison: both were removed on 2026-11-06 (§13).*
+
 Built 2026-11-01: `orchestrate.py`; the case server's new status, three review stages and `RETURN` validation; `make_agents.py` generates `.claude/agents.json`, the front no longer has the `Agent` tool, and a missing English copy is an error; the agent specs follow the new flow. `test_orchestrate.py` plays the agents from a script, so routing, status and limits run for real, and it checks with real child processes that a timeout ends the whole process tree. Wiring test: analysis, polish and review each ran one real `claude -p` and read the case status through MCP under their own model and identity. The full flow has not yet run with real agents, and the interactive front entry has not been tested.
 
 On a re-check the orchestrator writes the difference from what review last read to `log/review_changes-<node>.md`, and the task asks review to check those changes and the items it sent back; within one round only, a new round is checked from scratch.
@@ -179,14 +181,14 @@ Agents in parallel; the LangChain agent layer; LangSmith, a checkpointer and Lan
 - The host writes each client message to `dialogue.md` word for word, and the case server refuses client entries from the front: in a real run the front wrote an "I do not know" in the client's name to pass a check.
 - In web mode `--append-system-prompt` adds a note that replaces the Bash step of the front's step 4: the front does not run `orchestrate.py` itself; when ready it ends its reply with `[[START_RUN]]`. The host removes the mark and starts the orchestrator as its own process, so a server restart or a page reload does not interrupt a run.
 - When a run ends: on `delivered`, `need_front` and `no_change` the host sends the front a `[Host]` message and the front tells the client in its own words; on `delivered` the host adds the PDF link. `rate_limited`, `agent_failed` and `revision_limit` call no model; the host posts a fixed text. Without a client message a run restarts automatically at most 3 times; at the limit it stops and tells the client, which prevents a loop.
-- Progress is read from files, not from the process. `GET /api/cases/{id}/run?after=<cursor>` returns the node states (`runs.jsonl`, `run.lock`, `round_current`) and the new entries from the agents' event streams. A revision moves the stage back: later nodes return to pending and keep their run counts.
+- Progress is read from files, not from the process. `GET /api/cases/{case_id}/run?after=<cursor>` returns the node states (`runs.jsonl`, `run.lock`, `round_current`) and the new entries from the agents' event streams. A revision moves the stage back: later nodes return to pending and keep their run counts.
 - One claim per case (2026-12-27, defects 68 and 69): a front turn and a run never hold a case at the same time. The host checks and claims under one lock (`claim` for a front turn, `start_run` for a run), so a relay started at the end of a run and a client message arriving together never both start a turn; a client message while the case is held is answered 409 `run_active`.
-- `POST /api/cases/{id}/run` starts the orchestrator, which continues from the current status, and answers 409 `run_active` while a run or a front turn has the case; `POST /api/cases/{id}/run/stop` ends the whole process tree and logs a `stopped` row; before the orchestrator has written `run.lock`, the host ends the process it started. No resume button is offered while a front turn is running.
+- `POST /api/cases/{case_id}/run` starts the orchestrator, which continues from the current status, and answers 409 `run_active` while a run or a front turn has the case; `POST /api/cases/{case_id}/run/stop` ends the whole process tree and logs a `stopped` row; before the orchestrator has written `run.lock`, the host ends the process it started. No resume button is offered while a front turn is running.
 - When the client stops a front reply (or the turn fails), the message is not kept in `chat.json`, the documents it brought leave the case (moved to `intake/withdrawn/`; a document of the same name it overwrote is restored), and the page puts the attachments back in the composer. `dialogue.md` already holds the client's words, so the next front turn opens with a `[Host]` note: the last message was withdrawn, which documents left the case, and what that turn wrote must be checked against the documents now in the case.
-- When the client uploaded a wrong document: a sent attachment has "Remove", and `DELETE /api/cases/{id}/documents/{name}` calls the case server's `remove_document` (409 during a run or a front turn). The document is kept in `intake/withdrawn/`, the intake counts as changed, and the next run starts again at the intake review; `intake_check` names every source row that still cites it, so a run with such a citation stops at `need_front`. The next front turn (a client message or the relay at the end of a run) opens with a `[Host]` note naming the document and the facts that still cite it. When the client says in the chat that a document was wrong, the front calls `remove_document` itself.
+- When the client uploaded a wrong document: a sent attachment has "Remove", and `DELETE /api/cases/{case_id}/documents/{name}` calls the case server's `remove_document` (409 during a run or a front turn). The document is kept in `intake/withdrawn/`, the intake counts as changed, and the next run starts again at the intake review; `intake_check` names every source row that still cites it, so a run with such a citation stops at `need_front`. The next front turn (a client message or the relay at the end of a run) opens with a `[Host]` note naming the document and the facts that still cite it. When the client says in the chat that a document was wrong, the front calls `remove_document` itself.
 - The reader removes the key as well: streams are read during a run, and `scrub` only runs when a node ends.
 
-Limits: up to 30 attachments per message; one user, no real sign-in; a run needs Claude Code, xelatex and a persistent disk on the machine, so it cannot sit on stateless hosting.
+Limits: up to 30 attachments per message; one user, no real sign-in; a run needs the Codex CLI (Claude Code with `TAX_HARNESS=claude`, §14), xelatex and a persistent disk on the machine, so it cannot sit on stateless hosting.
 
 ## 9. Feedback, preview and revised editions (designed 2026-11-02, trial implementation the same day)
 
@@ -305,7 +307,7 @@ A program node `impact` runs after `run` and before `analysis` and writes `repor
 | Preview directory | `intake/preview/<run_id>/`; not registered, not under `report/`, not counted as an old run's products |
 | Sources table | A new entry kind `kind: name`: `{where: "Plan A", ref: <structure signature>}`. The preview card and revised editions keep names through it |
 | Read allowlist (`agent/tools/access.py`, asked by the guard hook, the Codex file server and tax-read) | With `mode = revise` the analysis agent may read `report/<baseline_run>/briefing.md`, `briefing.sources.json` and `briefing.polished.md`; other reads of old runs stay refused; the notebook rule is unchanged |
-| Stop reasons | Adds `no_change`: the stop detail says why the report stands (the facts, or nothing the report uses, unchanged since the run it names); the front agent tells the client so |
+| Stop reasons | Adds `no_change`: the stop detail says why the report stands (the facts unchanged since the run of the last delivered edition, or nothing the report uses changed since it; it names that run); the front agent tells the client so. Only the last delivered edition stands, never an earlier round's run (§2) |
 | Task text | A revised edition appends `Mode: revise against run <baseline_run>; see report/<run_id>/impact.json` |
 
 ### 9.9 Invariants and self-checks
@@ -407,7 +409,7 @@ The end-to-end trials (CASE-20261105-a7e298 on GPT, CASE-20261106-3694b3 on qwen
 | Part | Now |
 |---|---|
 | Graph | `review_intake → run → analysis → review_draft (+ review_legal) → render → delivered`; the `polish`, `review_final` and `review_final_legal` nodes are gone and `LEGAL` is reduced accordingly |
-| Analysis | writes the client report itself (spec §3, §5 rule 11); calls `render_pdf` (open to the analysis identity) when done, for the page count |
+| Analysis | writes the client report itself (spec §3, §5 rule 11); calls `render_pdf` (open to the analysis identity until 2026-11-12, §15) when done, for the page count |
 | Self-check | `self_check` first calls `autofix_draft`: sources rows pointing at a bug or notebook file are dropped by the program and logged; `report_check(target=draft)` also tests the flow block, spoken lead-ins, the optimizer's vocabulary, long sentences, and a current PDF with the body page count |
 | Review | the draft check gains an eighth category, readable for the client; the legal lane has the draft lane only; the pass token is `DELIVERABLE` (the old `POLISHABLE` is still read as a pass) |
 | Fix to order | a checklist may carry a ```replacements block (`[{"old", "new"}]`); the `render` node has the program `apply_replacements` them to the draft and re-stamp the checklists before typesetting; one that cannot be placed (sentence missing or not unique) goes back to analysis. Where both review lanes rewrite the same text, the legal lane's replacement is applied first and the other lane's is recorded as superseded, which is neither a failure nor a send-back (2026-11-11) |

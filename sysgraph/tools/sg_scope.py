@@ -1,4 +1,4 @@
-"""The scope rules (sysgraph/process/CHARTER.md §4.3): what the owner has put out of maintenance stays in the graph
+"""The scope rules (sysgraph/sysgraph_spec.md §1.4): what the owner has put out of maintenance stays in the graph
 and is marked. schema/scope.csv, the supervisor's table, states the rules and binds nodes to them. Here every rule
 becomes a conv node and every binding a governs edge, both mechanical; `query.py brief` and STATUS.md read them.
 

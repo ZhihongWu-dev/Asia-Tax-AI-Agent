@@ -1,3 +1,9 @@
+> **Historical record.** A maintenance brief of the supervisor to the block owners: "Maintenance brief, 2026-12-27:
+> generated `.codex/agents/*.md` removed, blocks A and W". The change it describes was committed in `ce1dc4b`
+> (2026-12-27, "Remove the generated Codex role files nothing reads"); the brief describes the tree before that
+> commit. Current instead: the code and specs as committed, the curated rows under `sysgraph/blocks/`, and the
+> maintenance procedure `sysgraph/sysgraph_spec.md` §5. Historical record: do not cite as the current design.
+
 # Maintenance brief, 2026-12-27: generated `.codex/agents/*.md` removed, blocks A and W
 
 The three generated files `.codex/agents/analysis.md`, `front.md`, `review.md` were read by nothing: `codex_adapter.prepare`

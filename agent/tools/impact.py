@@ -57,14 +57,9 @@ def baseline(case_id):
     """The last delivered edition of an earlier round: {round, run_id} or None. Delivered is the case server's rule, so the baseline
     and the status never disagree (until 2026-12-26 this looked for the polish stage's review_final.md, which no node writes since
     2026-11-06, so no edition was ever found)."""
-    from case_server import delivered
-    led = ledger(case_id)
-    for r in sorted(led["rounds"], key=lambda r: -r["round"]):
-        if r["round"] == led["current"] or not r.get("run_id"):
-            continue
-        if delivered(CASES / case_id / "report" / r["run_id"]):
-            return {"round": r["round"], "run_id": r["run_id"]}
-    return None
+    from case_server import last_delivered
+    r = last_delivered(CASES / case_id, ledger(case_id))
+    return {"round": r["round"], "run_id": r["run_id"]} if r else None
 
 
 def doc_list(docs):
@@ -292,10 +287,11 @@ def impact(case_id, run_id, review_says_full=False):
         return done("full", "the law in the library changed since the last edition (rule.csv or doc.csv)")
     if bprev.get("spec_sha") and bprev["spec_sha"] != out["spec_sha"]:
         return done("full", "the analysis spec changed since the last edition")
+    from case_server import report_dir
     chain = 0
     led = ledger(case_id)
     for r in sorted((r for r in led["rounds"] if r.get("run_id") and r["round"] < led["current"]), key=lambda r: -r["round"]):
-        p = CASES / case_id / "report" / r["run_id"] / "impact.json"
+        p = report_dir(CASES / case_id, r) / "impact.json"
         if p.exists() and jload(p).get("level") == "revise":
             chain += 1
         else:

@@ -1,8 +1,8 @@
-"""The outputs of the build (sysgraph/process/CHARTER.md §6): the five tables of sysgraph/out, STATUS.md and MAP.md (sg_map.py), sorted
+"""The outputs of the build (sysgraph/sysgraph_spec.md §3.4): the five tables of sysgraph/out, STATUS.md and MAP.md (sg_map.py), sorted
 and without clock time, so the same sources give the same bytes; the hash is taken over nodes.csv and edges.csv.
 STATUS.md also reports what the graph shows without being a gate: what the owner no longer maintains, the defects of
 the system (those in such a part apart from those to act on) and the strongly connected core of the carrying relation
-(§4.1, §4.3).
+(§1.4, §3.4).
 
 Python 3.11, standard library only. Imported by build.py.
 """
@@ -437,7 +437,7 @@ def relation(g: Graph, walk: Walk):
            "`writes` edge only for those without such an edge of their own and outside every folder between that has one: the nearest producer),",
            "a `reads` or `writes` edge at a class for its methods. %d arcs; %d of the %d nodes" % (arcs, touched, len(g.nodes)),
            "have one. A strongly connected component is a set of nodes each of which is carried to every other by a walk as `query.py impact`",
-           "takes it: a code file that the change reached as code does not pass it to the readers of its bytes (charter §4.1). Inside one, the",
+           "takes it: a code file that the change reached as code does not pass it to the readers of its bytes (spec §4.3). Inside one, the",
            "closure of every node is the same set, which is why `impact` lists layers by distance and not the closure.", "",
            "Components of more than one node: %d, holding %d nodes; the largest has %d." % (len(parts), len({n for p in parts for n in p}), len(parts[0]) if parts else 0), ""]
     for k, part in enumerate(parts[:8], 1):
@@ -461,8 +461,8 @@ def relation(g: Graph, walk: Walk):
 
 
 def metrics(g: Graph, walk: Walk):
-    """Graph metrics (sysgraph/process/CHARTER.md §8, phase 3): who wrote the curated layer, where the reads and
-    writes edges sit (§7), what the producing edges on folders stand for (§4.1), the widest first layers of impact,
+    """Graph metrics (sysgraph/sysgraph_spec.md §3.4): who wrote the curated layer, where the reads and
+    writes edges sit (§2.3), what the producing edges on folders stand for (§4.3), the widest first layers of impact,
     and the nodes no edge but contains touches."""
     cur = [e for e in g.edges.values() if e["source"] in ("curated", "mech+curated")]
     cols = list(BLOCK_IDS)
@@ -494,7 +494,7 @@ def held(g: Graph, cur, cols):
 
 def folder_producers(g: Graph, walk: Walk):
     """The generates and writes edges that end on a directory, a set or a folder pattern, and how many of the nodes
-    inside each stands for by the nearest producer (sysgraph/process/CHARTER.md §4.1)."""
+    inside each stands for by the nearest producer (sysgraph/sysgraph_spec.md §4.3)."""
     edges = [e for e in g.edges.values() if e["type"] in PRODUCING and is_group(e["dst"])]
     rows, kinds = [], collections.Counter()
     for dst in sorted({e["dst"] for e in edges}):
@@ -506,7 +506,7 @@ def folder_producers(g: Graph, walk: Walk):
         rows.append([dst, inside, stands, ", ".join("%s %s %d" % (t, b, k) for (t, b), k in sorted(collections.Counter((e["type"], e["block"]) for e in on).items()))])
     return ["### Producing edges that end on a folder", "",
             "`generates` and `writes` edges that end on a directory, a set or a folder pattern: %d, on %d folders. By the nearest producer" % (len(edges), len(rows)),
-            "(charter §4.1) such an edge stands for a node inside only when the node has no producing edge of its own and no folder between",
+            "(spec §4.3) such an edge stands for a node inside only when the node has no producing edge of its own and no folder between",
             "has one; one that stands for none is written for the folder as a whole or for files inside that have no node. By what they stand",
             "for: %s." % ", ".join("%s %d" % kv for kv in sorted(kinds.items())), ""] \
         + md_table(["folder", "nodes inside", "the edges stand for", "edges by type and writer"], rows) + [""]

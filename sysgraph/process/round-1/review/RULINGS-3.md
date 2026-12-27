@@ -1,3 +1,14 @@
+> **Historical record.** A working paper of the system graph's construction, round 1, phase 3 (cross-review and
+> countersigning): "Rulings at the phase-3 boundary of round 1 (set 8, S115 to S126; the supervisor, 2026-12-25)". It
+> records the state of the graph and the repository on 2026-12-25, the day it was written; the construction closed on
+> 2026-12-25 (`sysgraph/process/LEDGER.md`, section Rounds, the row "4 | MINORS": "Construction of round 1 closed.").
+> Line numbers, counts and hashes in it are those of that day. The rulings it issued are kept, with the condition of
+> each, in `sysgraph/process/LEDGER.md` (section Rulings); the amended `sysgraph/process/CHARTER.md` holds them and
+> `sysgraph/sysgraph_spec.md` cites them by number. Current instead: the graph as the build makes it from the working
+> tree (`sysgraph/STATUS.md`, `sysgraph/MAP.md`, `python sysgraph/tools/query.py`), its specification
+> `sysgraph/sysgraph_spec.md` and the block notes `sysgraph/blocks/<B>/NOTES.md`. Historical record: do not cite as
+> the current design.
+
 # Rulings at the phase-3 boundary of round 1 (set 8, S115 to S126; the supervisor, 2026-12-25)
 
 What the five reports of phase 3 (`review/<B>.md`) and their 17 findings put to the supervisor. Each ruling names the

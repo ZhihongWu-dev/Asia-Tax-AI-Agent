@@ -30,10 +30,10 @@ SERVERS = {
 }
 DESC = {
     "front": "Front agent of the cross-border dividend tax planning system: talks to the client, extracts facts, starts the orchestrator and hands the report over",
-    "analysis": "Analysis agent: reads the intake package and the optimizer products, writes the client report (the briefing); started by the orchestrator at status ran",
-    "review": "Review agent: checks the intake package and the briefing (main check and legal-reasoning lane), writes only checklists; started by the orchestrator",
+    "analysis": "Analysis agent: reads the intake package and the optimizer products, writes its blocks of the client report; started by the orchestrator at status ran",
+    "review": "Review agent: checks the intake package and the report draft (main check and legal-reasoning lane), writes only checklists; started by the orchestrator",
 }
-STAGES = ("intake package", "briefing draft", "legal-reasoning lane")
+STAGES = ("intake package", "report draft", "legal-reasoning lane")
 SAVE_TOOLS = {
     "front": "write_intake for the intake package, put_document for documents (remove_document for one the client says is wrong), dialogue_append for the client's words, to_collect_append for collection requests",
     "analysis": "write_block for your three blocks of the report (strategy, plan, points) and edit_block to change passages of one",
@@ -59,7 +59,7 @@ def prompt_of(name):
     if len(blocks) != len(STAGES):
         raise SystemExit("%s must have %d prompt blocks, found %d" % (SPECS[name], len(STAGES), len(blocks)))
     parts = ["=== Stage %d: %s ===\n%s" % (i + 1, stage, block.rstrip()) for i, (stage, block) in enumerate(zip(STAGES, blocks))]
-    return ("Run the stage your task names: \"Check the intake package\" is stage 1, \"Check the briefing draft\" is stage 2, "
+    return ("Run the stage your task names: \"Check the intake package\" is stage 1, \"Check the report draft\" is stage 2, "
             "\"Check the legal reasoning\" is stage 3.\n\n" + "\n\n".join(parts))
 
 

@@ -1,3 +1,11 @@
+> **Historical record.** Part of the verification of the defects seen while building the graph (2026-12-26, commit
+> `84a726f`, "System graph: verification record of the 66 defects seen in the system"): "V3 result (2026-12-26)". It
+> describes HEAD `6231c76` and the working tree of that day. The verdicts were carried into
+> `sysgraph/process/defects/DEFECTS.md`, where every row has since been closed (Fixed, By design, Out of scope or
+> Owner decision; `sysgraph/process/LEDGER.md`, row "CAMPAIGN phase 1, round 4": "Every DEFECTS row carries its
+> closing", commit `fe4ac12`, 2026-12-27). Current instead: `sysgraph/process/defects/DEFECTS.md` and the code.
+> Historical record: do not cite as the current design.
+
 # V3 result (2026-12-26)
 
 Repository `C:\Coding\Projects\TUM\project_study\Asia-Tax-AI-Agent`, HEAD 6231c76 plus the working tree (AGENTS.md and README.md modified, `deploy_guide.en.md` staged as deleted). Read only; no program of the system was run.

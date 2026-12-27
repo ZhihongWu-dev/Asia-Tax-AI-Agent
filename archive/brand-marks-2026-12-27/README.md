@@ -1,3 +1,8 @@
+> **Historical record.** Two brand-mark SVG files that stopped being part of the UI on 2026-12-27 (moved here from
+> `apps/web/public/brand/` in commit `fe4ac12`). Current instead: the mark the UI draws inline, `BrandMark` in
+> `apps/web/src/components/Brand.tsx`. The SVG files are kept byte for byte, so this README carries their header.
+> Historical record: do not cite as the current design.
+
 # Archive: the two brand marks (removed from `apps/web/public/brand/` on 2026-12-27)
 
 These are the Taxrora "T" mark as stand-alone SVG files, 48 × 48. The files are byte for byte as they stood in

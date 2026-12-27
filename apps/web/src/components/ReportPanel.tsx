@@ -10,7 +10,7 @@ import ClauseDialog from "./ClauseDialog";
 import type { ReportBlock, ReportCard, ReportFlowStructure, ReportFigures, ReportSource, ReportState, ReportStep } from "../workspace";
 import "../report-panel.css";
 
-// Browse only: the client report block by block, as GET /api/cases/{id}/panel gives it. A block being written or updated
+// Browse only: the client report block by block, as GET /api/cases/{case_id}/panel gives it. A block being written or updated
 // arrives without content and shows a neutral placeholder.
 const STATE_LABEL: Record<ReportBlock["state"], string> = { final: "Final", review: "Being reviewed", writing: "Being written", updating: "Updating" };
 const blockTitle = (block: ReportBlock, t: (s: string) => string) => block.title || (block.id === "summary" ? t("Summary") : block.id);

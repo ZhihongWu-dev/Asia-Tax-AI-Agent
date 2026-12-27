@@ -8,7 +8,7 @@
 
 | 层 | 用什么 | 管什么 |
 |---|---|---|
-| 执行 | Claude Code | 跑 Agent：对话、工具、MCP、钩子 |
+| 执行 | 自 2026-11-07 起默认 Codex CLI（§14）；早先的路径用 Claude Code | 跑 Agent：对话、工具、MCP、钩子 |
 | 编排 | LangGraph | 定下一步：节点、分支、退回循环、停止 |
 | 事实 | 案卷文件 | 状态、产物、核对单 |
 
@@ -73,12 +73,12 @@
 | `delivered` | 成稿可交付 | 前台交给客户 |
 | `need_front` | 交接包或事实要改 | 前台读核对单，改交接包，必要时问客户，再 `run` |
 | `revision_limit` | 同一节点在一次 `run` 内已跑 6 次（2026-11-05 由 4 提高：试验中差一处措辞就停；超过由人恢复） | 人 |
-| `agent_failed` | 进程失败、超时、超轮次，或跑完文件没更新 | 人 |
+| `agent_failed` | 进程失败、超时、超轮次，或跑完文件没更新；程序步出错也算，带上它的说明（例如更早一轮的报告文件夹移不开时案卷服务的 `conflict`，见下文） | 人 |
 | `system_defect` | 本轮有未清除的 `affects_result` 缺陷 | 人，修好后 `orchestrate.py clear <case_id> <agent/B-n>`，再继续 |
 | `rate_limited` | 网关限流 | 人，额度恢复后再 `run` |
 | `busy` | 这个案卷已有 `run` 在跑 | 等它结束 |
 
-已登记 run_id 的一轮，退回前台意味着事实要改、结果要重算。这时前台调 `round_new` 开新一轮，走新的 run_id。`round_new` 的前提是：状态是 delivered，或报告阶段的核对单写着 `RETURN: front`。事实没变时优化层不会产出新 run_id，编排器按 `need_front` 停下。
+已登记 run_id 的一轮，退回前台意味着事实要改、结果要重算。这时前台调 `round_new` 开新一轮。`round_new` 的前提是：状态是 delivered，或报告阶段的核对单写着 `RETURN: front`。run_id 由输入和当天的代码决定，所以同一天同样的事实得到同一个 run_id。它是最近一次交付版本的 run（`agent/tools/impact.py` 的 `baseline`）时，编排器按 `no_change` 停下：那份报告仍然有效。它是更早一轮登记过、但不是那个版本的 run 时（未交付就退回的一轮，或一份更早的版本：同一个 run_id 意味着同样的输入，所以那份版本回答的正是这些事实，取代它的后来版本回答的才是别的事实），那一轮的报告文件夹移到 `report/<run_id>.round-<n>`（案卷服务的 `set_aside`，记在那一轮账本条目的 `report`），新一轮照常走：按 §9.5 与最近一次交付版本做影响判定，没有交付版本就写全文。Windows 不让文件夹移动时（里面有文件开着），案卷服务短暂重试后答 `conflict`，账本和文件夹都不变，编排器按 `agent_failed` 停下并带上这条说明（2026-12-27，缺陷 71）。同一轮里同一个 run_id 接着用本轮自己的报告。（2026-11-02 时任何更早一轮的 run_id 都让编排器按 `need_front` 停下；2026-11-04 到 2026-12-27 按 `no_change` 停下，可能在从未交付、或报告回答的是别的事实时告诉客户报告仍然有效：AU2 F2。）
 
 ## 3. CLI
 
@@ -130,8 +130,8 @@ claude -p "<task>" --agents .claude/agents.json --agent <name> --mcp-config .cla
 | 节点 | 任务 |
 |---|---|
 | `review_intake` | `Check the intake package of case <case_id>.` |
-| `analysis` | `Write the briefing draft for case <case_id>, run <run_id>.` |
-| `review_draft` | `Check the briefing draft of case <case_id>, run <run_id>.` |
+| `analysis` | `Write your three blocks of the client report for case <case_id>, run <run_id> with write_block: strategy (Part 1), plan (Part 7) and points (Appendix A). The program writes the other parts and renders the report from your blocks.` |
+| `review_draft` | `Check the report draft of case <case_id>, run <run_id>.` |
 
 再次运行时在后面加一句 `Revision <n>. Reason: <reason>`，reason 是核对单路径（`see <path>`）或自检问题列表。
 
@@ -159,6 +159,8 @@ claude -p "<task>" --agents .claude/agents.json --agent <name> --mcp-config .cla
 
 ## 6. 构建记录
 
+*按日期的记录；其中提到润色 Agent 或终审的地方已被取代：两者都于 2026-11-06 取消（§13）。*
+
 2026-11-01 建成：`orchestrate.py`；案卷服务的新状态、三段复核和 `RETURN` 校验；`make_agents.py` 生成 `.claude/agents.json`，前台不再有 `Agent` 工具，缺英文副本时直接报错；各 Agent 规范按新流程改写。`test_orchestrate.py` 用脚本扮演 Agent，真实走路由、状态和上限，并用真实子进程验证超时能结束整棵进程树。接线实测：分析、润色、复核各跑一次真实 `claude -p`，用各自模型和身份经 MCP 读到案卷状态。尚未用真实 Agent 跑完整流程；前台的交互入口没有实测。
 
 复核再核时，编排器把与上次核对内容的差异写进 `log/review_changes-<node>.md`，任务里要求只核改动和退回的条目；同一轮内有效，新一轮从头核。
@@ -177,14 +179,14 @@ claude -p "<task>" --agents .claude/agents.json --agent <name> --mcp-config .cla
 - 客户的每条消息由宿主逐字写进 `dialogue.md`，案卷服务拒绝前台写 client 条目：实跑中前台为了过检查，代客户写过一段"不知道"。
 - 网页模式用 `--append-system-prompt` 追加一段说明，替换前台第 4 步的 Bash：前台不自己跑 `orchestrate.py`，准备好后在回复末尾写 `[[START_RUN]]`。宿主去掉这个标记，再把编排器作为独立进程启动，所以服务重启或页面刷新都不中断运行。
 - 运行结束后：`delivered`、`need_front` 和 `no_change` 由宿主发一条 `[Host]` 消息给前台，前台用自己的话告诉客户，`delivered` 时宿主附上 PDF 下载链接；`rate_limited`、`agent_failed`、`revision_limit` 不调模型，宿主直接发固定文字。没有客户发言时最多自动重跑 3 次，到上限就停下并告诉客户，避免循环。
-- 进度从文件读，不从进程读。`GET /api/cases/{id}/run?after=<cursor>` 返回节点状态（`runs.jsonl`、`run.lock`、`round_current`）和各 Agent 事件流里新增的条目。修订时阶段回退，后面的节点回到待运行，并保留运行次数。
+- 进度从文件读，不从进程读。`GET /api/cases/{case_id}/run?after=<cursor>` 返回节点状态（`runs.jsonl`、`run.lock`、`round_current`）和各 Agent 事件流里新增的条目。修订时阶段回退，后面的节点回到待运行，并保留运行次数。
 - 一个案卷一次只归一方（2026-12-27，缺陷 68、69）：前台回合和运行不会同时占着一个案卷。宿主在同一把锁里检查并占用（前台回合用 `claim`，运行用 `start_run`），所以运行结束时起的转告回合和同时到达的客户消息不会都起回合；案卷被占时客户消息得到 409 `run_active`。
-- `POST /api/cases/{id}/run` 启动编排器、从当前状态继续，有运行或前台回合占着案卷时答 409 `run_active`；`POST /api/cases/{id}/run/stop` 结束整棵进程树并记一行 `stopped`；编排器还没写下 `run.lock` 时，宿主按自己启动的进程结束。前台回合进行中不给继续按钮。
+- `POST /api/cases/{case_id}/run` 启动编排器、从当前状态继续，有运行或前台回合占着案卷时答 409 `run_active`；`POST /api/cases/{case_id}/run/stop` 结束整棵进程树并记一行 `stopped`；编排器还没写下 `run.lock` 时，宿主按自己启动的进程结束。前台回合进行中不给继续按钮。
 - 客户停掉前台回复（或回合失败）：这条消息不进 `chat.json`，它带进案卷的单据退出案卷（移到 `intake/withdrawn/`，被它覆盖的同名单据恢复原样），页面把附件放回输入框。`dialogue.md` 里已逐字记下客户的话，所以下一个前台回合开头附一条 `[Host]` 说明：上一条已撤回、哪些单据退出了、那个回合写下的内容要对照现有单据复查。
-- 客户传错了单据：已发出的附件旁有"移出案卷"，`DELETE /api/cases/{id}/documents/{name}` 调案卷服务的 `remove_document`（运行中或前台回合中 409）。单据移到 `intake/withdrawn/` 留档，交接包算作改过，下一次运行从资料复核重新开始；`intake_check` 列出仍引用它的出处行，所以引用没改掉时运行停在 `need_front`。下一个前台回合（客户消息或运行结束的转告）开头附一条 `[Host]` 说明移出了哪份、哪些事实还引用它。客户在对话里说传错了时，前台自己调 `remove_document`。
+- 客户传错了单据：已发出的附件旁有"移出案卷"，`DELETE /api/cases/{case_id}/documents/{name}` 调案卷服务的 `remove_document`（运行中或前台回合中 409）。单据移到 `intake/withdrawn/` 留档，交接包算作改过，下一次运行从资料复核重新开始；`intake_check` 列出仍引用它的出处行，所以引用没改掉时运行停在 `need_front`。下一个前台回合（客户消息或运行结束的转告）开头附一条 `[Host]` 说明移出了哪份、哪些事实还引用它。客户在对话里说传错了时，前台自己调 `remove_document`。
 - 读日志时也要去掉密钥：事件流是运行中读的，`scrub` 要到节点结束才执行。
 
-限制：一条消息最多 30 个附件；单用户，没有登录；运行需要本机的 Claude Code、xelatex 和持久磁盘，不能放在无状态托管上。
+限制：一条消息最多 30 个附件；单用户，没有登录；运行需要本机的 Codex CLI（`TAX_HARNESS=claude` 时为 Claude Code，§14）、xelatex 和持久磁盘，不能放在无状态托管上。
 
 ## 9. 反馈、预览与改版（2026-11-02 设计，同日试验实现）
 
@@ -303,7 +305,7 @@ review_intake（轻 / 全）── run ── impact ──┬── none   ：�
 | 预览目录 | `intake/preview/<run_id>/`，不登记，不进 `report/`，不算“旧 run 的产物” |
 | 出处表 | 加一类条目 `kind: name`：`{where: "Plan A", ref: <结构签名>}`。预览卡和改版靠它沿用名字 |
 | 读白名单（`agent/tools/access.py`，读权限钩子、Codex 文件服务和 tax-read 都问它） | 分析在 `mode = revise` 时可读 `report/<baseline_run>/briefing.md`、`briefing.sources.json` 和 `briefing.polished.md`；其余旧 run 的读取照旧拒绝；底稿规则不变 |
-| 停止原因 | 加 `no_change`：停止说明写明报告为什么不变（事实或报告用到的东西自所指的 run 以来没变）；前台照此告诉客户 |
+| 停止原因 | 加 `no_change`：停止说明写明报告为什么不变（事实自最近一次交付版本的 run 以来没变，或报告用到的东西自那以来没变；写明那个 run）；前台照此告诉客户。只有最近一次交付版本有效，更早一轮的 run 不算（§2） |
 | 任务说明 | 改版时追加 `Mode: revise against run <baseline_run>; see report/<run_id>/impact.json` |
 
 ### 9.9 不变式与自检
@@ -405,7 +407,7 @@ review_draft 同时跑两个复核 agent：主复核（复核规范第二段）�
 | 环节 | 现在 |
 |---|---|
 | 图 | `review_intake → run → analysis → review_draft（+ review_legal）→ render → delivered`；`polish`、`review_final`、`review_final_legal` 节点取消，`LEGAL` 相应缩减 |
-| 分析 | 直接写交给客户的报告（规范 §3、§5 第 11 条）；写完自己调 `render_pdf`（分析身份可用）看页数 |
+| 分析 | 直接写交给客户的报告（规范 §3、§5 第 11 条）；写完自己调 `render_pdf`（到 2026-11-12 为止分析身份可用，§15）看页数 |
 | 自检 | `self_check` 先调 `autofix_draft`：指向 bug 或底稿文件的出处行由程序丢弃并记日志；`report_check(target=draft)` 加查流程图块、口语标签、优化层用语、长句、以及 PDF 是否最新和正文页数 |
 | 复核 | 草稿核对加第八类"客户可读"；法律线只有草稿一路；核对单通过记号 `DELIVERABLE`（旧的 `POLISHABLE` 仍按通过读） |
 | 照单改 | 核对单可带 ```replacements 块（`[{"old", "new"}]`）；`render` 节点先由程序 `apply_replacements` 改进草稿并重盖核对单时间，再排版；改不上的（原句找不到或不唯一）退回分析。两条复核线改同一处时先套法律复核线的，另一条的那处记“已被取代”，不算改不上、不退回（2026-11-11） |

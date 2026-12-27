@@ -69,3 +69,4 @@
 {"path": "sysgraph/tools/sg_map.py", "role": "code", "generated": false, "note": "MAP.md: the text the build writes beside STATUS.md"}
 {"path": "sysgraph/sysgraph_spec.md", "role": "spec", "generated": false, "note": "the durable spec of the graph and its tools (the master, English)"}
 {"path": "sysgraph/sysgraph_spec.zh.md", "role": "spec_translation", "generated": false, "note": "the Chinese translation of sysgraph_spec.md"}
+{"path": "sysgraph/README.md", "role": "doc", "generated": false, "note": "the folder's README (phase 2 of the campaign, N2): what each part of sysgraph/ is, how to ask and check, who runs the plain build"}

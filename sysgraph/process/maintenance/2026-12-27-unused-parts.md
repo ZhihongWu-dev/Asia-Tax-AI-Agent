@@ -1,3 +1,9 @@
+> **Historical record.** A maintenance brief of the supervisor to the block owners: "Maintenance brief, 2026-12-27:
+> unused parts removed, blocks A, L and R". The change it describes was committed in `cb9d112` (2026-12-27, "Remove
+> unused parts found through the system graph"); the brief describes the tree before that commit. Current instead: the
+> code and specs as committed, the curated rows under `sysgraph/blocks/`, and the maintenance procedure
+> `sysgraph/sysgraph_spec.md` §5. Historical record: do not cite as the current design.
+
 # Maintenance brief, 2026-12-27: unused parts removed, blocks A, L and R
 
 The supervisor removed code, outputs and spec text that nothing used (uncommitted, see `git diff` and `git status`). The

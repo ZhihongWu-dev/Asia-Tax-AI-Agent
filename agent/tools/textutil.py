@@ -1,6 +1,6 @@
 """Text helpers shared by the retrieval indexes (agent/retrieval_spec.md §4.1): language, retrieval units, FTS tokens,
-verbatim anchoring. Ported from the archived knowledge layer (archive/old-model-2026-10-31/official/tools/graph.py), where
-they were evaluated (round-I synthesis §4, §6)."""
+verbatim anchoring. Ported from the archived knowledge layer (archive/old-model-2026-10-31/official/tools/graph.py, not in
+this repository: it stays in the owner's earlier working copy), where they were evaluated (round-I synthesis §4, §6)."""
 import re
 
 CJK = re.compile(r"[㐀-鿿豈-﫿぀-ヿ]")       # Han, plus kana: Japanese is cut like Chinese

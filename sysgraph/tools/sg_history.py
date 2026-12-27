@@ -1,4 +1,4 @@
-"""History, dimension D8 (sysgraph/process/CHARTER.md §7): which files change together in git. One edge per pair of
+"""History, dimension D8 (sysgraph/sysgraph_spec.md §2.2): which files change together in git. One edge per pair of
 file nodes that at least MIN_COMMITS small commits changed together, stored once with src < dst. A commit that
 touches more than MAX_FILES file nodes says little about any pair, so it creates no pair (members of sets are not
 file nodes); attr `commits` then counts every commit that changed both files, the large ones included.

@@ -1,3 +1,12 @@
+> **Historical record (archive header, 2026-12-27).** The specification of the removed polish agent (Chinese
+> translation). It stopped being current on 2026-11-06 (`AGENTS.md`; `agent/orchestration_cli_spec.md` §13; commit
+> `6b07c54`, 2026-11-07). The superseded banner below is part of the archived text and is itself out of date in two
+> points: `write_polished` / `edit_polished` no longer exist in the case server (removed on 2026-12-27, commit
+> `9b33b6e`; `agent/tools/test_case_server.py` checks that no identity has them), and the spec files now lie in
+> `archive/polish-stage-2026-11-06/`, not in `agent/`. Current instead: `agent/analysis_agent_spec.md`,
+> `agent/review_agent_spec.md` and `agent/orchestration_cli_spec.md` §13. Historical record: do not cite as the
+> current design.
+
 # 润色 Agent 规范（最小集）
 
 > **已停用（2026-11-06）**：润色环节取消。分析 Agent 直接写交给客户的报告，可读性并入草稿复核，复核通过后由程序展开表格标记、排版出 PDF。本文只作历史记录；`write_polished` / `edit_polished` 仍留在案卷服务里供旧案卷读取。

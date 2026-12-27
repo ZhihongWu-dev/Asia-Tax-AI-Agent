@@ -79,7 +79,7 @@ export type SearchCandidate = {
   requested?: boolean;
 };
 export type SearchRow = { cand_id: string; branch_id: string; rank: number | null; dominated: number; per_100: number | null; amount: number | null };
-/** The optimizer's label-setting search, replayed by the search view (GET /api/cases/{id}/search). */
+/** The optimizer's label-setting search, replayed by the search view (GET /api/cases/{case_id}/search). */
 export type SearchState = {
   ready: boolean;
   run_id?: string;
@@ -99,7 +99,7 @@ export type SearchState = {
   amount?: number;
 };
 
-/** The client report shown block by block (GET /api/cases/{id}/panel, agent/tools/panel.py). */
+/** The client report shown block by block (GET /api/cases/{case_id}/panel, agent/tools/panel.py). */
 export type ReportFlowStructure = {
   title: string;
   chain: { name: string }[];

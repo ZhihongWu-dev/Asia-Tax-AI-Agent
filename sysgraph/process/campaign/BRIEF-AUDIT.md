@@ -1,3 +1,9 @@
+> **Historical record.** The supervisor's brief to the auditors of phase 1 of the campaign of 2026-12-27, written
+> against HEAD `5c94492`; phase 1 was audited and committed on 2026-12-27 (commit `fe4ac12`, "Campaign phase 1: fix
+> the open defects, enforce move preconditions, audited"; `sysgraph/process/LEDGER.md`, the rows "CAMPAIGN phase 1,
+> round 1" to "round 4"). Current instead: the contract `sysgraph/process/campaign/CAMPAIGN.md` (§8, §9 for phase 2)
+> and the closings in `sysgraph/process/defects/DEFECTS.md`. Historical record: do not cite as the current design.
+
 # Audit brief, campaign phase 1 (auditors AU1, AU2, AU3)
 
 Read `sysgraph/process/campaign/CAMPAIGN.md` to the end first: the supreme rules (§2) and hard limits (§3) bind you.

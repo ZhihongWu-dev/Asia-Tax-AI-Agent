@@ -1,3 +1,11 @@
+> **Historical record.** A report of round 1 of phase 1 of the campaign of 2026-12-27 (fixing the rows of
+> `sysgraph/process/defects/DEFECTS.md`): "Round 1, worker R (rule/, optimization/, validation/), 2026-12-27". It
+> describes the working tree of that day; phase 1 was audited and committed on 2026-12-27 (commit `fe4ac12`, "Campaign
+> phase 1: fix the open defects, enforce move preconditions, audited"; `sysgraph/process/LEDGER.md`, the rows
+> "CAMPAIGN phase 1, round 1" to "round 4"). Line numbers are those of the tree at the time of writing. Current
+> instead: the closing of each defect in `sysgraph/process/defects/DEFECTS.md`, the code and specs as committed, and
+> the contract `sysgraph/process/campaign/CAMPAIGN.md`. Historical record: do not cite as the current design.
+
 # Round 1, worker R (rule/, optimization/, validation/), 2026-12-27
 
 Items: 17 (rest), 19 and 64, 20, 21, 22, 35, 36, 48, 61, test-output hygiene of `check.py --tests`. Routed to me: defect 50 (R part), W's cut

@@ -60,7 +60,7 @@ The design follows the hybrid strategy of [R19]: what is always needed is prefet
 
 ## 4. Law library retrieval
 
-Revive the archived knowledge layer (`archive/old-model-2026-10-31/official/tools/graph.py`, `search.py`, `eval_search.py`, 1,428 lines in all) and move it onto database/. It already implements unit splitting, hierarchical headers, explicit reference edges, FTS5, BGE-M3 vectors, reciprocal rank fusion, language-balanced fusion, personalized-PageRank expansion, three-valued validity and quote anchoring, and was evaluated on this project's golden standard (round-I synthesis §4, §6). This section records only what is kept, adjusted and added.
+Revive the archived knowledge layer (`archive/old-model-2026-10-31/official/tools/graph.py`, `search.py`, `eval_search.py`, 1,428 lines in all; that archive is not in this repository, it stays in the owner's earlier working copy) and move it onto database/. It already implements unit splitting, hierarchical headers, explicit reference edges, FTS5, BGE-M3 vectors, reciprocal rank fusion, language-balanced fusion, personalized-PageRank expansion, three-valued validity and quote anchoring, and was evaluated on this project's golden standard (round-I synthesis §4, §6). This section records only what is kept, adjusted and added.
 
 ### 4.1 Units and context
 
@@ -294,7 +294,7 @@ No conflict found. Two boundaries for the user to confirm are §15 items 2 and 3
 
 ## 17. Literature
 
-The 21 papers of round I (I1 to I22, archived under `archive/old-model-2026-10-31/literature/notes/`, synthesis in `I_综合.md`) remain the basis of the law-library part and are not repeated. Below are the sources consulted on 2026-11-03, each with the finding used and where; figures marked "second-hand" come from others' reports and were not checked against the original.
+The 21 papers of round I (I1 to I22, archived under `archive/old-model-2026-10-31/literature/notes/`, synthesis in `I_综合.md`; that archive is not in this repository, it stays in the owner's earlier working copy) remain the basis of the law-library part and are not repeated. Below are the sources consulted on 2026-11-03, each with the finding used and where; figures marked "second-hand" come from others' reports and were not checked against the original.
 
 | Id | Source | Finding | Use |
 |---|---|---|---|

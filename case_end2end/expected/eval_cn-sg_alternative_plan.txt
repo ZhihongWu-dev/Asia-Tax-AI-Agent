@@ -12,11 +12,11 @@ cn|company|outbound_wht|sg  status=U  floor=5  ceiling=10  kind=statutory
    floor    cn-sg.outbound_wht.cap_10, cn-sg.outbound_wht.cap_5, cn.outbound_wht.statutory
    ceiling  cn.outbound_wht.statutory
    cond     cn.outbound_wht.statutory                T 
-   cond     cn-sg.outbound_wht.cap_5                 U DISCRETION:bo
-   cond     cn-sg.outbound_wht.cap_10                U DISCRETION:bo
-   pending  cn-sg.outbound_wht.cap_5 -> DISCRETION:bo; cn-sg.anti_abuse.ppt -> DISCRETION:ppt
-   cite     cn.law.eit#3, cn.law.eit#4, cn.reg.eit#91, cn.sta.2018-09#i2, cn.sta.2018-09#i3, cn.sta.2018-09#i4, treaty.cn-sg.2007.mli.en#10.2
-   decision D-cn-5
+   cond     cn-sg.outbound_wht.cap_5                 U DISCRETION:bo DISCRETION:parent_bo MISSING:owner_safe_harbour MISSING:parent_holding_months MISSING:parent_holding_pct MISSING:parent_jur
+   cond     cn-sg.outbound_wht.cap_10                U DISCRETION:bo DISCRETION:parent_bo MISSING:owner_safe_harbour MISSING:parent_holding_months MISSING:parent_holding_pct MISSING:parent_jur
+   pending  cn-sg.outbound_wht.cap_5 -> DISCRETION:bo,DISCRETION:parent_bo,MISSING:owner_safe_harbour,MISSING:parent_holding_months,MISSING:parent_holding_pct,MISSING:parent_jur; cn-sg.anti_abuse.ppt -> DISCRETION:ppt
+   cite     cn.law.eit#3, cn.law.eit#4, cn.reg.eit#91, cn.sta.2009-81#i3, cn.sta.2018-09#i2, cn.sta.2018-09#i3, cn.sta.2018-09#i4, treaty.cn-sg.2007.mli.en#10.2
+   decision D-cn-5, D-cn-8
 cn|company|anti_abuse|sg  status=U  floor=no  ceiling=yes  kind=conditional
    floor    -
    ceiling  cn-sg.anti_abuse.ppt
@@ -25,13 +25,13 @@ cn|company|anti_abuse|sg  status=U  floor=no  ceiling=yes  kind=conditional
    pending  cn-sg.anti_abuse.ppt -> DISCRETION:ppt
    cite     treaty.cn-sg.2007.mli.en#27.mli7
 sg|company|inbound|cn  status=T  floor=0  ceiling=0  kind=conditional
-   floor    sg.inbound.credit, sg.inbound.exemption
+   floor    sg.inbound.credit
    ceiling  sg.inbound.credit, sg.inbound.exemption, sg.inbound.taxable
    cond     sg.inbound.taxable                       U PLAN:received_in_jurisdiction
    cond     sg.inbound.exemption                     T 
    cond     sg.inbound.credit                        T 
-   cite     sg.ita1947#s10, sg.ita1947#s13, sg.ita1947#s50A
-   decision D-sg-1
+   cite     sg.iras.etax.fsi#para8.2, sg.ita1947#s10, sg.ita1947#s13, sg.ita1947#s50A
+   decision D-sg-1, D-sg-3, D-sg-6
 sg|company|anti_abuse|cn  status=T  floor=no  ceiling=no  kind=none
    floor    -
    ceiling  -

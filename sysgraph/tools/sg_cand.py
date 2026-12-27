@@ -1,4 +1,4 @@
-"""The candidate lists (sysgraph/process/CHARTER.md §7): what the program sees in the code that a curated node or
+"""The candidate lists (sysgraph/sysgraph_spec.md §5.5): what the program sees in the code that a curated node or
 edge of the owning block should account for. Every candidate has a stable key. It is open until the sources account
 for it by the rule of its list (ACCOUNT below) or the dismissed.jsonl of its block names the key with a reason.
 

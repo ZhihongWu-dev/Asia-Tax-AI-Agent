@@ -1,4 +1,4 @@
-"""Ask the system graph (sysgraph/process/CHARTER.md §6). Reads the snapshot the last full build wrote into
+"""Ask the system graph (sysgraph/sysgraph_spec.md §3.3). Reads the snapshot the last full build wrote into
 sysgraph/out, or the one a test build wrote elsewhere (build.py --out DIR, then --snapshot DIR here).
 
   python sysgraph/tools/query.py brief <path|id> [--all]
@@ -26,7 +26,7 @@ brief says first when the owner no longer maintains the node (schema/scope.csv):
 binds it, a container of it or a section around it. A house rule so bound is shown as no longer in force, and every
 other edge whose other end lies in such a part is marked.
 
-The rules of containers are those of sg_walk.py (§4.1 of the charter): an edge on a folder applies to what is inside; a
+The rules of containers are those of sg_walk.py (sysgraph/sysgraph_spec.md §4.3): an edge on a folder applies to what is inside; a
 generates or writes edge on a folder stands for a node inside only when the node has no such edge of its own and no
 folder between has one (the nearest producer): brief lists the producing edges of the other folders around a node
 apart, impact names such a folder with the number of nodes its edge does not stand for. A reads or writes edge at a
@@ -47,6 +47,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True               # the tools leave nothing beside themselves, whoever runs them
 
+import sg_base
 import sg_scope
 from sg_base import BLOCK_IDS, OUT, OUTSIDE, Schema, edge_name, glob_re, is_group, owing, read_csv, run_main
 from sg_walk import HELD, PRODUCING, Walk
@@ -232,7 +233,7 @@ def home_of(g: Snapshot, nid):
 
 
 def mirrored(e):
-    """What a mirrors edge says is mirrored: its attribute `what`, else its note (§7 of the charter), a long note cut."""
+    """What a mirrors edge says is mirrored: its attribute `what`, else its note (sysgraph/process/CHARTER.md §7), a long note cut."""
     if e["type"] != "mirrors":
         return ""
     what = attrs_of(e).get("what") or (e["note"] if e["status"] != "unverified" else "")
@@ -619,6 +620,7 @@ def sample(g: Snapshot, a):
 
 
 def candidates(g: Snapshot, a):
+    stale_note(g, "candidates.csv", "candidates opened or settled", ("--block %s " % a.block if a.block else "") + "--candidates", code=True)
     rows = [c for c in g.table("candidates.csv") if (not a.block or c["block"] == a.block) and (not a.open or c["state"] == "open")
             and (not a.list or c["list"] == a.list)]
     count = collections.Counter((c["list"], c["state"]) for c in rows)
@@ -636,6 +638,7 @@ def cut(g: Snapshot, a):
     cuts = g.table("cut.csv")
     if cuts and "sig" not in cuts[0]:
         sys.exit("the snapshot in %s was written before signatures were bound to a sig (its cut.csv has no such column): it has to be built anew" % g.dir)
+    stale_note(g, "cut.csv", "signatures added, removed or gone stale", "--block %s --cut" % a.block)
     rows = [c for c in cuts if c["state"] == "unsigned" and a.block in owing(c)]
     by_name = {edge_name(e["src"], e["type"], e["dst"]): e for e in g.edges}
     if a.jsonl:
@@ -649,6 +652,35 @@ def cut(g: Snapshot, a):
     for c in cuts:
         if c["state"] == "disputed" and (c["writer"] == a.block or a.block in c["signers"]):
             print("  DISPUTED %s (%s)" % (c["edge"], c["detail"]))
+
+
+def stale_note(g: Snapshot, table, what, check, code=False):
+    """On stderr, so that the rows on stdout stay clean: the list comes from a snapshot older than a source it depends
+    on, and the published snapshot is rebuilt only by the supervisor's plain build."""
+    newer = outdated(g, table, code)
+    if newer:
+        print("note: %s was written before %s changed: %s since then are not in this list. The current list: python "
+              "sysgraph/tools/build.py --check %s, or build.py --out DIR and this query with --snapshot DIR"
+              % (shown_path(g.dir), newer, what, check), file=sys.stderr)
+
+
+def outdated(g: Snapshot, table, code=False):
+    """The newest file changed after the snapshot's table was written, or None: the source files of the blocks and the
+    schema tables, and with code every file of the universe but the build's own outputs (a change of code opens or
+    settles candidates)."""
+    if not (g.dir / table).is_file():
+        return None
+    made = (g.dir / table).stat().st_mtime
+    paths = sorted(sg_base.BLOCKS.glob("*/*.jsonl")) + sorted(sg_base.SCHEMA.glob("*.csv"))
+    if code:
+        listed = sg_base.git("ls-files", "-z", "-c", "-o", "--exclude-standard").split("\0")
+        paths += [sg_base.ROOT / p for p in listed if p and not p.startswith(OUTSIDE) and p not in sg_base.OWN_OUTPUTS]
+    newer = [(p.stat().st_mtime, p) for p in paths if p.is_file() and p.stat().st_mtime > made]
+    return shown_path(max(newer)[1]) if newer else None
+
+
+def shown_path(p):
+    return p.relative_to(sg_base.ROOT).as_posix() if p.is_relative_to(sg_base.ROOT) else p.as_posix()
 
 
 def stats(g: Snapshot, a):

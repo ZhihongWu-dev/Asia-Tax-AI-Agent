@@ -1,3 +1,11 @@
+> **Historical record.** A working paper of the system graph's construction, the fixes after the audit of round 2:
+> "Block L, after the audit of round 2: fixes". It records the state of the graph and the repository on 2026-12-25,
+> the day it was written; the construction closed on 2026-12-25 (`sysgraph/process/LEDGER.md`, section Rounds, the row
+> "4 | MINORS": "Construction of round 1 closed."). Line numbers, counts and hashes in it are those of that day.
+> Current instead: the graph as the build makes it from the working tree (`sysgraph/STATUS.md`, `sysgraph/MAP.md`,
+> `python sysgraph/tools/query.py`), its specification `sysgraph/sysgraph_spec.md` and the block notes
+> `sysgraph/blocks/<B>/NOTES.md`. Historical record: do not cite as the current design.
+
 # Block L, after the audit of round 2: fixes
 
 Builder L, 2026-12-25. Log: `process/round-2/fix/L.jsonl` (3 rows). Sources changed: `blocks/L/edges.jsonl` (884 → 888 rows) and `blocks/L/NOTES.md` (lines 23, 32, 37).

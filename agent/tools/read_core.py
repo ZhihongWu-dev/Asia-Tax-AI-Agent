@@ -101,6 +101,13 @@ class Reader:
         self._case = {}
         self._rules = None
 
+    def close(self):
+        """Close the sqlite files this reader opened, so a short-lived reader does not hold them until it is collected."""
+        for con in [self._law, *self._prod.values(), *(held[0] for held in self._case.values())]:
+            if con is not None:
+                con.close()
+        self._law, self._prod, self._case = None, {}, {}
+
     # ------------------------------------------------------------ plumbing
     def tick(self, tool, args, out):
         self.calls += 1

@@ -1,12 +1,12 @@
 # 数据库 MCP 规范（tax-db，最小集）
 
-2026-11-01。四个 MCP 服务之一（另三个：`rule/rule_mcp_spec.md`、`optimization/optimization_mcp_spec.md`、`agent/case_mcp_spec.md`）。本文只定 `tax-db`：库的只读查询。库的表、采集、验收见 `database_spec.en.md`；本文件和 `tools/mcp_server.py` 由采集方按 `database_spec.en.md` §4.9 的规矩维护。
+2026-11-01。`.mcp.json` 里的 MCP 服务之一；2026-11-03 加入检索服务 `tax-read` 后共五个（另四个：`rule/rule_mcp_spec.md`、`optimization/optimization_mcp_spec.md`、`agent/case_mcp_spec.md`，以及定 `tax-read` 的 `agent/retrieval_spec.md` §10）。本文只定 `tax-db`：库的只读查询。库的表、采集、验收见 `database_spec.en.md`；本文件和 `tools/mcp_server.py` 由采集方按 `database_spec.en.md` §4.9 的规矩维护。
 
 **语言**：本文是英文主文本 `database/database_mcp_spec.en.md` 的中文译本；两者不一致时以英文版为准（2026-11-20 起），先改英文版，再同步改本译本。AI 写进文件的一切自写文字用英文——代码、注释、工具说明、prompt（系统实际递交的是英文副本里的那段）、底稿、核对单、handoff、bug 反馈、日志、产物字段；原件、条文、引文、客户原话保持原文，不翻译。唯一例外是给客户看的文字（对客户的回话、briefing）跟客户的语言。核对单的总判断用英文记号：交接包 `RUNNABLE` / `REVISE`，报告 `DELIVERABLE` / `REVISE`（服务也接受原来的中文记号）。
 
 ## 1. 定位
 
-只读。读 doc、clause、param、treaty、jurisdiction、superseded、decision、blocked 八张表和 STATUS.md，不走 build / fetch / upload。Agent 要的是三件事：按词找条文、按 cite_id 取原句、按 param_id 取数和出处；其余工具都是围着这三件事的辅助（文档元数据、协定、币种、参数历史、口径、取不到的原文、库版本）。
+只读。读 doc、clause、param、treaty、jurisdiction、superseded、decision、blocked 八张表和 STATUS.md，不走 build / fetch / upload。调用方要的是三件事：按词找条文、按 cite_id 取原句、按 param_id 取数和出处；其余工具都是围着这三件事的辅助（文档元数据、协定、币种、参数历史、口径、取不到的原文、库版本）。
 
 Agent 发现库里缺的或过时的法规不经这里，走案卷服务的 `to_collect_append`，由采集方处理；库仍只收官方原文、过验收。
 
@@ -14,7 +14,7 @@ Agent 发现库里缺的或过时的法规不经这里，走案卷服务的 `to_
 
 | 工具 | 参数 → 返回 |
 |---|---|
-| `find` | words[], jur?, doc?, max → 命中条文列表（cite_id、doc_id、label、含词句子、matched）：含词多的在前，再按 BM25；一个词查不到时拆成更短的词并列在 relaxed；每次查询（词、过滤条件、命中数、relaxed 的词）在该文件夹存在时追加到 `cases/_log/find.jsonl` |
+| `find` | words[], jur?, doc?, max → 命中条文列表（cite_id、doc_id、label、含词句子、matched）：含词多的在前，再按 BM25；一个词查不到时拆成更短的词并列在 relaxed；每次查询在该文件夹存在时追加到 `cases/_log/find.jsonl`，一行 `{time, words, jur, doc, total, relaxed}`（UTC 时间、词、过滤条件、命中数、relaxed 的词） |
 | `clause` | cite_id, offset?, max_chars? → 条文全文（clause.csv 的 text，长条文按 offset / max_chars 分段取）、doc_id、label、文档生效区间、前后各一条的 cite_id |
 | `doc` | doc_id → doc.csv 整行：标题、法域、类型、类别、来源 URL、原件路径、语言、生效区间、note |
 | `param` | param_id → param.csv 整行：值、单位、quote、cite_id、生效区间、note、changed_on、superseded_by |
@@ -29,7 +29,7 @@ Agent 发现库里缺的或过时的法规不经这里，走案卷服务的 `to_
 
 返回里的 quote、text 一律原文逐字，不翻译、不改写、不截断（`clause` 的分段除外，分段返回带 `total_chars` 与 `offset`）。
 
-## 3. 约定（四个服务一致）
+## 3. 约定（四份 MCP 规范的服务一致）
 
 - Python `mcp` 包的 `MCPServer`（2.x，`mcp.server.mcpserver`），stdio 传输；直接读 csv，不起子进程。
 - `--root`（database/）在服务配置里定死，Agent 不传。

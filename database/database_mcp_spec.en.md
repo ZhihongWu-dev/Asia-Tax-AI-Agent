@@ -2,13 +2,13 @@
 
 This English text is the master (since 2026-11-20); `database/数据库MCP规范.md` is its Chinese translation. When the two differ, this version prevails.
 
-2026-11-01. One of four MCP services (the other three: `rule/rule_mcp_spec.md`, `optimization/optimization_mcp_spec.md`, `agent/case_mcp_spec.md`). This document defines only `tax-db`: read-only queries of the library. The library's tables, collection and acceptance are in `database_spec.en.md`; this file and `tools/mcp_server.py` are maintained by the collectors under the rules of `database_spec.en.md` §4.9.
+2026-11-01. One of the MCP services of `.mcp.json`, five since the retrieval service `tax-read` was added on 2026-11-03 (the other four: `rule/rule_mcp_spec.md`, `optimization/optimization_mcp_spec.md`, `agent/case_mcp_spec.md`, and `agent/retrieval_spec.md` §10 for `tax-read`). This document defines only `tax-db`: read-only queries of the library. The library's tables, collection and acceptance are in `database_spec.en.md`; this file and `tools/mcp_server.py` are maintained by the collectors under the rules of `database_spec.en.md` §4.9.
 
 **Language**: this English text is the master (since 2026-11-20) and `database/数据库MCP规范.md` its Chinese translation; when the two differ this version prevails, and the translation is updated in the same change. Everything the AI writes into files in its own words is in English — code, comments, tool descriptions, prompts (what the system actually submits is the passage in the English copy), working papers, checklists, handoff, bug reports, logs, product fields; originals, clauses, quotations and the client's own words stay in their original language and are not translated. The only exception is text shown to the client (replies to the client, the briefing), which follows the client's language. The overall verdict of a checklist uses English tokens: intake package `RUNNABLE` / `REVISE`, report `DELIVERABLE` / `REVISE` (the service also accepts the original Chinese tokens).
 
 ## 1. Positioning
 
-Read-only. It reads the eight tables doc, clause, param, treaty, jurisdiction, superseded, decision, blocked and STATUS.md, and does not go through build / fetch / upload. Agents want three things: find clauses by word, fetch the original sentence by cite_id, fetch the value and its source by param_id; the remaining tools are auxiliaries around these three (document metadata, treaties, currencies, parameter history, library-level readings, originals that could not be obtained, library version).
+Read-only. It reads the eight tables doc, clause, param, treaty, jurisdiction, superseded, decision, blocked and STATUS.md, and does not go through build / fetch / upload. A caller needs three things: find clauses by word, fetch the original sentence by cite_id, fetch the value and its source by param_id; the remaining tools are auxiliaries around these three (document metadata, treaties, currencies, parameter history, library-level readings, originals that could not be obtained, library version).
 
 When an agent finds a law missing from the library or outdated, that does not go through here; it goes through the case service's `to_collect_append` and is handled by the collectors; the library still takes only official originals that have passed acceptance.
 
@@ -16,7 +16,7 @@ When an agent finds a law missing from the library or outdated, that does not go
 
 | Tool | Parameters → returns |
 |---|---|
-| `find` | words[], jur?, doc?, max → list of matching clauses (cite_id, doc_id, label, the sentence containing the word, matched): most of the words first, then by BM25; a word that finds nothing is split into shorter words and listed under relaxed; each query (words, filters, number of hits, relaxed words) is appended to `cases/_log/find.jsonl` when that folder exists |
+| `find` | words[], jur?, doc?, max → list of matching clauses (cite_id, doc_id, label, the sentence containing the word, matched): most of the words first, then by BM25; a word that finds nothing is split into shorter words and listed under relaxed; each query is appended to `cases/_log/find.jsonl` when that folder exists, one row `{time, words, jur, doc, total, relaxed}` (UTC time, the words, the filters, the number of hits, the relaxed words) |
 | `clause` | cite_id, offset?, max_chars? → the full clause text (the text of clause.csv; long clauses are fetched in segments by offset / max_chars), doc_id, label, the document's validity interval, the cite_ids of the preceding and following clause |
 | `doc` | doc_id → the whole row of doc.csv: title, jurisdiction, type, category, source URL, original file path, language, validity interval, note |
 | `param` | param_id → the whole row of param.csv: value, unit, quote, cite_id, validity interval, note, changed_on, superseded_by |
@@ -31,7 +31,7 @@ When an agent finds a law missing from the library or outdated, that does not go
 
 quote and text in the returns are always the original, word for word, not translated, not rewritten, not truncated (except for `clause`'s segmentation; a segmented return carries `total_chars` and `offset`).
 
-## 3. Conventions (shared by the four services)
+## 3. Conventions (shared by the services of the four MCP specs)
 
 - `MCPServer` of the Python `mcp` package (2.x, `mcp.server.mcpserver`), stdio transport; reads the csv directly, starts no subprocess.
 - `--root` (database/) is fixed in the service configuration; agents do not pass it.

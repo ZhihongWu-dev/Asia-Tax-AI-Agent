@@ -1,6 +1,6 @@
-"""Self-test of the system-graph tools (sysgraph/process/CHARTER.md §6, gate G1 of §9): every check of the build is
-made to fail once, and what the walks, the scope marks and the candidate rules promise is tried on files and rows the
-test controls.
+"""Self-test of the system-graph tools (sysgraph/sysgraph_spec.md §3.2; gate G1 of sysgraph/process/CHARTER.md §9):
+every check of the build is made to fail once, and what the walks, the scope marks and the candidate rules promise
+is tried on files and rows the test controls.
 
   python sysgraph/tools/selftest.py [--scratch DIR] [--quiet]
 
@@ -23,6 +23,7 @@ import copy
 import csv
 import io
 import json
+import os
 import random
 import re
 import shutil
@@ -1084,7 +1085,7 @@ def defect_cases(run: Run, g: sg_base.Graph, walk: Walk):
 
 
 def map_cases(run: Run, g: sg_base.Graph, s, folder):
-    """MAP.md (sysgraph/process/CHARTER.md §6, G10): written beside STATUS.md, at most LIMIT lines, the longest list shortened first; the
+    """MAP.md (sysgraph/sysgraph_spec.md §3.4): written beside STATUS.md, at most LIMIT lines, the longest list shortened first; the
     invocations of its question table stand in both languages of the spec."""
     lines = (folder / "MAP.md").read_text(encoding="utf-8").splitlines() if (folder / "MAP.md").is_file() else []
     run.case("G10 MAP.md is written beside STATUS.md, within its limit, with one row per question type",
@@ -1132,6 +1133,7 @@ def query_cases(run: Run, w: World, g: sg_base.Graph, folder):
         run.case("S41 the prompt flows into the agent", "flow walk of 1 steps" in ask("path", "file:" + spec, "agent:selftest", flow=True))
         run.case("S41 and the agent not into its prompt", "no flow walk" in ask("path", "agent:selftest", "file:" + spec, flow=True))
         amended_queries(run, ask, spec, tool, helper)
+        cut_queries(run, snap, g, folder)
         producer_queries(run, snap, ask, tool, helper)
         closing_queries(run, snap, ask, tool, helper)
         named_cases(run, snap, ask)
@@ -1145,6 +1147,48 @@ def query_cases(run: Run, w: World, g: sg_base.Graph, folder):
         run.case("S47 brief shows a pattern inside its directory", "inside: dir:%s <" % HOME in ask("brief", "pat:%sout/<id>.dat" % HOME))
         runs, failed = smoke(snap)
         run.case("smoke: %d runs of the eight commands of query.py on a seeded sample of nodes of every kind, none raises" % runs, not failed, "; ".join(failed)[:400])
+
+
+def cut_queries(run: Run, snap: query.Snapshot, g: sg_base.Graph, folder):
+    """query.py cut: a stale signature is owed again, with the edge's present sig; a snapshot older than the blocks'
+    sources says so on stderr, and only there, so that the --jsonl rows stay clean. query.py candidates: the same note
+    (query.stale_note), pointing to build.py --check --candidates."""
+    name = edge_name("file:" + ghost("ghost_tool", "py"), "writes", "file:%sfar.dat" % FAR)
+    now = next((c["sig"] for c in g.cut if c["edge"] == name), "")
+
+    def told(command="cut", **flags):
+        err = io.StringIO()
+        out = asked(snap, command, block="W", err=err, **flags)
+        return out, err.getvalue()
+    out, err = told()
+    line = next((x for x in out.splitlines() if "sig=%s " % now in x), "")
+    run.case("cut lists a signature given before the edge changed as owed by its signer, with the present sig and 'sign anew'",
+             bool(now) and "sign anew" in line and not err, out[:400] + err[:200])
+    rows = [json.loads(x) for x in told(jsonl=True)[0].splitlines()]
+    run.case("cut --jsonl gives the row to sign anew for a stale signature, with the present sig",
+             {"edge": name, "sig": now, "verdict": "", "reason": ""} in rows, str(rows)[:400])
+    made = folder / "cut.csv"
+    then = made.stat()
+    os.utime(made, (0, 0))                                   # the snapshot now predates every source of the blocks
+    try:
+        out, err = told()
+        rows = told(jsonl=True)
+    finally:
+        os.utime(made, ns=(then.st_atime_ns, then.st_mtime_ns))
+    run.case("cut on a snapshot older than a source of the blocks names it on stderr and points to build.py --check --cut",
+             err.startswith("note: ") and "build.py --check --block W --cut" in err and "sysgraph/blocks/" not in out, err[:300])
+    run.case("cut --jsonl on such a snapshot keeps stdout to the rows", all(x.startswith("{") for x in rows[0].splitlines()) and rows[1].startswith("note: "),
+             rows[0][:200] + rows[1][:200])
+    made = folder / "candidates.csv"
+    then = made.stat()
+    os.utime(made, (0, 0))                                   # the snapshot's candidate list predates every source
+    try:
+        out, err = told("candidates", open=True)
+    finally:
+        os.utime(made, ns=(then.st_atime_ns, then.st_mtime_ns))
+    run.case("candidates on a snapshot older than a source names it on stderr and points to build.py --check --candidates; stdout is the list",
+             err.startswith("note: ") and "candidates opened or settled" in err and "build.py --check --block W --candidates" in err
+             and re.match(r"\d+ candidates: ", out) is not None, err[:300] + out[:200])
 
 
 def amended_queries(run: Run, ask, spec, tool, helper):
@@ -1309,13 +1353,13 @@ def named_cases(run: Run, snap: query.Snapshot, ask):
         run.skip(name, gone)
 
 
-def asked(snap: query.Snapshot, command, *args, **flags):
-    """What one command of query.py prints for the snapshot."""
+def asked(snap: query.Snapshot, command, *args, err=None, **flags):
+    """What one command of query.py prints for the snapshot; what it says on stderr goes into err, or nowhere."""
     a = argparse.Namespace(**dict(dict.fromkeys(("snapshot", "dims", "depth", "kinds", "type", "block", "source", "list")), up=False, flow=False, carry=False,
                                   incoming=False, outgoing=False, n=20, seed=0, what="edges", spread=False, open=False, jsonl=False, all=False), args=list(args))
     vars(a).update(flags)
     out = io.StringIO()
-    with contextlib.redirect_stdout(out):
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO() if err is None else err):
         getattr(query, command)(snap, a)
     return out.getvalue()
 

@@ -1,3 +1,11 @@
+> **Historical record.** A working paper of the system graph's construction, the audit of round 4: "The audit of round
+> 4: the supervisor's brief to the three auditors (2026-12-25)". It records the state of the graph and the repository
+> on 2026-12-25, the day it was written; the construction closed on 2026-12-25 (`sysgraph/process/LEDGER.md`, section
+> Rounds, the row "4 | MINORS": "Construction of round 1 closed."). Line numbers, counts and hashes in it are those of
+> that day. Current instead: the graph as the build makes it from the working tree (`sysgraph/STATUS.md`,
+> `sysgraph/MAP.md`, `python sysgraph/tools/query.py`), its specification `sysgraph/sysgraph_spec.md` and the block
+> notes `sysgraph/blocks/<B>/NOTES.md`. Historical record: do not cite as the current design.
+
 # The audit of round 4: the supervisor's brief to the three auditors (2026-12-25)
 
 Round 3 (`process/round-3/audit/<X>.md`, `<X>.jsonl`): AF PASS (1 minor), AC PASS (2 minors), AS FAIL (1 major,

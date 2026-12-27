@@ -11,12 +11,13 @@ export const STEP_LABEL: Record<string, string> = {
   intake: "Intake",
   review_intake: "Intake review",
   run: "Optimizer run",
-  analysis: "Briefing draft",
+  analysis: "Report draft",
   review_draft: "Draft review",
   render: "Typeset PDF",
+  review_legal: "Legal-reasoning review",
+  // Removed on 2026-11-06; kept because old cases' run logs still name them, shown as conversation blocks (Conversation.tsx).
   polish: "Polish and PDF",
   review_final: "Final check",
-  review_legal: "Legal-reasoning review",
   review_final_legal: "Final legal-reasoning check",
   "front-relay": "Reporting back",
 };
@@ -25,12 +26,14 @@ export const AGENT_LABEL: Record<string, string> = {
   review: "Review agent",
   analysis: "Analysis agent",
   program: "Optimizer",
+  polish: "Polish agent",   // only in logs from before 2026-11-06 (apps/api/server.py OLD_NODE_AGENT)
 };
 export const PROGRAM_LABEL: Record<string, string> = { run: "Optimizer", render: "Typesetter" };
 export const whoRuns = (step: RunStep) => step.agent === "program" ? PROGRAM_LABEL[step.id] ?? AGENT_LABEL.program : AGENT_LABEL[step.agent];
 const STOP_NOTE: Record<string, string> = {
   delivered: "The report has been delivered.",
   need_front: "More information is needed. Please reply in the chat.",
+  no_change: "Nothing the report uses has changed, so the delivered report stands.",
   rate_limited: "The model usage limit was reached. Resume once it resets; finished steps are kept.",
   agent_failed: "The run stopped on a system error. Finished steps are kept.",
   revision_limit: "The revision limit was reached.",
@@ -103,7 +106,7 @@ export default function RunPanel({ caseId, run, onResume, onHalt, onClose, onRep
   const waiting = run.stop?.stop === "need_front";
   const headline = current ? t(STEP_LABEL[current.id]) : finished ? t("Delivered") : run.active ? t("Starting…")
     : waiting ? t("Waiting for you") : run.can_resume ? t("Paused") : t("Not running");
-  const problem = run.stop && run.stop.stop !== "delivered" && run.stop.stop !== "need_front";
+  const problem = run.stop && !["delivered", "need_front", "no_change"].includes(run.stop.stop);
   return (
     <aside className="run-panel" aria-label={t("Progress", "run panel")}>
       <header className="run-head">

@@ -14,7 +14,8 @@ to call a tool means an actual MCP tool invocation, never tool syntax in prose.
 Read images with tax-files.read_image where your role permits. There is no shell.
 The host starts the orchestrator. Front returns [[START_RUN]] when intake is ready;
 it must not launch or imitate an optimizer or orchestration command itself.
-Do not use built-in subagents; the host gives each node a fresh isolated CLI session.
+Do not use built-in subagents. The host runs each node in its own isolated CLI session: within a round it resumes
+that node's session (a revision of the analysis forks its first session), and a new round or run starts a new one.
 AI-authored working papers, reports and logs are English; client replies follow
 the client's language. Quotes retain their original language.
 """

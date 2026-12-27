@@ -221,8 +221,10 @@ python sysgraph/tools/query.py stats
 - `path`：节点之间如何相关（§4.2）。
 - `neighbors`：一个节点上的边，按类型和方向。
 - `sample`：带种子、可复现的边、文件角色或驳回项的抽样；`--spread` 轮流取每个在用的块和类型。
-- `candidates`：候选项清单及其状态。`cut`：块 B 仍需会签的跨块边，每条带其 `sig`（`--jsonl`：`countersign.jsonl` 的行，
-  verdict 和 reason 留空）。`stats`：快照的计数、汇总行和哈希、范围规则。
+- `candidates`：候选项清单及其状态。`cut`：块 B 仍需会签的跨块边，每条带其 `sig`，其中包括陈旧的会签（`--jsonl`：
+  `countersign.jsonl` 的行，verdict 和 reason 留空）。快照写出之后若有块的源文件或 schema 表改过，`cut` 和 `candidates`
+  在 stderr 上说明，并给出能得到当前清单的 `build.py --check`（§5.5）；对 `candidates` 而言，宇宙中的其他文件也算在内，
+  因为代码的改动会打开或了结候选项。`stats`：快照的计数、汇总行和哈希、范围规则。
 
 ### 3.4 输出
 
@@ -348,7 +350,9 @@ python sysgraph/tools/query.py stats
 
 跨块边带有 `sig`：对其两端、类型和证据的（路径，引文）对计算 SHA-256，取前 12 个十六进制位，不含行号。未编写它的每个端点块在
 打开证据之后用 `query.py cut --block B --jsonl` 会签：`confirm`，或附 `ev` 的 `dispute`。`sig` 不再与边相符的行是陈旧的
-（§5.4）；所指的边已不存在的行是 `sign.gone`。
+（§5.4），`cut` 会再次列出它；所指的边已不存在的行是 `sign.gone`。`cut` 读取快照：已发布的快照只与上一次完整构建一样新，
+所以在两次完整构建之间，当前的清单是 `build.py --check --block B --cut`，或在测试构建上运行 `cut`（先 `build.py --out DIR`，
+再加 `--snapshot DIR`）。
 
 ### 5.6 改动之前先试一试
 

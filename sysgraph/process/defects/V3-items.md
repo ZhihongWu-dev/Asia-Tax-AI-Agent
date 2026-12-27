@@ -1,3 +1,11 @@
+> **Historical record.** Part of the verification of the defects seen while building the graph (2026-12-26, commit
+> `84a726f`, "System graph: verification record of the 66 defects seen in the system"): "V3-items.md". It describes
+> HEAD `6231c76` and the working tree of that day. The verdicts were carried into
+> `sysgraph/process/defects/DEFECTS.md`, where every row has since been closed (Fixed, By design, Out of scope or
+> Owner decision; `sysgraph/process/LEDGER.md`, row "CAMPAIGN phase 1, round 4": "Every DEFECTS row carries its
+> closing", commit `fe4ac12`, 2026-12-27). Current instead: `sysgraph/process/defects/DEFECTS.md` and the code.
+> Historical record: do not cite as the current design.
+
 ## Item 2 (reported by T, round 1 phase 1)
 
 22 stale paths in documents (listed in `sysgraph/STATUS.md`), among them the Chinese names of three MCP specs in `database/database_mcp_spec.en.md` and old `apps/api` modules in `deploy_guide.en.md`

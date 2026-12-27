@@ -2,7 +2,7 @@
 
 This English version is the master (since 2026-11-25); `rule/rule_mcp_spec.zh.md` is its Chinese translation, updated with it.
 
-2026-11-01. One of four MCP services (the other three: `database/database_mcp_spec.en.md`, `optimization/optimization_mcp_spec.md`, `agent/case_mcp_spec.md`). This document defines only `tax-rule`: a service interface for the agent layer that wraps the rule layer's existing functions and adds no new semantics. The rule layer's own tables, evaluation semantics and function set are in `rule_layer_spec.md`.
+2026-11-01. One of the MCP services of `.mcp.json`, five since the retrieval service `tax-read` was added on 2026-11-03 (the other four: `database/database_mcp_spec.en.md`, `optimization/optimization_mcp_spec.md`, `agent/case_mcp_spec.md`, and `agent/retrieval_spec.md` §10 for `tax-read`). This document defines only `tax-rule`: a service interface for the agent layer that wraps the rule layer's existing functions and adds no new semantics. The rule layer's own tables, evaluation semantics and function set are in `rule_layer_spec.md`.
 
 **Language**: this specification is written in English and is the master (since 2026-11-25); its Chinese translation `rule/rule_mcp_spec.zh.md` is updated with it. Everything the AI writes into files in its own words is in English — code, comments, tool descriptions, prompts (what the system actually submits is the passage in the English copy), working papers, checklists, handoff, bug reports, logs, product fields; originals, clauses, quotations and the client's own words stay in their original language and are not translated. The only exception is text shown to the client (replies to the client, the briefing), which follows the client's language. The overall verdict of a checklist uses English tokens: intake package `RUNNABLE` / `REVISE`, report `DELIVERABLE` / `REVISE` (the service also accepts the original Chinese tokens).
 
@@ -33,7 +33,7 @@ All three agents mount it: the front agent mainly uses variables / predicates / 
 
 `mode` takes record / plan, default record; `assume` is the list of keys declared as assumptions, with the same semantics as the CLI's `--assume`. Entity prefixes in facts (`payer.` / `payee.` / `target.` / `transferor.`) are the same as in the CLI.
 
-## 3. Conventions (shared by the four services)
+## 3. Conventions (shared by the services of the four MCP specs)
 
 - `MCPServer` of the Python `mcp` package (`mcp.server.mcpserver`), stdio transport; imports this layer's functions directly, starts no subprocess.
 - `--root` (rule/) and `--db` (database/) are fixed in the service configuration; agents do not pass them.

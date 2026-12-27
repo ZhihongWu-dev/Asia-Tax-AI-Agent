@@ -1,3 +1,20 @@
+> **Partly historical.** The contract of the system graph's construction, written and amended four times on 2026-12-25
+> (committed in `77f99c4`, 2026-12-26); the construction closed on 2026-12-25 (`sysgraph/process/LEDGER.md`, section
+> Rounds, the row "4 | MINORS": "Construction of round 1 closed."). For using and maintaining the graph read
+> `sysgraph/sysgraph_spec.md` first; since 2026-12-27 the docstrings of `sysgraph/tools/*.py` cite it as their
+> specification. Still cited as current: §7 by the code (the docstring of `mirrored` in `query.py`, what a `mirrors`
+> edge records; the STATUS.md line "By the kind of their source (charter §7: …" in `sg_out.py`), by the spec
+> (`sysgraph_spec.md` §2.3: "The obligations are the charter's §7 (O1 to O14)" and "(charter §7, clauses 1 to 4)" on
+> `reads` and `writes`) and by the blocks' `NOTES.md` and the notes and reasons of their rows; §9 by the code for its
+> gates (the docstrings of `selftest.py`, G1, and `sg_curated.py`, G1, G3, G4, G6, G7) and §9.2 by the spec's question
+> table (`sysgraph_spec.md` §4.1, header row "question (charter §9.2)"); §5 by `sysgraph/process/campaign/CAMPAIGN.md`
+> §4; §2 (the two supreme rules) is restated in CAMPAIGN.md §2; in places the blocks' rows and notes also cite §4.1,
+> §5, §6, §9.1 or §11. §4, §6 and §8 are no longer cited by the code or the spec, which states the rules that use and
+> maintenance need. §3 (the survey of 2026-12-25; its note on the opening section of AGENTS.md no longer holds since
+> commit `77f99c4` removed that section), §10 (the loop of the construction), §12 (its reports) and §13 (its
+> amendments) record the construction; §11 holds the construction's hard limits, which the campaign restates in
+> CAMPAIGN.md §3. Historical record: do not cite §3, §10, §12 and §13 as the current design.
+
 # System graph: charter of the construction
 
 Supervisor: the main session, acting for the owner. Written 2026-12-25 at commit `6231c76` (branch `ui-shell`).

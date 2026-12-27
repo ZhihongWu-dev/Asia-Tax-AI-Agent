@@ -19,9 +19,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import orchestrate as orch  # noqa: E402
+import case_server  # noqa: E402
 from case_server import Case  # noqa: E402
 
 RUN = "20261101-abcdef12"
+REAL_OPTIMIZER_RUN = orch.optimizer_run                    # checks() replaces it; same_run_checks() calls the real one
 fails = []
 
 
@@ -97,9 +99,124 @@ def fake_render(case_id, run_id):
     return {"written": str(rd / "briefing.pdf")}
 
 
+def next_round(root, case_id):
+    """A new round whose intake is checked RUNNABLE, so round_set_run accepts a run."""
+    Case(root, "front").round_new(case_id)
+    time.sleep(0.02)
+    Case(root, "front").write_intake(case_id, "facts", '{"round": %d}' % orch.info(case_id)["round"])
+    time.sleep(0.02)
+    Case(root, "review").write_review(case_id, "intake", "Problem: none.\nVerdict: RUNNABLE")
+
+
+def same_run_checks(root):
+    """AU2 F2 (2026-12-27): the optimizer gives a run id an earlier round already has (the same input and code on the same day).
+    The real optimizer_run with the optimizer and the impact comparison stubbed: no_change only for the delivered edition's run."""
+    saved = orch.optimizer_tool, orch.run_input, orch.index_products, orch.impact_mod.impact
+    calls, run = [], {}
+
+    def tool(name, args):
+        calls.append((name, args))
+        return {"run_id": run["id"]} if name == "run" else {}
+
+    def impact(case_id, run_id, review_says_full=False):
+        base = orch.impact_mod.baseline(case_id)
+        return {"level": "full", "reasons": ["stub"], "baseline_run": base["run_id"] if base else None}
+
+    orch.optimizer_tool, orch.run_input, orch.index_products, orch.impact_mod.impact = (
+        tool, lambda case_id: "%s/intake/run_input.json" % case_id, lambda case_id, run_id: None, impact)
+    try:
+        fresh(root, "D1")
+        first = orch.run_case("D1")
+        next_round(root, "D1")
+        run["id"] = first["run_id"]
+        got = REAL_OPTIMIZER_RUN("D1")
+        check("same run as the delivered edition: no_change", got[1] == "no_change" and first["run_id"] in got[2], got)
+        led_before = (root / "D1" / "rounds.json").read_bytes()
+        kept = Case(root, "front").set_aside_run("D1", first["run_id"])
+        check("set_aside does not move the folder of the last delivered edition", kept.get("set_aside") is None and "error" not in kept
+              and (root / "D1" / "report" / first["run_id"] / "briefing.pdf").exists() and (root / "D1" / "rounds.json").read_bytes() == led_before, kept)
+
+        fresh(root, "D2", draft=("front:REVISE",))
+        first = orch.run_case("D2")
+        next_round(root, "D2")
+        run["id"], calls[:] = first["run_id"], []
+        got = REAL_OPTIMIZER_RUN("D2")
+        led = json.loads((root / "D2" / "rounds.json").read_text(encoding="utf-8"))
+        kept = root / "D2" / "report" / ("%s.round-1" % first["run_id"])
+        check("same run as an undelivered earlier round: no no_change, the round goes on", got == (first["run_id"], None, ""), got)
+        check("... and starts its own report: status ran, not the earlier round's RETURN front", orch.info("D2")["status"] == "ran", orch.info("D2"))
+        check("... the earlier round keeps its report aside", led["rounds"][0].get("report") == kept.name and (kept / "briefing.md").exists()
+              and (kept / "review.md").exists(), (led["rounds"][0], sorted(p.name for p in (root / "D2" / "report").iterdir())))
+        check("... no diff of the run against itself", not any(name == "diff" for name, _ in calls), calls)
+
+        fresh(root, "D3")
+        first = orch.run_case("D3")
+        next_round(root, "D3")
+        second = orch.run_case("D3")
+        next_round(root, "D3")
+        run["id"], calls[:] = first["run_id"], []
+        got = REAL_OPTIMIZER_RUN("D3")
+        check("same run as an earlier delivered round that is not the last edition: no no_change", got == (first["run_id"], None, ""), (got, second))
+        check("... the round starts its own report, not the old PDF", orch.info("D3")["status"] == "ran", orch.info("D3"))
+        check("... the last delivered edition is still the baseline", orch.imp().baseline("D3") == {"round": 2, "run_id": second["run_id"]},
+              orch.imp().baseline("D3"))
+        check("... the diff is against the previous run", [a.get("against", "").rsplit("/", 1)[-1] for n, a in calls if n == "diff"] == [second["run_id"]], calls)
+
+        fresh(root, "D4", draft=("front:REVISE",))                # AU2 F1: Windows refuses the rename while a file inside is open
+        first = orch.run_case("D4")
+        next_round(root, "D4")
+        run["id"] = first["run_id"]
+        led_before = (root / "D4" / "rounds.json").read_bytes()
+        rename, wait = case_server.Path.rename, case_server.RENAME_WAIT
+
+        def refused(self, target):
+            raise PermissionError(13, "The process cannot access the file because it is being used by another process", str(self))
+
+        case_server.Path.rename, case_server.RENAME_WAIT = refused, 0
+        try:
+            direct = Case(root, "front").round_set_run("D4", first["run_id"])
+            got = REAL_OPTIMIZER_RUN("D4")
+            orch.optimizer_run = REAL_OPTIMIZER_RUN
+            r = orch.run_case("D4")
+        finally:
+            case_server.Path.rename, case_server.RENAME_WAIT, orch.optimizer_run = rename, wait, fake_optimizer
+        same = (root / "D4" / "rounds.json").read_bytes() == led_before and (root / "D4" / "report" / first["run_id"] / "briefing.md").exists() \
+            and not (root / "D4" / "report" / ("%s.round-1" % first["run_id"])).exists()
+        check("a refused rename: round_set_run answers conflict, it does not raise", direct.get("error") == "conflict" and "could not be moved" in direct.get("detail", "")
+              and Path(direct.get("path", "")) == root / "D4" / "report" / first["run_id"], direct)
+        check("... optimizer_run stops agent_failed with the detail", got[1] == "agent_failed" and "set_aside_run" in got[2] and "PermissionError" in got[2], got)
+        stops = [json.loads(x) for x in (root / "D4" / "log" / "runs.jsonl").read_text(encoding="utf-8").splitlines()]
+        check("... run_case ends with an agent_failed stop row", r["stop"] == "agent_failed" and "could not be moved" in r["detail"]
+              and stops[-1].get("event") == "stop" and stops[-1].get("stop") == "agent_failed", (r, stops[-1:]))
+        check("... the ledger and the folder are unchanged", same, sorted(p.name for p in (root / "D4" / "report").iterdir()))
+    finally:
+        orch.optimizer_tool, orch.run_input, orch.index_products, orch.impact_mod.impact = saved
+
+
+def remove_tree(folder):
+    """Remove a temporary folder the checks made; a process ended a moment ago may still hold a file on Windows.
+    True when it is gone; otherwise a warning names it and the caller fails the run."""
+    for _ in range(10):
+        shutil.rmtree(folder, ignore_errors=True)
+        if not folder.exists():
+            return True
+        time.sleep(0.5)
+    print("WARNING: could not remove the temporary folder %s" % folder, file=sys.stderr)
+    return False
+
+
 def main():
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
-    root = Path(tempfile.mkdtemp(prefix="taxorch-")) / "cases"
+    base = Path(tempfile.mkdtemp(prefix="taxorch-"))
+    try:
+        code = checks(base / "cases")
+    finally:
+        gone = remove_tree(base)                   # also after a failure part-way
+    print("temporary folder %s: %s" % (base, "removed" if gone else "NOT removed"))
+    return code or (0 if gone else 1)
+
+
+def checks(root):
     orch.CASES = root
     orch.say = lambda text: None
     orch.intake_gate = lambda case_id: []
@@ -164,6 +281,8 @@ def main():
     before = orch.imp().doc_list(docs)
     (docs / "a.pdf").write_bytes(b"two")
     check("a document replaced under the same name counts as changed", before != orch.imp().doc_list(docs), before)
+
+    same_run_checks(root)
 
     s = fresh(root, "C7")
     calls = []
@@ -275,7 +394,7 @@ def main():
             check("pack: impact level %s %s the baseline blocks" % (level, "carries" if want else "does not carry"), pack.carries_baseline(pd, "R2", last) is want)
         check("pack: no baseline edition, nothing carried", not pack.carries_baseline(pd, "R2", None) and not pack.carries_baseline(pd, "R2", {"run_id": "R2"}))
     finally:
-        shutil.rmtree(pd, True)
+        check("pack: its temporary folder is removed", remove_tree(pd), pd)
 
     flags = orch.agent_flags("analysis")
     servers = json.loads(Path(flags[flags.index("--mcp-config") + 1]).read_text(encoding="utf-8"))["mcpServers"]
@@ -293,7 +412,6 @@ def main():
     check("a timeout ends the child process too", marker.exists() and not orch.pid_alive(int(marker.read_text())), marker.exists())
 
     print("orchestrator checks: %s  (root %s)" % ("PASSED" if not fails else "%d failed" % len(fails), root))
-    shutil.rmtree(root.parent, ignore_errors=True)
     return 1 if fails else 0
 
 

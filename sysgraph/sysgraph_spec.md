@@ -256,8 +256,11 @@ an id that holds blanks or `<>` is quoted.
 - `sample`: a seeded, reproducible sample of edges, file roles or dismissals; `--spread` takes every block and type in
   use in turn.
 - `candidates`: the candidate lists with their state. `cut`: the cut edges block B still has to countersign, each with
-  its `sig` (`--jsonl`: the rows for `countersign.jsonl`, verdict and reason left empty). `stats`: the counts of the
-  snapshot, its summary line and hash, the scope rules.
+  its `sig`, a stale signature among them (`--jsonl`: the rows for `countersign.jsonl`, verdict and reason left
+  empty). When a source file of the blocks or a schema table changed after the snapshot was written, `cut` and
+  `candidates` say so on stderr and name the `build.py --check` that gives the current list (§5.5); for `candidates`
+  every other file of the universe counts too, since a change of code opens or settles candidates. `stats`: the
+  counts of the snapshot, its summary line and hash, the scope rules.
 
 ### 3.4 The outputs
 
@@ -408,7 +411,9 @@ function; `STATUS.md` lists it among the defects. Two more keys explain a defect
 A cut edge carries a `sig`: the first 12 hex digits of the SHA-256 over its two ends, its type and the (path, quote)
 pairs of its evidence, without line numbers. Each end block that did not write it signs with
 `query.py cut --block B --jsonl`, after opening the evidence: `confirm`, or `dispute` with `ev`. A row whose `sig` is
-no longer the edge's is stale (§5.4); a row for an edge that is gone is `sign.gone`.
+no longer the edge's is stale (§5.4) and is listed by `cut` again; a row for an edge that is gone is `sign.gone`.
+`cut` reads a snapshot: the published one is as old as the last plain build, so between two such builds the current
+list is `build.py --check --block B --cut`, or `cut` on a test build (`build.py --out DIR`, then `--snapshot DIR`).
 
 ### 5.6 Trying a change before it is made
 

@@ -1,3 +1,9 @@
+> **Historical record.** A maintenance brief of the supervisor to the block owners: "Maintenance brief, 2026-12-27:
+> leftovers of the polish stage removed, blocks A and W". The change it describes was committed in `9b33b6e`
+> (2026-12-27, "Remove the leftovers of the polish stage"); the brief describes the tree before that commit. Current
+> instead: the code and specs as committed, the curated rows under `sysgraph/blocks/`, and the maintenance procedure
+> `sysgraph/sysgraph_spec.md` §5. Historical record: do not cite as the current design.
+
 # Maintenance brief, 2026-12-27: leftovers of the polish stage removed, blocks A and W
 
 The polish stage was removed from the flow on 2026-11-06; its identity, tools, servers and spec text stayed. The

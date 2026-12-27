@@ -134,6 +134,10 @@
      [
       "DISCRETION",
       "parent_bo"
+     ],
+     [
+      "MISSING",
+      "owner_safe_harbour"
      ]
     ]
    ],
@@ -147,6 +151,10 @@
      [
       "DISCRETION",
       "parent_bo"
+     ],
+     [
+      "MISSING",
+      "owner_safe_harbour"
      ]
     ]
    ]
@@ -162,6 +170,10 @@
      [
       "DISCRETION",
       "parent_bo"
+     ],
+     [
+      "MISSING",
+      "owner_safe_harbour"
      ]
     ]
    },
@@ -187,19 +199,25 @@
    [
     "DISCRETION",
     "ppt"
+   ],
+   [
+    "MISSING",
+    "owner_safe_harbour"
    ]
   ],
   "cite_ids": [
    "cn.law.eit#3",
    "cn.law.eit#4",
    "cn.reg.eit#91",
+   "cn.sta.2009-81#i3",
    "cn.sta.2018-09#i2",
    "cn.sta.2018-09#i3",
    "cn.sta.2018-09#i4",
    "treaty.cn-hk.2006.zh#10.2"
   ],
   "decision_ids": [
-   "D-cn-5"
+   "D-cn-5",
+   "D-cn-8"
   ],
   "denied_by": {
    "floor": [],
@@ -293,7 +311,8 @@
     "hk.inbound.fsie_taxable",
     "hk.inbound.participation_exemption"
    ],
-   "credit": true
+   "credit": true,
+   "credit_underlying": true
   },
   "ceiling": {
    "value": 0.0,
@@ -303,7 +322,8 @@
     "hk.inbound.fsie_taxable",
     "hk.inbound.participation_exemption"
    ],
-   "credit": true
+   "credit": true,
+   "credit_underlying": true
   },
   "rules_applied": {
    "floor": [
@@ -410,7 +430,7 @@
   "floor": {
    "value": 8.25,
    "rules": [
-    "hk.final.cit_lower_tier"
+    "hk.final.cit"
    ],
    "included": 100.0
   },
@@ -423,7 +443,7 @@
   },
   "rules_applied": {
    "floor": [
-    "hk.final.cit_lower_tier"
+    "hk.final.cit"
    ],
    "ceiling": [
     "hk.final.cit"
@@ -434,15 +454,6 @@
     "T",
     []
    ],
-   "hk.final.cit_lower_tier": [
-    "U",
-    [
-     [
-      "MISSING",
-      "assessable_profits"
-     ]
-    ]
-   ],
    "hk.final.domestic_exempt": [
     "F",
     []
@@ -450,11 +461,15 @@
   },
   "pending": [
    {
-    "rule_id": "hk.final.cit_lower_tier",
+    "rule_id": "hk.final.cit",
     "needs": [
      [
       "MISSING",
-      "assessable_profits"
+      "amount_payee_ccy"
+     ],
+     [
+      "MISSING",
+      "other_taxable_income"
      ]
     ]
    }
@@ -462,7 +477,11 @@
   "needs": [
    [
     "MISSING",
-    "assessable_profits"
+    "amount_payee_ccy"
+   ],
+   [
+    "MISSING",
+    "other_taxable_income"
    ]
   ],
   "cite_ids": [
@@ -471,6 +490,7 @@
   "decision_ids": [
    "D-hk-2"
   ],
+  "schedule_inputs": {},
   "denied_by": {
    "floor": [],
    "ceiling": []
@@ -488,11 +508,17 @@
   "assumptions": [],
   "floor": {
    "value": false,
-   "rules": []
+   "rules": [],
+   "rate": null,
+   "credit": false,
+   "credit_underlying": false
   },
   "ceiling": {
    "value": false,
-   "rules": []
+   "rules": [],
+   "rate": null,
+   "credit": false,
+   "credit_underlying": false
   },
   "rules_applied": {
    "floor": [],

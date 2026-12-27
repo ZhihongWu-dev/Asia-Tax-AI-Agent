@@ -1,4 +1,4 @@
-"""Python by ast, dimension D2 (sysgraph/process/CHARTER.md §7): the symbols of every Python file, the imports between
+"""Python by ast, dimension D2 (sysgraph/sysgraph_spec.md §2.2): the symbols of every Python file, the imports between
 repository files with the way each was resolved, and the calls between symbols where they resolve.
 
 This code base has no packages: a tool puts a folder on sys.path and imports by bare module name, sometimes relying

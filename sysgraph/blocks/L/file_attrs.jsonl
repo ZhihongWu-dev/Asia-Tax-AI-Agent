@@ -59,3 +59,4 @@
 {"path": "database/samples/slicers-2026-10-23/run_slicers.py", "role": "test", "generated": false, "note": "Trial run of the slicers on the samples (docstring, line 2); a plain script without a __main__ guard; check 2 of database_spec.en.md §4.9. Read 2026-12-25 under ruling S14"}
 {"path": "database/samples/slicers-2026-10-23/README.md", "role": "doc", "generated": false, "note": "README of the samples: the table of the sample files (lines 11-40), the command (line 46), the results table (lines 51-77) and the section 'How a slicer is written' (lines 79-110). Read 2026-12-25 under ruling S14"}
 {"path": "export/test_export.py", "role": "test", "generated": false, "note": "Checks of the export on the local tables, in a temporary folder"}
+{"path": "database/README.md", "role": "doc", "generated": false, "note": "What the folder holds, what is in git and what belongs to the collector kit, and its check"}

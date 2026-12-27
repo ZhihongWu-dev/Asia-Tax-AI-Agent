@@ -12,7 +12,11 @@ Cross-border dividend tax planning. A client states the background in a chat; th
 | `apps/web/` | The chat interface and the progress panel |
 | `export/` | The library and rule tables exported as CSV and JSON, apart from the system (`python export/export.py`; see `export/README.md`) |
 | `case_end2end/` | A fictitious test case |
+| `case_end2end_jp/` | A second fictitious case (Japan to a Singapore individual), background and ground truth only |
 | `validation/` | The Excel hand calculation that recomputes four cases from the law against the program's figures (`python validation/build_hand_calculation.py`; the figures are written by `python validation/program_results.py --commit <hash>`) |
+| `sysgraph/` | The system graph: what each file is and how the parts relate (`python sysgraph/tools/query.py brief <path>`; start at `sysgraph/MAP.md`) |
+| `archive/` | Removed parts kept for history; nothing reads them |
+| `ui/` | The UI layer's design memo of 2026-10-31 (Chinese), not a spec |
 | `cases/` | Runtime data, not in git |
 
 ## Run
@@ -78,7 +82,7 @@ Do not edit `.claude/agents/` by hand.
 |---|---|---|---|
 | Front | each chat turn (`front`): qwen3.8-flash, medium | one block, §8 | `agent/front_agent_spec.md`, `agent/front_agent_spec.zh.md` |
 | Analysis | graph node `analysis`: qwen3.8-max, high | one block, §8 | `agent/analysis_agent_spec.md`, `agent/analysis_agent_spec.zh.md` |
-| Review | graph node `review_intake` (stage 1, intake package) and `review_draft` (stage 2, briefing draft): qwen3.8-flash, high; the lane `review_legal` beside `review_draft` (stage 3, legal reasoning): qwen3.8-max, xhigh | three blocks, §7 | `agent/review_agent_spec.md`, `agent/review_agent_spec.zh.md` |
+| Review | graph node `review_intake` (stage 1, intake package) and `review_draft` (stage 2, report draft): qwen3.8-flash, high; the lane `review_legal` beside `review_draft` (stage 3, legal reasoning): qwen3.8-max, xhigh | three blocks, §7 | `agent/review_agent_spec.md`, `agent/review_agent_spec.zh.md` |
 
 The web host adds short notes of its own to the front agent's turns (the web procedure, the cover note on delivery and its 200-word limit, the rewrite request); they are the `*_NOTE` and `RELAY_*` strings near the top of `apps/api/server.py`. The polish agent was removed on 2026-11-06; its spec is archived in `archive/polish-stage-2026-11-06/`.
 

@@ -54,6 +54,7 @@ UPLOAD_LIMIT = 10 * 1024 * 1024
 RESUMABLE = ("rate_limited", "agent_failed", "revision_limit", "stopped", "system_defect")
 PIPELINE = (("intake", "front"), ("review_intake", "review"), ("run", "program"), ("analysis", "analysis"),
             ("review_draft", "review"), ("render", "program"))                     # 2026-11-06: no polish stage; the program renders the reviewed draft
+OLD_NODE_AGENT = {"polish": "polish", "review_final": "review", "review_final_legal": "review"}   # only in logs from before 2026-11-06 (6b07c54)
 WEB_NOTE = """You are running behind the web interface; these points replace the Bash step of your procedure.
 The client reads your replies in a chat window. The case already exists and its id is in the first message, so do not call case_new. Uploaded documents are already in intake/documents/. When the client says an uploaded document was wrong or is not part of the case, call remove_document for it, then correct every fact, source and answer that came from it. The host has already written each client message to dialogue.md word for word: do not append client entries, and never write words for the client.
 Starting the orchestrator is the host's job, so never run orchestrate.py yourself. When step 4 is ready (handoff.md written, intake_check clean), tell the client in one or two sentences that the analysis is starting, and end your reply with the line [[START_RUN]]. The host then runs it and shows the progress beside the chat.
@@ -642,7 +643,7 @@ def blocks_of(case_id, after):
             tail.read()
             label = path.stem.split("-", 1)[1]
             info = path.stat()
-            blocks.append({"id": path.stem, "node": label, "agent": "front" if label == "front-relay" else orch.NODE_AGENT.get(label) or orch.LANE_AGENT.get(label, "program"),
+            blocks.append({"id": path.stem, "node": label, "agent": "front" if label == "front-relay" else orch.NODE_AGENT.get(label) or orch.LANE_AGENT.get(label) or OLD_NODE_AGENT.get(label, "program"),
                            "started": stamp(info.st_ctime), "ended": stamp(info.st_mtime) if tail.result else None})
             fresh.extend({**item, "block": path.stem} for item in merged(tail.items[max(0, after - total):]))
             total += len(tail.items)

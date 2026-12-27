@@ -1,6 +1,6 @@
 # 规则层 MCP 规范（tax-rule，最小集）
 
-2026-11-01。四个 MCP 服务之一（另三个：`database/数据库MCP规范.md`、`optimization/optimization_mcp_spec.zh.md`、`agent/case_mcp_spec.zh.md`）。本文只定 `tax-rule`：给 Agent 层用的服务化接口，包装规则层现有函数，不加新语义。规则层本身的表、求值语义、函数集见 `rule_layer_spec.zh.md`。
+2026-11-01。`.mcp.json` 里的 MCP 服务之一；2026-11-03 加入检索服务 `tax-read` 后共五个（另四个：`database/数据库MCP规范.md`、`optimization/optimization_mcp_spec.zh.md`、`agent/case_mcp_spec.zh.md`，以及定 `tax-read` 的 `agent/retrieval_spec.zh.md` §10）。本文只定 `tax-rule`：给 Agent 层用的服务化接口，包装规则层现有函数，不加新语义。规则层本身的表、求值语义、函数集见 `rule_layer_spec.zh.md`。
 
 **语言**：本文是英文版 `rule/rule_mcp_spec.md` 的中文译本；自 2026-11-25 起以英文版为准，改英文版时同步更新本译本。AI 写进文件的一切自写文字用英文——代码、注释、工具说明、prompt（系统实际递交的是英文副本里的那段）、底稿、核对单、handoff、bug 反馈、日志、产物字段；原件、条文、引文、客户原话保持原文，不翻译。唯一例外是给客户看的文字（对客户的回话、briefing）跟客户的语言。核对单的总判断用英文记号：交接包 `RUNNABLE` / `REVISE`，报告 `DELIVERABLE` / `REVISE`（服务也接受原来的中文记号）。
 
@@ -31,7 +31,7 @@
 
 `mode` 取 record / plan，默认 record；`assume` 是声明为假设的键列表，语义同 CLI `--assume`。facts 里的实体前缀（`payer.` / `payee.` / `target.` / `transferor.`）与 CLI 相同。
 
-## 3. 约定（四个服务一致）
+## 3. 约定（四份 MCP 规范的服务一致）
 
 - Python `mcp` 包的 `MCPServer`（`mcp.server.mcpserver`），stdio 传输；直接 import 本层函数，不起子进程。
 - `--root`（rule/）与 `--db`（database/）在服务配置里定死，Agent 不传。

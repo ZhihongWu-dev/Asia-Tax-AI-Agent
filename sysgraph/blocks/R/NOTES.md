@@ -1,5 +1,5 @@
 # Block R: `rule/`, `optimization/`, `validation/`
-Builder R, campaign round 1 of 2026-12-27 (defects 17, 19-22, 35, 36, 48, 61, 64; uncommitted). This folder holds 52 file roles, 126 nodes, 958 edges and 31
+Builder R, campaign round 1 of 2026-12-27 (defects 17, 19-22, 35, 36, 48, 61, 64; uncommitted). This folder holds 55 file roles (three folder READMEs added in phase 2), 126 nodes, 958 edges and 31
 dismissals (rows of its JSONL files). `python sysgraph/tools/build.py --check --block R --candidates --stale` then: every column 0.
 
 ## What it is

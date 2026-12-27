@@ -1,6 +1,6 @@
 # 优化层 MCP 规范（tax-opt，最小集）
 
-2026-11-01。四个 MCP 服务之一（另三个：`database/数据库MCP规范.md`、`rule/rule_mcp_spec.zh.md`、`agent/case_mcp_spec.zh.md`）。本文只定 `tax-opt`：包装 optimize.py、fx.py、check.py 和产物的分块读取。优化层本身的算法、产物格式见 `optimization_layer_spec.zh.md`。
+2026-11-01。`.mcp.json` 里的 MCP 服务之一；2026-11-03 加入检索服务 `tax-read` 后共五个（另四个：`database/数据库MCP规范.md`、`rule/rule_mcp_spec.zh.md`、`agent/case_mcp_spec.zh.md`，以及定 `tax-read` 的 `agent/retrieval_spec.zh.md` §10）。本文只定 `tax-opt`：包装 optimize.py、fx.py、check.py 和产物的分块读取。优化层本身的算法、产物格式见 `optimization_layer_spec.zh.md`。
 
 **语言**：本文是英文版 `optimization/optimization_mcp_spec.md` 的中文译本；自 2026-11-25 起以英文版为准，改英文版时同步更新本译本。AI 写进文件的一切自写文字用英文——代码、注释、工具说明、prompt（系统实际递交的是英文副本里的那段）、底稿、核对单、handoff、bug 反馈、日志、产物字段；原件、条文、引文、客户原话保持原文，不翻译。唯一例外是给客户看的文字（对客户的回话、briefing）跟客户的语言。核对单的总判断用英文记号：交接包 `RUNNABLE` / `REVISE`，报告 `DELIVERABLE` / `REVISE`（服务也接受原来的中文记号）。
 
@@ -34,7 +34,7 @@
 
 `products` 一律是相对 `cases/` 根的产物目录路径；服务拒绝根以外的路径。
 
-## 3. 约定（四个服务一致）
+## 3. 约定（四份 MCP 规范的服务一致）
 
 - Python `mcp` 包的 `MCPServer`（`mcp.server.mcpserver`），stdio 传输；直接 import 本层函数，不起子进程。
 - `--root`（optimization/）、`--rule`、`--db`、`--products-root`（cases/）在服务配置里定死，Agent 不传。

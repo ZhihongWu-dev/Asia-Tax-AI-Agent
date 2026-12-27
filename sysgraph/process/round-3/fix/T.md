@@ -1,3 +1,11 @@
+> **Historical record.** A working paper of the system graph's construction, the fixes after the audit of round 3:
+> "Round 3, after the audit: block T (first)". It records the state of the graph and the repository on 2026-12-25, the
+> day it was written; the construction closed on 2026-12-25 (`sysgraph/process/LEDGER.md`, section Rounds, the row "4
+> | MINORS": "Construction of round 1 closed."). Line numbers, counts and hashes in it are those of that day. Current
+> instead: the graph as the build makes it from the working tree (`sysgraph/STATUS.md`, `sysgraph/MAP.md`, `python
+> sysgraph/tools/query.py`), its specification `sysgraph/sysgraph_spec.md` and the block notes
+> `sysgraph/blocks/<B>/NOTES.md`. Historical record: do not cite as the current design.
+
 # Round 3, after the audit: block T (first)
 
 Brief: `round-3/fix/BRIEF-AUDIT-FIX-3.md` (the common part, S133–S136, and part T). Findings: `round-3/audit/AS.jsonl`

@@ -1,4 +1,4 @@
-"""How a change travels through the graph (sysgraph/process/CHARTER.md §4.1): the walk behind `query.py impact` and
+"""How a change travels through the graph (sysgraph/sysgraph_spec.md §4.2, §4.3): the walk behind `query.py impact` and
 `query.py path --flow`, and behind the build's report on the carrying relation.
 
 What an edge type does is read from schema/edge_types.csv and from nowhere else: `impact` carries a change to the far

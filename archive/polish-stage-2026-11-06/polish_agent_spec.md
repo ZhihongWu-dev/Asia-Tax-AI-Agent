@@ -1,3 +1,12 @@
+> **Historical record (archive header, 2026-12-27).** The specification of the removed polish agent. It stopped being
+> current on 2026-11-06 (`AGENTS.md`; `agent/orchestration_cli_spec.md` §13; commit `6b07c54`, 2026-11-07). The
+> superseded banner below is part of the archived text and is itself out of date in two points: `write_polished` /
+> `edit_polished` no longer exist in the case server (removed on 2026-12-27, commit `9b33b6e`;
+> `agent/tools/test_case_server.py` checks that no identity has them), and the spec files now lie in
+> `archive/polish-stage-2026-11-06/`, not in `agent/`. Current instead: `agent/analysis_agent_spec.md`,
+> `agent/review_agent_spec.md` and `agent/orchestration_cli_spec.md` §13. Historical record: do not cite as the
+> current design.
+
 # Polish agent specification (minimal set)
 
 > **Superseded (2026-11-06)**: the polish stage is gone. The analysis agent writes the client report itself, readability is checked by the draft review, and once review passes the program expands the table markers and typesets the PDF. This file is kept as history; `write_polished` / `edit_polished` remain in the case server for old cases.

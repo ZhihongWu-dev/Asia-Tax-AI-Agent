@@ -1,4 +1,4 @@
-"""Law content, dimension D7 (sysgraph/process/CHARTER.md §7): jurisdictions, documents and parameters of the
+"""Law content, dimension D7 (sysgraph/sysgraph_spec.md §2.2): jurisdictions, documents and parameters of the
 library, rules, decisions, variables and predicates of the rule layer, how they hang together, and the golden tests
 of each rule (D5). Read from database/jurisdiction.csv, database/doc.csv, database/param.csv, rule/rule.csv,
 rule/decision.csv, rule/variable.csv, rule/predicate.csv and rule/rule_test.csv only; database/clause.csv is never

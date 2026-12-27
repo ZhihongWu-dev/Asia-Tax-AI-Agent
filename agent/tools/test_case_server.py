@@ -28,12 +28,35 @@ async def call(server, name, args):
     return json.loads(r.content[0].text)
 
 
+def remove_tree(folder):
+    """Remove a temporary folder the checks made; a server process ended a moment ago may still hold a file on Windows.
+    True when it is gone; otherwise a warning names it and the caller fails the run."""
+    for _ in range(10):
+        shutil.rmtree(folder, ignore_errors=True)
+        if not folder.exists():
+            return True
+        time.sleep(0.5)
+    print("WARNING: could not remove the temporary folder %s" % folder, file=sys.stderr)
+    return False
+
+
 def main():
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="")
     a = ap.parse_args()
-    root = Path(a.root) if a.root else Path(tempfile.mkdtemp(prefix="taxcase-")) / "cases"
+    if a.root:                                         # a root given by hand is kept for inspection
+        return checks(Path(a.root))
+    base = Path(tempfile.mkdtemp(prefix="taxcase-"))
+    try:
+        code = checks(base / "cases")
+    finally:
+        gone = remove_tree(base)                       # also after a failure part-way
+    print("temporary folder %s: %s" % (base, "removed" if gone else "NOT removed"))
+    return code or (0 if gone else 1)
+
+
+def checks(root):
     if root.exists():
         shutil.rmtree(root)
     fails = []

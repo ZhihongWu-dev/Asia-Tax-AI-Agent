@@ -1,4 +1,4 @@
-"""Universe and structure, dimension D1 (sysgraph/process/CHARTER.md §4.3, §5): the files git tracks or would track
+"""Universe and structure, dimension D1 (sysgraph/sysgraph_spec.md §1.4, §2.1): the files git tracks or would track
 (without the working papers under sysgraph/process/), the sets and local-only files the blocks declare, the directory
 tree, the block of every node, the file roles and the coverage check of gate G2.
 
@@ -168,7 +168,7 @@ def load_attrs(g: Graph):
 
 
 def later_source(path):
-    """A source file of the contract (§6 of the charter) that its block has not written yet: its role may be stated ahead,
+    """A source file of the contract (sysgraph/sysgraph_spec.md §2.1) that its block has not written yet: its role may be stated ahead,
     so that the first signature or set of a block does not leave a file of the universe without a role."""
     parts = path.split("/")
     return len(parts) == 4 and parts[:2] == ["sysgraph", "blocks"] and parts[2] in BLOCK_IDS and parts[3] in SOURCES

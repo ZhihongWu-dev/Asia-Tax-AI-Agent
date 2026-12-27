@@ -29,27 +29,31 @@ legal lane lost the middle of its extract (case CASE-20261125-a1b2c3). Checked w
 
 ## Run
 
-Use the Python interpreter in the `tax` conda environment. The original
-`agent/tools/orchestrate.py` entry point is unchanged and still uses Claude.
-This optional entry point installs a CLI selector in memory and uses that same
-module's graph, routing, optimizer, prefetch and mechanical checks.
+Use the Python interpreter in the `tax` conda environment. `agent/tools/orchestrate_codex.py` is the default entry
+point: the web host starts it as `run <case_id> --harness codex`, with `--config` when `TAX_HARNESS_CONFIG` is set
+(`apps/api/server.py`). It installs a backend selector in memory over `agent/tools/orchestrate.py` and uses that module's
+graph, routing, optimizer, prefetch and mechanical checks. `agent/tools/orchestrate.py` run by itself is the earlier
+path, with every node on Claude Code.
 
 ```powershell
 conda activate tax
 
-# Native GPT for every agent node; persistent client dialogue in this worktree.
-python agent/tools/orchestrate_codex.py front CASE-CODEX-001 --harness codex
-python agent/tools/orchestrate_codex.py run CASE-CODEX-001 --harness codex
+# Every node on Codex with the models of agent/harness.json (qwen3.8-flash; analysis and the legal lane qwen3.8-max).
+python agent/tools/orchestrate_codex.py front CASE-CODEX-001
+python agent/tools/orchestrate_codex.py run CASE-CODEX-001
 
-# Default Claude/Qwen, with GPT for analysis and its independent review.
+# The GPT alternative for every node (agent/harness.gpt-luna.json; its key in the ignored .env.codex).
+python agent/tools/orchestrate_codex.py run CASE-CODEX-001 --config agent/harness.gpt-luna.json
+
+# The default harness, with GPT for analysis and for the review role.
 python agent/tools/orchestrate_codex.py run CASE-CODEX-001 --node analysis=codex:gpt-6-luna --node review=codex:gpt-6-luna
 
-# Default GPT, with one particular review node on Qwen.
-python agent/tools/orchestrate_codex.py run CASE-CODEX-001 --harness codex --node review_draft=claude:qwen3.8-flash
+# The default harness, with one review node on Claude Code (qwen through Token Plan's Anthropic endpoint).
+python agent/tools/orchestrate_codex.py run CASE-CODEX-001 --node review_draft=claude:qwen3.8-flash
 
 # One front turn, or a bounded diagnostic task without advancing the graph.
-python agent/tools/orchestrate_codex.py front CASE-CODEX-001 --harness codex --task "Hello."
-python agent/tools/orchestrate_codex.py call CASE-CODEX-001 --harness codex --role review --task "Read the current round status and stop."
+python agent/tools/orchestrate_codex.py front CASE-CODEX-001 --task "Hello."
+python agent/tools/orchestrate_codex.py call CASE-CODEX-001 --role review --task "Read the current round status and stop."
 ```
 
 `agent/run_codex.ps1` is a convenience entry point with `--harness codex`.
@@ -105,14 +109,15 @@ Logs are redacted after each process exits. Codex currently records the complete
 CLI turn count; it is not comparable to Claude's internal `num_turns`.
 Codex has no equivalent `--max-turns` flag in this build. The supervisor enforces
 the configured wall-clock timeout and kills the child process tree on timeout.
-Each call is fresh; client continuity comes from the recorded case dialogue.
+Each call was fresh until 2026-11-17; since then a node resumes its session within a round
+(see "Sessions, structured replies and hooks" below), and a new round or run starts fresh.
 
 The web host uses this harness by default (`apps/api/server.py`: `TAX_HARNESS`,
 default `codex`); `TAX_HARNESS=claude` keeps the Claude entry point.
 A full tax-report end-to-end run is a separate exercise and has not been claimed
-by these integration checks. Initial auth/config/approval diagnostic attempts are
-preserved in temporary cases `CASE-CODEX-MCP-001` through `005`; the successful
-four-role exercise is `CASE-CODEX-MCP-006`.
+by these integration checks. (Record of 2026-11-07: the initial auth/config/approval diagnostic attempts were
+temporary cases `CASE-CODEX-MCP-001` through `005`, and the successful four-role exercise was `CASE-CODEX-MCP-006`;
+none of these cases is in `cases/` any more, and the harness has three roles today, `harness.ROLES`.)
 
 ```powershell
 python agent/tools/test_codex.py

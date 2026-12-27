@@ -1,6 +1,6 @@
 ---
 name: analysis
-description: Analysis agent: reads the intake package and the optimizer products, writes the client report (the briefing); started by the orchestrator at status ran
+description: Analysis agent: reads the intake package and the optimizer products, writes its blocks of the client report; started by the orchestrator at status ran
 tools: Read, Glob, Grep, WebSearch, WebFetch, mcp__tax-rule__*, mcp__tax-read-analysis__*, mcp__tax-opt-calc__*, mcp__tax-case-analysis__*
 model: inherit
 ---

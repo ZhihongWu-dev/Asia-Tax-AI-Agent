@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""tax-case: the case-file MCP server (agent/case_mcp_spec.md). The only write path of the four agents into cases/<case_id>/.
+"""tax-case: the case-file MCP server (agent/case_mcp_spec.md). The only write path of the three agents into cases/<case_id>/.
 
   python agent/tools/case_server.py --root cases --agent front|analysis|review
 
@@ -174,6 +174,23 @@ def delivered(rd):
         return passed(rd / CHECKLISTS["final"], "final", since) and (
             not lanes or passed(rd / CHECKLISTS["legal_final"], "legal_final", since))
     return False
+
+
+RENAME_TRIES, RENAME_WAIT = 5, 0.2                             # a folder with a file open in it (a PDF viewer) cannot be renamed on Windows
+
+
+def report_dir(cd, r):
+    """The report folder of ledger round `r`: report/<run_id>, or the folder it was set aside to when a later round registered the
+    same run (same input and code on the same day, see Case.set_aside)."""
+    return cd / "report" / (r.get("report") or r["run_id"])
+
+
+def last_delivered(cd, ledger):
+    """The latest earlier round whose report folder holds a delivered edition, or None: the baseline of impact.py."""
+    for r in sorted(ledger["rounds"], key=lambda r: -r["round"]):
+        if r["round"] != ledger["current"] and r.get("run_id") and delivered(report_dir(cd, r)):
+            return r
+    return None
 
 
 FACT_KEYS = ("date", "mode", "amount", "currency", "payer", "payee", "payment", "assume", "entities", "destinations", "valuation",
@@ -567,6 +584,9 @@ class Case:
             return err("conflict", "status is %s; review_intake.md must end with RUNNABLE after the last facts / answers / constraints write" % st)
         if not (cd / "intake" / "products" / run_id / "version.json").exists():
             return err("not_found", "no products %s (version.json missing)" % run_id)
+        _, e = self.set_aside(cd, ledger, run_id)
+        if e:
+            return e
         cur = self.current(ledger)
         cur["run_id"] = run_id
         cur["intake_dirty"] = False
@@ -574,6 +594,43 @@ class Case:
         self.save_ledger(cd, ledger)
         (cd / "report" / run_id).mkdir(parents=True, exist_ok=True)
         return {"case_id": case_id, "round": cur["round"], "run_id": run_id, "status": self.status(cd, ledger), "version": SERVER_VERSION}
+
+    def set_aside(self, cd, ledger, run_id):
+        """An earlier round that registered `run_id` (the same input and code on the same day) keeps its report under
+        report/<run_id>.round-<n>, so the current round starts its own report instead of taking over that round's draft, checklists
+        or PDF as its status. The last delivered edition is not moved: its report stands for this run. Returns (new folder name or None,
+        error or None); a rename Windows refuses (a file inside still open) is tried RENAME_TRIES times, then a conflict, ledger unchanged."""
+        cur = self.current(ledger)
+        held = [r for r in ledger["rounds"] if r.get("run_id") == run_id and r["round"] != cur["round"] and not r.get("report")]
+        base = last_delivered(cd, ledger)
+        if not held or cur.get("run_id") == run_id or (base and base["run_id"] == run_id and not base.get("report")):
+            return None, None
+        kept = "%s.round-%d" % (run_id, max(r["round"] for r in held))
+        rd = cd / "report" / run_id
+        if rd.exists() and not (cd / "report" / kept).exists():
+            for attempt in range(RENAME_TRIES):
+                try:
+                    rd.rename(cd / "report" / kept)
+                    break
+                except OSError as e:
+                    if attempt == RENAME_TRIES - 1:
+                        return None, err("conflict", "report/%s could not be moved to report/%s (a file inside may be open): %s: %s; "
+                                         "close it and run again" % (run_id, kept, type(e).__name__, e), path=str(rd))
+                    time.sleep(RENAME_WAIT)
+        for r in held:
+            r["report"] = kept
+        self.save_ledger(cd, ledger)
+        return kept, None
+
+    def set_aside_run(self, case_id, run_id):
+        """set_aside for the orchestrator, before impact.json is written into report/<run_id>: {"set_aside": name or None}."""
+        if (e := self.need("front")):
+            return e
+        cd, ledger, e = self.opened(case_id)
+        if e:
+            return e
+        kept, e = self.set_aside(cd, ledger, run_id)
+        return e or {"case_id": case_id, "set_aside": kept, "version": SERVER_VERSION}
 
     # ------------------------------------------------------------ status (any)
     def round_current(self, case_id):

@@ -216,7 +216,7 @@ def jp_sg(wb):
     s.row("C22", "Saving per year at that level", "={C21}*({C3}-{C8})", "JPY")
     s.row("C23", "Payback in years", "={C19}/{C22}", "years", "n4")
 
-    s.section("This dividend, and the adverse case")
+    s.section("This dividend, and the case against the client")
     s.row("C24", "Reduced rate at this dividend if the shares are moved first?", '=IF(AND({F3}*{F7}>={L5},{F8}>={L6}),"yes","no")', "", "text",
           "Six months not yet held")
     s.row("C25", "Tax on this dividend if the shares are moved first", '={F1}*MIN({C1},IF({C24}="yes",{L4},{L3}))', "JPY")

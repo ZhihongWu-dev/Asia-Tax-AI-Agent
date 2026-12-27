@@ -1,3 +1,11 @@
+> **Historical record.** A working paper of the system graph's construction, round 1, phase 2 (convert) and step 2b:
+> "Builder L, round 1, step 2b: block L brought to amendment 3". It records the state of the graph and the repository
+> on 2026-12-25, the day it was written; the construction closed on 2026-12-25 (`sysgraph/process/LEDGER.md`, section
+> Rounds, the row "4 | MINORS": "Construction of round 1 closed."). Line numbers, counts and hashes in it are those of
+> that day. Current instead: the graph as the build makes it from the working tree (`sysgraph/STATUS.md`,
+> `sysgraph/MAP.md`, `python sysgraph/tools/query.py`), its specification `sysgraph/sysgraph_spec.md` and the block
+> notes `sysgraph/blocks/<B>/NOTES.md`. Historical record: do not cite as the current design.
+
 # Builder L, round 1, step 2b: block L brought to amendment 3
 
 2026-12-25, 12:27 to 14:10, HEAD `6231c76` (branch `ui-shell`). Brief: `process/round-1/convert/BRIEF-2b.md`, parts

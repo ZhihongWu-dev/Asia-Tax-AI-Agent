@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""The orchestrator of the four agents (agent/orchestration_cli_spec.md): LangGraph picks the next step, Claude Code runs it.
+"""The orchestrator of the three agents (agent/orchestration_cli_spec.md): LangGraph picks the next step, Claude Code runs it.
 
   python agent/tools/orchestrate.py front [case_id]     interactive front session
   python agent/tools/orchestrate.py run <case_id>       walk from the current status to a stop, print one JSON line
@@ -57,7 +57,7 @@ TASKS = {
     "review_intake": "Check the intake package of case {case_id}.",
     "analysis": ("Write your three blocks of the client report for case {case_id}, run {run_id} with write_block: strategy (Part 1), "
                  "plan (Part 7) and points (Appendix A). The program writes the other parts and renders the report from your blocks."),
-    "review_draft": "Check the briefing draft of case {case_id}, run {run_id}.",
+    "review_draft": "Check the report draft of case {case_id}, run {run_id}.",
 }
 REVISE_TASKS = {
     "analysis": " Mode: revise against run {base}; see {case_id}/report/{run_id}/impact.json. Your blocks of the last edition are copied into "
@@ -81,7 +81,7 @@ FINDING_LABEL = re.compile(r"(?i)^\s*(?:[-*]\s*)?(?:\d+\.\s*)?\**\s*(" + words.L
 FINDINGS_CAP = 6000                                     # characters of checklist findings carried into a return task
 REWRITE = re.compile(r"(?m)^\s*REWRITE:\s*full\s*$")
 SECTIONED = False                                      # the analysis node drafts in parts (spec §10); False = one agent writes the whole draft
-WORKER_TASK = ("Write {parts} of the briefing draft for case {case_id}, run {run_id}. You are one of several section writers working at the same time: "
+WORKER_TASK = ("Write {parts} of the report draft for case {case_id}, run {run_id}. You are one of several section writers working at the same time: "
                "the other parts, the opening declaration and Part 1 are written by others; the heading, the tables and Appendix B are the "
                "program's. Read report/{run_id}/frame/frame.md first: it gives the names of the structures, which you use exactly, and the "
                "program tables, which the program adds to the client copy and you never retype. Then read what your parts "
@@ -89,7 +89,7 @@ WORKER_TASK = ("Write {parts} of the briefing draft for case {case_id}, run {run
                "heading line; sources = the sources of that part as a JSON list); every figure, citation and factual assertion you write outside the "
                "tables needs a source row. Correct a part with edit_section or by writing it again; never write another part or the whole draft. "
                "Stop when your parts are saved.")
-INTEGRATOR_TASK = ("Finish the briefing draft for case {case_id}, run {run_id}. It is built from parts: {made}; the heading, the tables and "
+INTEGRATOR_TASK = ("Finish the report draft for case {case_id}, run {run_id}. It is built from parts: {made}; the heading, the tables and "
                    "Appendix B are the program's. {todo}"
                    "First read the assembled "
                    "report/{run_id}/briefing.md and write the opening declaration of assumptions (section head) and Part 1 (section 1) "
@@ -579,9 +579,14 @@ def optimizer_run(case_id):
     run_id = done.get("run_id")
     if done.get("error") and not (done["error"] == "conflict" and run_id):
         return None, "agent_failed", "optimizer: %s" % done.get("detail")
-    earlier = earlier_runs(case_id)
-    if run_id in earlier:
-        return None, "no_change", "the facts are unchanged since run %s, so the report stands" % run_id
+    base = imp().baseline(case_id)
+    if base and run_id == base["run_id"]:                      # only the delivered edition stands; an earlier round may never have been
+        return None, "no_change", "the facts are unchanged since run %s, the last delivered edition, so the report stands" % run_id
+    aside = case().set_aside_run(case_id, run_id)              # an earlier round of the same run keeps its report; this round writes its own
+    if aside.get("error"):
+        return None, "agent_failed", "set_aside_run: %s" % aside.get("detail")
+    if aside.get("set_aside"):
+        say("%s: run %s was registered by an earlier round; its report is kept as report/%s" % (case_id, run_id, aside["set_aside"]))
     found = imp().impact(case_id, run_id)                      # before registering: a run that changes nothing does not open a report
     say("%s: impact %s (%s)" % (case_id, found["level"], "; ".join(found["reasons"])))
     if found["level"] == "none":
@@ -590,6 +595,7 @@ def optimizer_run(case_id):
     if registered.get("error"):
         return None, "agent_failed", "round_set_run: %s" % registered.get("detail")
     index_products(case_id, run_id)
+    earlier = [r for r in earlier_runs(case_id) if r != run_id]
     if earlier:
         products = "%s/intake/products/" % case_id
         compared = optimizer_tool("diff", {"products": products + run_id, "against": products + earlier[-1]})
@@ -622,6 +628,7 @@ READ_NOTE = (" Before anything else read the prefetch pack %s: it holds what thi
 def read_hint(case_id, node):
     """The pack of `node` and the case's file list, for the task text."""
     agent = NODE_AGENT.get(node, "analysis")
+    r = None
     try:
         r = read_core.Reader(agent, cases_root=CASES, log=False)
         made = r.pack(case_id, node)
@@ -637,6 +644,9 @@ def read_hint(case_id, node):
     except Exception as e:                                      # noqa: BLE001  (the agent can still map the case itself)
         say("%s: no pack for %s: %s: %s" % (case_id, node, type(e).__name__, e))
         return ""
+    finally:
+        if r is not None:
+            r.close()                                           # the indexes it opened stay free for the next writer
 
 
 def lane_prepare(node, case_id, cur):
@@ -667,7 +677,7 @@ def lane_prepare(node, case_id, cur):
             shutil.copyfile(last, last.with_name(last.name + ".prev"))
         last.write_text(content, encoding="utf-8")
         return None, why
-    task = LANE_TASK.format(what="briefing draft", case_id=case_id, run_id=run_id, extract=relative(path), n=n, which=which)
+    task = LANE_TASK.format(what="report draft", case_id=case_id, run_id=run_id, extract=relative(path), n=n, which=which)
     if recheck:
         task += LANE_RECHECK.format(last=relative(last))
     return task, lane
@@ -859,7 +869,7 @@ def agent_node(node):
             if mode["level"] == "revise" and node in ("analysis", "review_draft") and asked_full(case_id, cur):
                 imp().impact(case_id, cur.get("run_id"), review_says_full=True)          # the edition falls back to a full rewrite
                 say("%s: %s asked for a full rewrite" % (case_id, node))
-                state.update(redo="analysis", reason="the revised edition cannot stand; write the briefing in full from this run's products")
+                state.update(redo="analysis", reason="the revised edition cannot stand; write the report in full from this run's products")
             back = info(case_id).get("return_to")
             if agent == "review" and back and back["to"] != "front" and back["which"] != "intake":
                 case().round_revise(case_id)

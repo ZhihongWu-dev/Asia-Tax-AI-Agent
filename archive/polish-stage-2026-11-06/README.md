@@ -1,3 +1,11 @@
+> **Historical record.** This folder holds the specification of the polish agent, a stage of the agent flow that
+> stopped being current on 2026-11-06 (the date given in `AGENTS.md` and in `agent/orchestration_cli_spec.md` §13;
+> commit `6b07c54` of 2026-11-07, "Drop the polish and final-review stages; the reviewed draft is the report"). The
+> folder was made on 2026-12-27 (commit `9b33b6e`, "Remove the leftovers of the polish stage"). Current instead:
+> `agent/analysis_agent_spec.md` (the analysis agent writes the client report), `agent/review_agent_spec.md` (stage 2
+> checks the draft) and `agent/orchestration_cli_spec.md` §13 (the program's render step typesets the reviewed draft).
+> Historical record: do not cite as the current design.
+
 # Archive: the polish stage (removed 2026-11-06)
 
 Until 2026-11-06 a fourth case agent, polish, rewrote the reviewed draft to firm standard, wrote

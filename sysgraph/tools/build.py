@@ -1,4 +1,4 @@
-"""Build the system graph (sysgraph/process/CHARTER.md §6): extract the mechanical dimensions from the working tree,
+"""Build the system graph (sysgraph/sysgraph_spec.md §3.1): extract the mechanical dimensions from the working tree,
 merge the curated sources of the five blocks, validate, and write the tables, STATUS.md and MAP.md.
 
   python sysgraph/tools/build.py                       full build into sysgraph/out, sysgraph/STATUS.md and MAP.md: the published

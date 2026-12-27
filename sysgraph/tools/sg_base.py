@@ -1,4 +1,4 @@
-"""Shared pieces of the system-graph tools (sysgraph/process/CHARTER.md §4, §6): the schema tables, the partition,
+"""Shared pieces of the system-graph tools (sysgraph/sysgraph_spec.md §1.1, §1.4, §2.1): the schema tables, the partition,
 guarded file access, JSON Lines reading, the graph container and the violation list.
 
 Python 3.11, standard library only. Imported by every other tool; not run directly.
@@ -50,8 +50,8 @@ OUTSIDE = "sysgraph/process/"            # the working papers of the constructio
 
 # Names that hold credentials (.gitignore, "Environment and secrets"): never opened, whatever a block declares.
 SECRET = re.compile(r"(?:^|/)(?:\.env(?:\.(?!example$)[^/]*)?|key\.md|[^/]*\.pem|[^/]*\.key)$|(?:^|/)secrets/")
-# The homes of the two CLIs, listed in .gitignore with the secrets (§11 of the charter): no file under them is opened, none is
-# declared local-only, none is evidence. A pattern node may name a place there.
+# The homes of the two CLIs, listed in .gitignore with the secrets (sysgraph/sysgraph_spec.md §1.4, §2.3): no file under
+# them is opened, none is declared local-only, none is evidence. A pattern node may name a place there.
 CLOSED = (".codex/runtime/", ".codex/claude-runtime/")
 BINARY_EXT = {"pdf", "png", "jpg", "jpeg", "gif", "webp", "ico", "xls", "xlsx", "doc", "docx", "sqlite", "db", "npy",
               "zip", "gz", "woff", "woff2", "ttf", "otf", "pyc", "exe", "dll"}

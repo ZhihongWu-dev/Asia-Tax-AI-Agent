@@ -1,3 +1,13 @@
+> **Historical record.** A working paper of the system graph's construction, round 1, phase 2 (convert) and step 2b:
+> "Rulings that close step 2b (set 5, S84 to S103)". It records the state of the graph and the repository on
+> 2026-12-25, the day it was written; the construction closed on 2026-12-25 (`sysgraph/process/LEDGER.md`, section
+> Rounds, the row "4 | MINORS": "Construction of round 1 closed."). Line numbers, counts and hashes in it are those of
+> that day. The rulings it issued are kept, with the condition of each, in `sysgraph/process/LEDGER.md` (section
+> Rulings); the amended `sysgraph/process/CHARTER.md` holds them and `sysgraph/sysgraph_spec.md` cites them by number.
+> Current instead: the graph as the build makes it from the working tree (`sysgraph/STATUS.md`, `sysgraph/MAP.md`,
+> `python sysgraph/tools/query.py`), its specification `sysgraph/sysgraph_spec.md` and the block notes
+> `sysgraph/blocks/<B>/NOTES.md`. Historical record: do not cite as the current design.
+
 # Rulings that close step 2b (set 5, S84 to S103)
 
 Supervisor, 2026-12-25, after reading `R-2b.md`, `T-2b.md` and `A-2b.md` in full and the code they cite (the lines

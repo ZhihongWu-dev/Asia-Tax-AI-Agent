@@ -70,6 +70,10 @@
      [
       "DISCRETION",
       "ppt"
+     ],
+     [
+      "MISSING",
+      "owner_safe_harbour"
      ]
     ]
    }
@@ -130,6 +134,10 @@
      [
       "DISCRETION",
       "ppt"
+     ],
+     [
+      "MISSING",
+      "owner_safe_harbour"
      ]
     ]
    }
@@ -176,6 +184,10 @@
      [
       "DISCRETION",
       "parent_bo"
+     ],
+     [
+      "MISSING",
+      "owner_safe_harbour"
      ]
     ]
    }
