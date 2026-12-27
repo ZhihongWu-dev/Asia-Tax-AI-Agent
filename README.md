@@ -63,14 +63,13 @@ Settings read from the process environment only (not from `.env`):
 
 ## Agents and their prompts
 
-Each agent's prompt is the `text` block in section "The prompt handed over" of its spec. Edit the English spec (the master) and its Chinese translation `*.zh.md` together, then regenerate the definitions the CLIs load:
+Each agent's prompt is the `text` block in section "The prompt handed over" of its spec. Edit the English spec (the master) and its Chinese translation `*.zh.md` together, then regenerate the definitions Claude Code loads (the Codex nodes build theirs from the specs at run time, `agent/tools/make_codex.py`):
 
 ```sh
 python agent/tools/make_agents.py    # .claude/agents/*.md and .claude/agents.json, from the English specs
-python agent/tools/make_codex.py     # .codex/agents/*.md, from the same English specs plus a Codex tool bridge
 ```
 
-Do not edit `.claude/agents/` or `.codex/agents/` by hand.
+Do not edit `.claude/agents/` by hand.
 
 | Agent | Where it runs, model and reasoning (`agent/harness.json`) | Prompt | Spec (English master) |
 |---|---|---|---|

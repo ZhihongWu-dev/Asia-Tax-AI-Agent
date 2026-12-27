@@ -7,9 +7,6 @@
 {"path": ".claude/mcp/review.json", "role": "config", "generated": true, "note": "the MCP servers the review agent is given on the Claude path (--mcp-config, --strict-mcp-config); cut out of .mcp.json by make_agents.py"}
 {"path": ".claude/settings.json", "role": "config", "generated": false, "note": "Claude Code project settings: the PreToolUse hook (guard_hook.py) and the PostToolUse hook (log_hook.py); maintained by hand (no code writes it)"}
 {"path": ".codex/README.md", "role": "doc", "generated": false, "note": "the Codex harness: how to run it, isolation, sessions, hooks, limits; parts are overtaken (it names a review_final node; two statements on the web host's harness disagree)"}
-{"path": ".codex/agents/analysis.md", "role": "prompt", "generated": true, "note": "Codex role instructions of the analysis agent as make_codex.py writes them; no code reads the file (the adapter builds the instructions at call time with make_codex.instruction)"}
-{"path": ".codex/agents/front.md", "role": "prompt", "generated": true, "note": "Codex role instructions of the front agent as make_codex.py writes them; no code reads the file (the adapter builds the instructions at call time with make_codex.instruction)"}
-{"path": ".codex/agents/review.md", "role": "prompt", "generated": true, "note": "Codex role instructions of the review agent as make_codex.py writes them; no code reads the file (the adapter builds the instructions at call time with make_codex.instruction)"}
 {"path": ".mcp.json", "role": "config", "generated": false, "note": "the project's master list of MCP servers (13 entries run from 5 modules); read by make_agents.py, codex_adapter.py and codex_mcp.py"}
 {"path": "agent/analysis_agent_spec.md", "role": "spec", "generated": false, "note": "specification of the analysis agent; its ```text block(s) are the agent's prompt (master since 2026-11-25)"}
 {"path": "agent/analysis_agent_spec.zh.md", "role": "spec_translation", "generated": false, "note": "Chinese translation of agent/analysis_agent_spec.md (the English file is the master since 2026-11-25)"}
@@ -45,7 +42,7 @@
 {"path": "agent/tools/law_index.py", "role": "code", "generated": false, "note": "builds the law-library index of the retrieval layer (units, edges, FTS, BGE-M3 vectors)"}
 {"path": "agent/tools/log_hook.py", "role": "code", "generated": false, "note": "Claude Code PostToolUse hook: one line per tool call into the case's call log"}
 {"path": "agent/tools/make_agents.py", "role": "code", "generated": false, "note": "generates the Claude agent definitions and per-agent MCP configs from the agent specs and .mcp.json"}
-{"path": "agent/tools/make_codex.py", "role": "code", "generated": false, "note": "the Codex role instructions (computed at call time, and written to .codex/agents/)"}
+{"path": "agent/tools/make_codex.py", "role": "code", "generated": false, "note": "the Codex role instructions: instruction(role), computed at call time by codex_adapter.prepare; writes no file since 2026-12-27"}
 {"path": "agent/tools/mcp_call.py", "role": "code", "generated": false, "note": "calls one tool of one MCP server module in its own process (the program steps' way to the optimizer)"}
 {"path": "agent/tools/orchestrate.py", "role": "code", "generated": false, "note": "the orchestrator: the LangGraph flow, the program steps, the Claude Code calls, the CLI"}
 {"path": "agent/tools/orchestrate_codex.py", "role": "code", "generated": false, "note": "the same flow with a harness selector: each agent call on Codex or Claude as configured"}

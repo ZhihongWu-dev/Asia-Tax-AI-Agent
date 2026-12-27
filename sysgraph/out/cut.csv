@@ -23,9 +23,8 @@ cmd:rule/tools/eval.py --generates--> file:case_end2end/expected/eval_cn-sg_alte
 cmd:rule/tools/eval.py --generates--> file:case_end2end/expected/eval_hk-sg_onward.txt,71f1a1f82d54,W,R,W,R,confirmed,R: confirm
 cmd:rule/tools/query.py judgment_points --generates--> file:case_end2end/expected/judgment_points_cn-hk.json,9bad83776553,W,R,W,R,confirmed,R: confirm
 cmd:rule/tools/trace.py --generates--> file:case_end2end/expected/trace_cn-hk_as_is.txt,ba3fd1fc01fc,W,R,W,R,confirmed,R: confirm
-conv:agent-definitions-edit-the-spec --mirrors--> conv:agent-definitions-not-by-hand,5b295bf7972e,A,A,W,W,confirmed,W: confirm
-conv:agent-definitions-not-by-hand --governs--> dir:.claude/agents/,8c1587c18002,W,W,A,A,confirmed,A: confirm
-conv:agent-definitions-not-by-hand --governs--> dir:.codex/agents/,df31410bf833,W,W,A,A,confirmed,A: confirm
+conv:agent-definitions-edit-the-spec --mirrors--> conv:agent-definitions-not-by-hand,829202611052,A,A,W,W,confirmed,W: confirm
+conv:agent-definitions-not-by-hand --governs--> dir:.claude/agents/,839d9862b2ec,W,W,A,A,confirmed,A: confirm
 conv:agent-layer-writes-english-quotes-original --mirrors--> conv:authored-text-english,49c4efd92408,A,A,W,W,confirmed,W: confirm
 conv:agent-layer-writes-english-quotes-original --mirrors--> conv:law-quotes-verbatim,04922c0c6f55,A,A,W,W,confirmed,W: confirm
 conv:agent-specs-english-master --mirrors--> conv:specs-english-master,9e3c1742e78f,A,A,W,W,confirmed,W: confirm
@@ -462,8 +461,7 @@ sec:AGENTS.md#checks --documents--> cmd:rule/tools/build.py,0c20f3a3732e,W,W,R,R
 sec:AGENTS.md#checks --documents--> cmd:rule/tools/test_mcp_server.py,7d7615851bf8,W,W,R,R,confirmed,R: confirm
 sec:AGENTS.md#checks --documents--> cmd:sysgraph/tools/build.py,1205fa03975a,W,W,T,T,confirmed,T: confirm
 sec:AGENTS.md#checks --documents--> cmd:sysgraph/tools/selftest.py,513f6a5b72bf,W,W,T,T,confirmed,T: confirm
-sec:AGENTS.md#layout --documents--> cmd:agent/tools/make_agents.py,e8b18e9824bd,W,W,A,A,confirmed,A: confirm
-sec:AGENTS.md#layout --documents--> cmd:agent/tools/make_codex.py,db93165feece,W,W,A,A,confirmed,A: confirm
+sec:AGENTS.md#layout --documents--> cmd:agent/tools/make_agents.py,bb795e56a552,W,W,A,A,confirmed,A: confirm
 sec:AGENTS.md#layout --documents--> cmd:export/export.py,16fd2976fcb3,W,W,L,L,confirmed,L: confirm
 sec:AGENTS.md#layout --documents--> cmd:sysgraph/tools/query.py brief,630486ff96f0,W,W,T,T,confirmed,T: confirm
 sec:AGENTS.md#layout --documents--> cmd:sysgraph/tools/query.py impact,cadf650ce873,W,W,T,T,confirmed,T: confirm
@@ -484,7 +482,6 @@ sec:README.md#agents-and-their-prompts --documents--> agent:analysis,97daaa96254
 sec:README.md#agents-and-their-prompts --documents--> agent:front,d62d57ef7823,W,W,A,A,confirmed,A: confirm
 sec:README.md#agents-and-their-prompts --documents--> agent:review,54d6329dcacf,W,W,A,A,confirmed,A: confirm
 sec:README.md#agents-and-their-prompts --documents--> cmd:agent/tools/make_agents.py,b66526b05eb2,W,W,A,A,confirmed,A: confirm
-sec:README.md#agents-and-their-prompts --documents--> cmd:agent/tools/make_codex.py,aac229397652,W,W,A,A,confirmed,A: confirm
 sec:README.md#agents-and-their-prompts --documents--> file:agent/harness.json,d223b0bd0ed9,W,W,A,A,confirmed,A: confirm
 sec:README.md#agents-and-their-prompts --mirrors--> file:agent/harness.json,298ba7864d27,W,W,A,A,confirmed,A: confirm
 sec:README.md#how-a-case-runs --mirrors--> sec:agent/orchestration_cli_spec.md#8,c198e371ea7b,W,W,A,A,confirmed,A: confirm

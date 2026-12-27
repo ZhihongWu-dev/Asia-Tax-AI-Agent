@@ -36,7 +36,6 @@ module's graph, routing, optimizer, prefetch and mechanical checks.
 
 ```powershell
 conda activate tax
-python agent/tools/make_codex.py
 
 # Native GPT for every agent node; persistent client dialogue in this worktree.
 python agent/tools/orchestrate_codex.py front CASE-CODEX-001 --harness codex
@@ -120,9 +119,10 @@ python agent/tools/test_codex.py
 python agent/tools/test_orchestrate.py
 ```
 
-The English role definitions in `.codex/agents/` are generated from the same
-English business specification blocks as Claude. Edit the authoritative Chinese
-spec and its English counterpart together, then regenerate. No business or legal
+Each Codex node's instructions are built at run time from the same English
+business specification blocks as Claude (`agent/tools/make_codex.py`, called by
+`codex_adapter.py`); nothing needs regenerating. Edit the English spec and its
+Chinese translation together. No business or legal
 specifications were changed by this integration.
 
 The implementation follows the official OpenAI documentation for

@@ -5,7 +5,7 @@ counted by that build from the working tree. How to ask the graph and how to kee
 (Chinese: `sysgraph/sysgraph_spec.zh.md`). Gates, coverage and the defects the graph shows: `STATUS.md`.
 
 ```
-nodes=5509 edges=25481 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=a4bbae27502da716
+nodes=5503 edges=25469 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=aa9e1edda77a06d3
 ```
 
 ## Blocks and their sources
@@ -21,29 +21,29 @@ extracts counts here too).
 | T | graph tools | `sysgraph/` | 65 | 12 | 285 |
 | L | library and export | `database/` `export/` `.cache/` | 60 | 130 | 888 |
 | R | rule, optimization, validation | `rule/` `optimization/` `validation/` | 50 | 124 | 940 |
-| A | agents and orchestration | `agent/` `.claude/` `.codex/` `.mcp.json` `cases/` | 71 | 237 | 1913 |
-| W | web apps and project level | `apps/` `case_end2end/` `case_end2end_jp/` `ui/` `*` | 87 | 158 | 1055 |
+| A | agents and orchestration | `agent/` `.claude/` `.codex/` `.mcp.json` `cases/` | 68 | 236 | 1902 |
+| W | web apps and project level | `apps/` `case_end2end/` `case_end2end_jp/` `ui/` `*` | 87 | 158 | 1052 |
 
 ## Node kinds and edge types in use
 
 What each kind and type means: `sysgraph/schema/node_kinds.csv`, `edge_types.csv`, `dims.csv`.
 
-- nodes by kind: agent 3, api 32, block 5, cmd 90, conv 121, dec 6, dir 54, env 37, ext 24, file 333, flow 8, jur 11, lawdec 106, lawdoc 319, mcp 12, mcptool 77, param 991, pat 133, pred 11, repo 1, req 60, rule 453, sec 682, set 6, slot 9, sym 1785, table 46, var 94
+- nodes by kind: agent 3, api 32, block 5, cmd 89, conv 121, dec 6, dir 53, env 37, ext 24, file 330, flow 8, jur 11, lawdec 106, lawdoc 319, mcp 12, mcptool 77, param 991, pat 133, pred 11, repo 1, req 60, rule 453, sec 682, set 6, slot 9, sym 1784, table 46, var 94
 
 Edges by dimension and type:
 
-- D1 structure: contains 5066
-- D2 code: calls 4016, exposes 282, imports 328, invokes 32
-- D3 data: configures 81, generates 120, reads 1085, serves 4, writes 475
-- D4 governance: decides 36, documents 307, governs 413, implements 184, mirrors 364, realised_by 152, refers_to 2416, specifies 580, supersedes 2, translates 17
+- D1 structure: contains 5061
+- D2 code: calls 4014, exposes 280, imports 328, invokes 32
+- D3 data: configures 81, generates 117, reads 1085, serves 4, writes 472
+- D4 governance: decides 36, documents 303, governs 411, implements 184, mirrors 364, realised_by 152, refers_to 2439, specifies 580, supersedes 2, translates 17
 - D5 verification: checks 155, expects 21, tests 628
 - D6 runtime: calls_api 57, depends_on 45, flows_to 12, handled_by 41, offers 123, prompted_by 23, runs 21, served_by 22, uses 24
 - D7 law content: cites 1743, in_jur 2198, in_slot 1444, interpreted_by 289, overrides 7, stored_as 656, uses_param 630, uses_pred 213, uses_var 680
-- D8 history: cochanges 489
+- D8 history: cochanges 475
 
 ## Entry points
 
-Commands (`cmd`): 90; by block: A 29, L 18, R 27, T 10, W 6. `query.py brief <file>` names a file's commands.
+Commands (`cmd`): 89; by block: A 28, L 18, R 27, T 10, W 6. `query.py brief <file>` names a file's commands.
 
 HTTP endpoints (`api`) and the code that handles each (32):
 

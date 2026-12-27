@@ -1,5 +1,8 @@
-"""Generate Codex role instructions from the same English specifications as Claude."""
-from make_agents import PROJECT, SPECS, SAVE_TOOLS, SAVING, prompt_of
+"""Codex role instructions, built from the same English specifications as Claude.
+
+codex_adapter.prepare calls instruction(role) for every node. The generated .codex/agents/*.md files were dropped on
+2026-12-27: nothing read them, and the Codex CLI loads only TOML role files from that folder."""
+from make_agents import SAVE_TOOLS, SAVING, prompt_of
 
 BRIDGE = """You run in the native Codex CLI as the {role} case agent.
 The business specification below is shared with the Claude harness. Tool translation:
@@ -20,15 +23,3 @@ the client's language. Quotes retain their original language.
 def instruction(role):
     return BRIDGE.format(role=role) + "\n" + prompt_of(role) + "\n\n" + SAVING % SAVE_TOOLS[role] + "\n"
 
-
-def generate():
-    out = PROJECT / ".codex" / "agents"
-    out.mkdir(parents=True, exist_ok=True)
-    for role in SPECS:
-        text = instruction(role)
-        (out / (role + ".md")).write_text(text, encoding="utf-8")
-    return out
-
-
-if __name__ == "__main__":
-    print("Generated:", generate())
