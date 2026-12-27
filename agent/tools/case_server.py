@@ -185,6 +185,29 @@ def report_dir(cd, r):
     return cd / "report" / (r.get("report") or r["run_id"])
 
 
+def link_report(cd, run_id, rnd=None):
+    """The report folder a PDF link names: (folder, None), or (None, "not_found" / "ambiguous"). A link carries the round it was
+    written for (since 2026-12-27), so it keeps its round's PDF after a later round of the same run set that round aside. A link
+    without a round (written earlier) names report/<run_id> only while no round of that run was set aside; after that it could
+    name either round, so it is refused rather than serve another round's PDF. A link whose run no round holds any more (the round
+    ran again and registered another run) names report/<run_id> when it exists: a folder set aside belongs to a round that still
+    names the run, so no other round can claim it."""
+    try:
+        ledger = json.loads((cd / "rounds.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None, "not_found"
+    held = [r for r in ledger.get("rounds", []) if r.get("run_id") == run_id]
+    if not held:
+        plain = cd / "report" / run_id
+        return (plain, None) if plain.is_dir() else (None, "not_found")
+    if rnd is not None:
+        r = next((r for r in held if r.get("round") == rnd), None)
+        return (report_dir(cd, r), None) if r else (None, "not_found")
+    if any(r.get("report") for r in held):
+        return None, "ambiguous"
+    return cd / "report" / run_id, None
+
+
 def last_delivered(cd, ledger):
     """The latest earlier round whose report folder holds a delivered edition, or None: the baseline of impact.py."""
     for r in sorted(ledger["rounds"], key=lambda r: -r["round"]):

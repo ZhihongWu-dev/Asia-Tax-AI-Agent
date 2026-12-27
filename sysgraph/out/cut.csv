@@ -7,7 +7,7 @@ agent:review --reads--> pat:cases/<case>/intake/products/<run>/ranking.json,3489
 agent:review --reads--> pat:cases/<case>/intake/products/<run>/tax.json,a10f2f9915d2,A,A,R,R,confirmed,R: confirm
 agent:review --reads--> pat:cases/<case>/intake/products/<run>/variants.json,43b637443afd,A,A,R,R,confirmed,R: confirm
 api:GET /api/cases/{case_id}/panel --serves--> pat:cases/<case>/report/<run>/panel.json,575196901940,W,W,A,A,confirmed,A: confirm
-api:GET /api/cases/{case_id}/report/{run_id}/briefing.pdf --serves--> pat:cases/<case>/report/<run>/briefing.pdf,1cc6f15796d1,W,W,A,A,confirmed,A: confirm
+api:GET /api/cases/{case_id}/report/{run_id}/briefing.pdf --serves--> pat:cases/<case>/report/<run>/briefing.pdf,2680c0371a80,W,W,A,A,confirmed,A: confirm
 cmd:rule/tools/build.py --reads--> file:database/clause.csv,ecc98d256b4d,R,R,L,L,confirmed,L: confirm
 cmd:rule/tools/build.py --reads--> file:database/decision.csv,7b6b7ee40a6c,R,R,L,L,confirmed,L: confirm
 cmd:rule/tools/build.py --reads--> file:database/doc.csv,897f4fd3ae5e,R,R,L,L,confirmed,L: confirm
@@ -756,7 +756,7 @@ sym:apps/api/server.py::relay --checks--> conv:no-system-identifiers-in-client-t
 sym:apps/api/server.py::relay --reads--> pat:cases/<case>/report/<run>/panel.json,ee9207e1669f,W,W,A,A,confirmed,A: confirm
 sym:apps/api/server.py::relay --runs--> agent:front,0f6a0d18de7f,W,W,A,A,confirmed,A: confirm
 sym:apps/api/server.py::remove_document --calls--> sym:agent/tools/case_server.py::Case.remove_document,42a9a46cd375,W,W,A,A,confirmed,A: confirm
-sym:apps/api/server.py::report --reads--> pat:cases/<case>/report/<run>/briefing.pdf,0f3cda14bad8,W,W,A,A,confirmed,A: confirm
+sym:apps/api/server.py::report --reads--> pat:cases/<case>/report/<run>/briefing.pdf,fe1be8d64657,W,W,A,A,confirmed,A: confirm
 sym:apps/api/server.py::report_url --reads--> pat:cases/<case>/report/<run>/briefing.pdf,be69cd122868,W,W,A,A,confirmed,A: confirm
 sym:apps/api/server.py::search_of --reads--> pat:cases/<case>/intake/products/<run>/branches.json,b2a36b7b5642,W,W,R,R,confirmed,R: confirm
 sym:apps/api/server.py::search_of --reads--> pat:cases/<case>/intake/products/<run>/brief.json,c24209a1a736,W,W,R,R,confirmed,R: confirm

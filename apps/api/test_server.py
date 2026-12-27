@@ -5,8 +5,8 @@
 
 The README's API table against the routes the host declares, the two request guards (host name, own-page header), the
 refusals of a malformed case or atlas id, the local session, the cover note's word count against the report's, the claim
-that lets one front turn or run at a time work on a case, and the numbering of the stream files of front turns (in a
-temporary folder taxapi-*, removed at the end).
+that lets one front turn or run at a time work on a case, the numbering of the stream files of front turns, and the PDF
+link that keeps its round (in a temporary folder taxapi-*, removed at the end).
 """
 import re
 import sys
@@ -140,6 +140,41 @@ def claude_session(tmp):
     check("a Claude front turn is started bound to its case", seen == {"agent": "front", "node": "front", "case": case}, seen)
 
 
+def pdf_links(tmp, client):
+    """A PDF link keeps the round it was written for (DEFECTS row 71): round 1 delivered run R, a later round 2 registered R
+    again, and the case server set round 1's folder aside as report/R.round-1."""
+    import json
+    case, run = "CASE-20260101-abcdef", "20261227-0a1b2c3d"
+    cd = tmp / case
+    (cd / "report" / (run + ".round-1")).mkdir(parents=True)
+    (cd / "report" / run).mkdir(parents=True)
+    (cd / "chat.json").write_text(json.dumps({"messages": []}), encoding="utf-8")
+    (cd / "report" / (run + ".round-1") / "briefing.pdf").write_bytes(b"%PDF round 1")
+    (cd / "report" / run / "briefing.pdf").write_bytes(b"%PDF round 2")
+    (cd / "rounds.json").write_text(json.dumps({"current": 2, "rounds": [{"round": 1, "run_id": run, "report": run + ".round-1"},
+                                                                         {"round": 2, "run_id": run}]}), encoding="utf-8")
+    url = server.report_url(case, run, 2)
+    check("a PDF link carries its round", url == "/api/cases/%s/report/%s/briefing.pdf?round=2" % (case, run), url)
+    base = "/api/cases/%s/report/%s/briefing.pdf" % (case, run)
+    r1, r2 = client.get(base + "?round=1"), client.get(base + "?round=2")
+    check("an old message's link (round 1) still serves round 1's PDF", r1.status_code == 200 and r1.content == b"%PDF round 1", r1.status_code)
+    check("the new message's link (round 2) serves round 2's PDF", r2.status_code == 200 and r2.content == b"%PDF round 2", r2.status_code)
+    r = client.get(base)
+    check("a link without its round to a run set aside is refused, not served from another round",
+          r.status_code == 410 and r.json().get("detail") == "report_link_outdated", (r.status_code, r.text[:200]))
+    r = client.get(base + "?round=7")
+    check("a round that did not register the run is not found", r.status_code == 404, r.status_code)
+    (cd / "rounds.json").write_text(json.dumps({"current": 1, "rounds": [{"round": 1, "run_id": run}]}), encoding="utf-8")
+    r = client.get(base)
+    check("a link without its round still works while nothing was set aside", r.status_code == 200 and r.content == b"%PDF round 2", r.status_code)
+    (cd / "rounds.json").write_text(json.dumps({"current": 1, "rounds": [{"round": 1, "run_id": "20261227-ffffffff"}]}), encoding="utf-8")
+    r = client.get(base + "?round=1")
+    check("a link whose run no round holds any more (the round ran again) serves report/<run_id>",
+          r.status_code == 200 and r.content == b"%PDF round 2", r.status_code)
+    r = client.get(base + "?round=one")
+    check("a round that is not a number is refused", r.status_code == 422, r.status_code)
+
+
 def main():
     declared = {(m, r.path) for r in server.app.routes if isinstance(r, APIRoute) for m in r.methods if m != "HEAD"}
     documented = readme_routes()
@@ -181,6 +216,7 @@ def main():
 
             claims(Path(tmp))
             claude_session(Path(tmp))
+            pdf_links(Path(tmp), client)
         finally:
             server.CASES = saved
 

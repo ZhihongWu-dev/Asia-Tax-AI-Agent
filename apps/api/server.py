@@ -30,6 +30,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "agent" / "tools"), str(Path(__file__).resolve().parent)]
 import orchestrate as orch  # noqa: E402
+from case_server import link_report  # noqa: E402
 import atlas  # noqa: E402
 import words  # noqa: E402
 from feed import LEAK, Tail, client_text, merged  # noqa: E402
@@ -299,9 +300,11 @@ class ClaudeTurn:
         return reply, code or (None if reply else "agent_failed")
 
 
-def report_url(case_id, run_id):
+def report_url(case_id, run_id, rnd):
+    """The PDF link of round `rnd`'s report; it carries the round, so a later round of the same run (whose earlier folder the
+    case server sets aside as report/<run_id>.round-<n>) does not change what an old message's link serves."""
     if run_id and (CASES / case_id / "report" / run_id / "briefing.pdf").exists():
-        return "/api/cases/%s/report/%s/briefing.pdf" % (case_id, run_id)
+        return "/api/cases/%s/report/%s/briefing.pdf?round=%s" % (case_id, run_id, rnd)
     return None
 
 
@@ -396,11 +399,12 @@ def relay(case_id, stop):
             reply = RELAY_FALLBACK[stop["stop"]]
         opens = None
         if stop["stop"] == "delivered":                  # 2026-11-25: the note carries a button that opens the report panel
-            run_id = orch.info(case_id).get("run_id")
+            now = orch.info(case_id)
+            run_id = now.get("run_id")
             if run_id and (CASES / case_id / "report" / run_id / "panel.json").exists():
                 opens = run_id
             else:
-                url = report_url(case_id, run_id)
+                url = report_url(case_id, run_id, now.get("round"))
                 reply += "\n\n[Download the report (PDF)](%s)" % url if url else ""
         with guard:
             doc = load(case_id)
@@ -665,7 +669,7 @@ def snapshot(case_id, after):
     interrupted = not active and (doc.get("held") or any(s["state"] == "stopped" for s in steps))
     return {"active": active, "turning": case_id in turning, "status": cur.get("status"), "round": cur.get("round"), "revision": cur.get("revision", 0),
             "steps": steps, "stop": stop, "can_resume": case_id not in turning and (interrupted or bool(not active and stop and stop["stop"] in RESUMABLE)),
-            "report": report_url(case_id, cur.get("run_id")) if cur.get("status") == "delivered" else None,
+            "report": report_url(case_id, cur.get("run_id"), cur.get("round")) if cur.get("status") == "delivered" else None,
             "panel": bool(cur.get("run_id")) and (CASES / case_id / "report" / str(cur.get("run_id")) / "panel.json").exists(),
             "chat_revision": doc["revision"], "blocks": blocks, "items": items, "cursor": cursor}
 
@@ -1031,15 +1035,22 @@ def panel_state(case_id):
         raise failure("panel_not_ready", 404)
     doc.pop("case_id", None)
     doc.pop("run_id", None)
-    doc["export"] = report_url(case_id, run_id) if doc.get("export_ready") else None
+    doc["export"] = report_url(case_id, run_id, cur.get("round")) if doc.get("export_ready") else None
     return doc
 
 
 @app.get("/api/cases/{case_id}/report/{run_id}/briefing.pdf")
-def report(case_id, run_id):
+def report(case_id, run_id, round: int | None = None):
+    """The PDF of the round the link names (case_server.link_report); a link without its round, written before 2026-12-27,
+    to a run a later round registered again answers 410 report_link_outdated instead of serving the other round's PDF."""
     valid_case(case_id)
-    path = CASES / case_id / "report" / run_id / "briefing.pdf"
-    if not re.fullmatch(r"[\w-]+", run_id) or not path.exists():
+    if not re.fullmatch(r"[\w-]+", run_id):
+        raise failure("case_not_found", 404)
+    folder, why = link_report(CASES / case_id, run_id, round)
+    if why == "ambiguous":
+        raise failure("report_link_outdated", 410)
+    path = folder / "briefing.pdf" if folder else None
+    if path is None or not path.exists():
         raise failure("case_not_found", 404)
     return FileResponse(path, media_type="application/pdf", filename="briefing.pdf")
 

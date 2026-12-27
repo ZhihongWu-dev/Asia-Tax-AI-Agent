@@ -161,6 +161,13 @@ def same_run_checks(root):
         check("... the last delivered edition is still the baseline", orch.imp().baseline("D3") == {"round": 2, "run_id": second["run_id"]},
               orch.imp().baseline("D3"))
         check("... the diff is against the previous run", [a.get("against", "").rsplit("/", 1)[-1] for n, a in calls if n == "diff"] == [second["run_id"]], calls)
+        cd = root / "D3"
+        links = {k: case_server.link_report(cd, first["run_id"], k) for k in (1, 3, None, 2)}
+        check("... a PDF link with round 1 names the folder set aside, with round 3 the new one",
+              links[1] == (cd / "report" / ("%s.round-1" % first["run_id"]), None) and links[3] == (cd / "report" / first["run_id"], None), links)
+        check("... a link without its round is ambiguous now; a round that did not register the run is not found",
+              links[None] == (None, "ambiguous") and links[2] == (None, "not_found"), links)
+        check("... a run never set aside keeps its plain link", case_server.link_report(cd, second["run_id"]) == (cd / "report" / second["run_id"], None))
 
         fresh(root, "D4", draft=("front:REVISE",))                # AU2 F1: Windows refuses the rename while a file inside is open
         first = orch.run_case("D4")

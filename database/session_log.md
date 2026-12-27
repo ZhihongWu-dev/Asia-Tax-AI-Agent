@@ -329,3 +329,37 @@ One section per session, appended at the end (format: 采集任务单.md, part 4
   - Checks of §4.9: pyflakes clean; run_slicers.py: all 31 entries as before plus th (2 clauses, 64 entries); clause_diff: cited ids lost 0 (the three refreshed lists changed text, the new documents gained clauses); full build errors 0; acceptance below.
   - Known: the 11 sg.iras.dta-list.20261126 pages are on the watch list as treaty lists, but watch.py's GET of their endpoint cannot reproduce the POST answers; re-check them by the POST described in their note.
 - Acceptance: cn, hk, jp, th, my, ae, kr PASSED; sg NOT PASSED (gaps=2, the blocked sg.sda1929 only); id, vn, in NOT PASSED (gaps=1 each: the treaty list, handoffs above). Full build: docs=319, params=991, treaty_list 731 rows, errors=0, treaty_lists_missing=3.
+
+## 2026-12-27 treaty lists vn, in (attempt)
+- Why: the official treaty list is the last acceptance gap of vn and in (spec §4.2, §5); the owner asked for both lists from the tax authorities (vn: Ministry of Finance or the tax department; in: Income Tax Department or CBDT).
+- Registered: none.
+- Download failures:
+  - vn.gdt.dta-list (blocked.csv): gdt.gov.vn answers "Request Rejected" (web application firewall) on every address tried (/, /wps/portal, the list's wcm address over http and https). mof.gov.vn is a page shell filled by script from /api/; no treaty list found there. The Internet Archive has no copy of the list address. A web search restricted to mof.gov.vn, gdt.gov.vn and chinhphu.vn found only versions of 2018-2019 (80 partners as at 04/6/2019), too old to use as the current list. treaty.mofa.gov.vn (vn.mofa.treaty-index) still cannot serve as the list (see the 2026-11-26 entry).
+  - in.itd.dtaa-list (blocked.csv): www.incometaxindia.gov.in answers HTTP 403 on every address (home, robots.txt, /en/dtaa, Pages/international-taxation/dtaa.aspx), with and without a browser user agent. Internet Archive copies of dtaa.aspx (2025-09 to 2026-01-30) hold page 1 of 18 of the directory only (173 records; further pages are ASP.NET postbacks) and give no status or dates; there is no copy of /en/dtaa. The "Tax rates as per IT Act vis-a-vis tax treaties" chart is no partner list. wm.incometaxindia.gov.in serves single treaty pages but redirects the list addresses to the 403 host; not used.
+- Parameters added: 0
+- Absence records added: 0
+- treaty_list rows: 0. pairs.py --write: 0 no-treaty rows, 0 treaties due, 0 pairs waiting for a treaty list (treaty.csv unchanged).
+- Slicing problems: none
+- Rate-table mismatches: none
+- Handoff to a person:
+  - H1 vn.gdt.dta-list: the tax department's list of double taxation agreements Vietnam has signed (name, date and place of signature, entry into force), current version. gdt.gov.vn rejects automated requests at its firewall; mof.gov.vn loads its content by script. Save the list in a browser and register it with --register-file (§4.1 step 6, §4.7); then transcribe it into treaty_list.csv and run pairs.py --write.
+  - H1 in.itd.dtaa-list: the Income Tax Department's DTAA directory filtered to Comprehensive Agreements, every page (page 1 of 18 is registered as in.itd.dtaa-directory.20261031). The directory names partners and types but no status or dates; a list with status (or the CBDT section 90 notifications page) would serve better. Save it in a browser and register it with --register-file; then transcribe and run pairs.py --write.
+- Tool changes: none
+- Acceptance: vn NOT PASSED (errors=0, gaps=2: the treaty list and the blocked vn.gdt.dta-list); in NOT PASSED (errors=0, gaps=2: the treaty list and the blocked in.itd.dtaa-list). Rule build: rules=453, tests=1368, failed=0, errors=0.
+
+## 2026-12-27 sg.sda1929 and the Indonesian treaty list (attempt)
+- Why: the last acceptance gaps of sg (the blocked Stamp Duties Act 1929) and id (no official treaty list in treaty_list.csv), spec §4.1, §4.2, §5; the owner asked to fill both.
+- Registered: none.
+- Download failures:
+  - sg.sda1929 (third row in blocked.csv): sso.agc.gov.sg answered HTTP 403 "Request blocked" (CloudFront) to every plain request, its home page included; www.agc.gov.sg and www.egazette.gov.sg answered the same; statutes.agc.gov.sg did not resolve. Not bypassed. The Internet Archive holds the SSO PDF of the current Act (capture 20250401065130 of /Act/SDA1929?ViewType=Pdf, "Informal Consolidation - version in force from 9/3/2025", 240 pages); registering that copy (§4.1 step 7) was refused by this session's permission check, so it is left to the project lead.
+  - id.dgt.dta-list (blocked.csv): every official Indonesian host tried (www.pajak.go.id, pajak.go.id, stats.pajak.go.id, fiskal.kemenkeu.go.id, jdih.kemenkeu.go.id, www.kemenkeu.go.id) timed out on connect, repeated over several hours while hosts of other countries answered; the Internet Archive was offline. As found on 2026-11-26, the current list page loads its entries through /api/v1/datasets/tax-treaty, which robots.txt disallows for automated clients, so a reachable host would not help a plain request either. The registered id.dgt.treaty-index (page 1 of the old list, 15 partners) was not transcribed: it is not the whole list, and pairs.py reads a list as complete.
+- Parameters added: 0
+- Absence records added: 0
+- treaty_list rows: 0. pairs.py --write not run (no list transcribed; treaty.csv unchanged; id already has a treaty row with each of the other ten jurisdictions).
+- Slicing problems: none
+- Rate-table mismatches: none
+- Handoff to a person:
+  - H1 sg.sda1929: open https://sso.agc.gov.sg/Act/SDA1929 in a browser, download the PDF of the current version and register it with `fetch.py --register-file <pdf> --id sg.sda1929 --jur sg --type law --category 9 --title "Stamp Duties Act 1929" --url https://sso.agc.gov.sg/Act/SDA1929 --lang en` (§4.7); or the project lead approves registering the Internet Archive copy named above (§4.1 step 7, note "Internet Archive 存档 20250401065130"). The three blocked rows are then resolved.
+  - H1 id.dgt.dta-list (repeats the item of 2026-11-26): open https://www.pajak.go.id/en/international-tax/tax-treaty in a browser, press "Load more" until every entry is shown (72 expected), save the page and register it with --register-file (category page_treaties); then transcribe it into treaty_list.csv and run pairs.py --write.
+- Tool changes: none
+- Acceptance: sg NOT PASSED (errors=0, gaps=3: the three blocked rows of sg.sda1929); id NOT PASSED (errors=0, gaps=2: the treaty list and the blocked id.dgt.dta-list). Rule build: rules=453, tests=1368, failed=0, errors=0.

@@ -78,7 +78,7 @@
 | `rate_limited` | 网关限流 | 人，额度恢复后再 `run` |
 | `busy` | 这个案卷已有 `run` 在跑 | 等它结束 |
 
-已登记 run_id 的一轮，退回前台意味着事实要改、结果要重算。这时前台调 `round_new` 开新一轮。`round_new` 的前提是：状态是 delivered，或报告阶段的核对单写着 `RETURN: front`。run_id 由输入和当天的代码决定，所以同一天同样的事实得到同一个 run_id。它是最近一次交付版本的 run（`agent/tools/impact.py` 的 `baseline`）时，编排器按 `no_change` 停下：那份报告仍然有效。它是更早一轮登记过、但不是那个版本的 run 时（未交付就退回的一轮，或一份更早的版本：同一个 run_id 意味着同样的输入，所以那份版本回答的正是这些事实，取代它的后来版本回答的才是别的事实），那一轮的报告文件夹移到 `report/<run_id>.round-<n>`（案卷服务的 `set_aside`，记在那一轮账本条目的 `report`），新一轮照常走：按 §9.5 与最近一次交付版本做影响判定，没有交付版本就写全文。Windows 不让文件夹移动时（里面有文件开着），案卷服务短暂重试后答 `conflict`，账本和文件夹都不变，编排器按 `agent_failed` 停下并带上这条说明（2026-12-27，缺陷 71）。同一轮里同一个 run_id 接着用本轮自己的报告。（2026-11-02 时任何更早一轮的 run_id 都让编排器按 `need_front` 停下；2026-11-04 到 2026-12-27 按 `no_change` 停下，可能在从未交付、或报告回答的是别的事实时告诉客户报告仍然有效：AU2 F2。）
+已登记 run_id 的一轮，退回前台意味着事实要改、结果要重算。这时前台调 `round_new` 开新一轮。`round_new` 的前提是：状态是 delivered，或报告阶段的核对单写着 `RETURN: front`。run_id 由输入和当天的代码决定，所以同一天同样的事实得到同一个 run_id。它是最近一次交付版本的 run（`agent/tools/impact.py` 的 `baseline`）时，编排器按 `no_change` 停下：那份报告仍然有效。它是更早一轮登记过、但不是那个版本的 run 时（未交付就退回的一轮，或一份更早的版本：同一个 run_id 意味着同样的输入，所以那份版本回答的正是这些事实，取代它的后来版本回答的才是别的事实），那一轮的报告文件夹移到 `report/<run_id>.round-<n>`（案卷服务的 `set_aside`，记在那一轮账本条目的 `report`），新一轮照常走：按 §9.5 与最近一次交付版本做影响判定，没有交付版本就写全文。Windows 不让文件夹移动时（里面有文件开着），案卷服务短暂重试后答 `conflict`，账本和文件夹都不变，编排器按 `agent_failed` 停下并带上这条说明（2026-12-27，缺陷 71）。PDF 链接带上它所属的轮（`?round=<n>`），宿主按 `rounds.json` 提供那一轮的文件夹（案卷服务的 `link_report`），所以早先消息里的链接仍然打开它写给的那一轮的 PDF，新消息的链接打开新一轮的。不带轮的链接（2026-12-27 以前写的）在那个 run 没有哪一轮被移开时照常提供；移开以后答 410 `report_link_outdated`，而不是给出另一轮的 PDF。链接的 run 已没有哪一轮登记（它那一轮又跑了一次、登记了别的 run）时，只要 `report/<run_id>` 还在就从那里提供：被移开的文件夹属于仍然登记着这个 run 的那一轮，别的轮认领不了它。同一轮里同一个 run_id 接着用本轮自己的报告。（2026-11-02 时任何更早一轮的 run_id 都让编排器按 `need_front` 停下；2026-11-04 到 2026-12-27 按 `no_change` 停下，可能在从未交付、或报告回答的是别的事实时告诉客户报告仍然有效：AU2 F2。）
 
 ## 3. CLI
 
@@ -178,7 +178,7 @@ claude -p "<task>" --agents .claude/agents.json --agent <name> --mcp-config .cla
 - 客户的一句话是前台 Agent 的一个无头回合，用 `--resume` 接续会话。回合的事件流写进 `log/runs/<n>-front.jsonl`，边写边读，经 SSE 推给页面：回复走 `delta`，思考、工具调用和工具前的话走 `activity`。对话存在 `cases/<case_id>/chat.json`。
 - 客户的每条消息由宿主逐字写进 `dialogue.md`，案卷服务拒绝前台写 client 条目：实跑中前台为了过检查，代客户写过一段"不知道"。
 - 网页模式用 `--append-system-prompt` 追加一段说明，替换前台第 4 步的 Bash：前台不自己跑 `orchestrate.py`，准备好后在回复末尾写 `[[START_RUN]]`。宿主去掉这个标记，再把编排器作为独立进程启动，所以服务重启或页面刷新都不中断运行。
-- 运行结束后：`delivered`、`need_front` 和 `no_change` 由宿主发一条 `[Host]` 消息给前台，前台用自己的话告诉客户，`delivered` 时宿主附上 PDF 下载链接；`rate_limited`、`agent_failed`、`revision_limit` 不调模型，宿主直接发固定文字。没有客户发言时最多自动重跑 3 次，到上限就停下并告诉客户，避免循环。
+- 运行结束后：`delivered`、`need_front` 和 `no_change` 由宿主发一条 `[Host]` 消息给前台，前台用自己的话告诉客户，`delivered` 时宿主附上 PDF 下载链接，链接带上它所属的轮（`/api/cases/{case_id}/report/{run_id}/briefing.pdf?round=<n>`，2026-12-27 起；后来一轮又登记同一个 run、以及一轮换了 run 的情形见 §2）；`rate_limited`、`agent_failed`、`revision_limit` 不调模型，宿主直接发固定文字。没有客户发言时最多自动重跑 3 次，到上限就停下并告诉客户，避免循环。
 - 进度从文件读，不从进程读。`GET /api/cases/{case_id}/run?after=<cursor>` 返回节点状态（`runs.jsonl`、`run.lock`、`round_current`）和各 Agent 事件流里新增的条目。修订时阶段回退，后面的节点回到待运行，并保留运行次数。
 - 一个案卷一次只归一方（2026-12-27，缺陷 68、69）：前台回合和运行不会同时占着一个案卷。宿主在同一把锁里检查并占用（前台回合用 `claim`，运行用 `start_run`），所以运行结束时起的转告回合和同时到达的客户消息不会都起回合；案卷被占时客户消息得到 409 `run_active`。
 - `POST /api/cases/{case_id}/run` 启动编排器、从当前状态继续，有运行或前台回合占着案卷时答 409 `run_active`；`POST /api/cases/{case_id}/run/stop` 结束整棵进程树并记一行 `stopped`；编排器还没写下 `run.lock` 时，宿主按自己启动的进程结束。前台回合进行中不给继续按钮。

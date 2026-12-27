@@ -108,7 +108,7 @@ cases/<case_id>/
 | `case_new` | case_id → 建 `cases/<case_id>/` 全部子目录、空 rounds.json（current = 1）、每个 Agent 一个 `notes/<agent>/round-1/`；已存在则 `conflict` |
 | `round_new` | case_id → current + 1，每个 Agent 建一个 `notes/<agent>/round-N/`；要求状态是 delivered，或报告阶段的核对单写着 `RETURN: front` |
 | `round_revise` | case_id → 修订号 + 1（复核退回后改完再交） |
-| `round_set_run` | case_id, run_id → 登记到当前轮；要求推出的状态是 intake_ok，且 `intake/products/<run_id>/version.json` 存在；登记后 intake_dirty 清零。更早一轮登记过的 run_id 也接受：除非那一轮是最近一次交付版本，先把它的报告文件夹移到 `report/<run_id>.round-<n>`，并在它的账本条目写 `report`（2026-12-27 起；编排规范 §2）。Windows 不让文件夹移动时（里面有文件开着），短暂重试后答 `conflict` 并写明文件夹；不登记，账本和文件夹都不变 |
+| `round_set_run` | case_id, run_id → 登记到当前轮；要求推出的状态是 intake_ok，且 `intake/products/<run_id>/version.json` 存在；登记后 intake_dirty 清零。更早一轮登记过的 run_id 也接受：除非那一轮是最近一次交付版本，先把它的报告文件夹移到 `report/<run_id>.round-<n>`，并在它的账本条目写 `report`（2026-12-27 起；编排规范 §2）。Windows 不让文件夹移动时（里面有文件开着），短暂重试后答 `conflict` 并写明文件夹；不登记，账本和文件夹都不变。宿主的 PDF 链接带上轮，经 `link_report` 解析，所以移开以后仍然指向它那一轮的文件夹（编排规范 §2） |
 
 **状态与自检（任何身份，只读）**
 

@@ -118,7 +118,7 @@ needs a larger Render plan.
 | POST | `/api/cases/{case_id}/run`, `/api/cases/{case_id}/run/stop` | Resume or stop a run (resume: 409 `run_active` while a run or a front turn has the case) |
 | GET | `/api/cases/{case_id}/search` | The optimizer's search of the current run, for the search view |
 | GET | `/api/cases/{case_id}/panel` | The report panel: the blocks in report order with their state, the export link once delivered |
-| GET | `/api/cases/{case_id}/report/{run_id}/briefing.pdf` | The report |
+| GET | `/api/cases/{case_id}/report/{run_id}/briefing.pdf?round=<n>` | The report PDF of round n; the links the host writes carry the round, so an old message's link keeps its round's PDF. A link without it, to a run a later round registered again, answers 410 `report_link_outdated`; a link whose run no round holds any more (its round ran again) is served from `report/<run_id>` |
 | GET | `/api/atlas/map?date=`, `/api/atlas/country/{code}?date=` | Tax graph: the map of the library's jurisdictions; one jurisdiction's page |
 | GET | `/api/atlas/glossary`, `/api/atlas/clause?cite_id=` | Tax graph: the glossary; one provision's text |
 
