@@ -1,10 +1,10 @@
 # System graph: status
 
 Written by `python sysgraph/tools/build.py`; every build overwrites it. Every number here is counted by the build
-from the working tree at the time of the run (HEAD `9b33b6e`, branch `ui-shell`); each table says what it counts.
+from the working tree at the time of the run (HEAD `ce1dc4b`, branch `ui-shell`); each table says what it counts.
 
 ```
-nodes=5503 edges=25469 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=aa9e1edda77a06d3
+nodes=5503 edges=25511 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=75e8c8810e71b3be
 ```
 
 `nodes`, `edges`: rows of `out/nodes.csv`, `out/edges.csv`. `errors`, `warnings`: rows of `out/violations.csv` by severity.
@@ -109,7 +109,7 @@ Rows of `out/edges.csv`. `mech+curated`: a curated row the program also extracts
 | D4 specifies |  | 580 |  | 580 |
 | D4 supersedes |  | 2 |  | 2 |
 | D4 translates | 10 | 7 |  | 17 |
-| D5 checks |  | 155 |  | 155 |
+| D5 checks |  | 157 |  | 157 |
 | D5 expects |  | 21 |  | 21 |
 | D5 tests | 426 | 202 |  | 628 |
 | D6 calls_api |  | 57 |  | 57 |
@@ -130,7 +130,7 @@ Rows of `out/edges.csv`. `mech+curated`: a curated row the program also extracts
 | D7 uses_param | 630 |  |  | 630 |
 | D7 uses_pred | 213 |  |  | 213 |
 | D7 uses_var | 680 |  |  | 680 |
-| D8 cochanges | 475 |  |  | 475 |
+| D8 cochanges | 515 |  |  | 515 |
 
 ## Candidates (G5)
 
@@ -231,9 +231,9 @@ Rows of `out/violations.csv`; the last block column holds rows without a block.
 
 ### History (D8)
 
-- commits read (`git log --no-merges`): 119
-- commits that changed 2 to 25 file nodes (they create pairs): 51; more than 25 (they only add to the count of a pair): 10
-- pairs changed together in at least 2 of the small commits (the `cochanges` edges): 475 of 2121 pairs seen
+- commits read (`git log --no-merges`): 120
+- commits that changed 2 to 25 file nodes (they create pairs): 52; more than 25 (they only add to the count of a pair): 10
+- pairs changed together in at least 2 of the small commits (the `cochanges` edges): 515 of 2167 pairs seen
 
 ## Scope: what the owner no longer maintains
 
@@ -565,7 +565,7 @@ Rows of `out/edges.csv` with source `curated` or `mech+curated`; the block is th
 |---|---|---|---|---|---|---|
 | calls | 50 | 46 | 55 | 68 | 174 | 393 |
 | calls_api |  | 5 |  |  | 52 | 57 |
-| checks | 41 | 33 | 43 | 33 | 5 | 155 |
+| checks | 41 | 33 | 45 | 33 | 5 | 157 |
 | configures | 2 | 5 |  | 60 | 14 | 81 |
 | decides |  | 36 |  |  |  | 36 |
 | depends_on | 2 | 12 | 5 | 12 | 14 | 45 |

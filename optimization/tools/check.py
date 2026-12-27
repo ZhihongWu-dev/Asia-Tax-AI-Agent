@@ -106,13 +106,25 @@ class Checker:
             fresh = [t.get("items", []) for t in (self.opt.transfers(c, self.graph) if not c["as_is"] else [])]
             if json.dumps(fresh, sort_keys=True) != json.dumps(stored, sort_keys=True):
                 self.fail("2: transfers of %s differ from a fresh eval_transfer" % c["cand_id"])
-        for f in (self.P / "penalty").glob("*.json") if (self.P / "penalty").exists() else []:
-            stored = op.jload(f)["items"][0]
-            fresh = op.strip_items([op.ev.eval_cell(self.opt.rs, stored["slot_key"], self.opt.date,
-                                                     {"overdue_months": None}, self.opt.answers, self.opt.mode)])[0]
-            # the stored item was evaluated with the branch's overdue_months; compare rule sets only
-            if fresh["rules_applied"]["ceiling"] != stored["rules_applied"]["ceiling"] and stored["status"] != "absent":
-                pass                                       # overdue-dependent rules may differ; values checked in exposure()
+        # a penalty cell is evaluated with the plan's conduct and the overdue months of the exposure cell that points to it;
+        # every exposure cell must find its own evaluation in the file it names (2026-12-27, defect 17: this never failed)
+        overdue = {}
+        for d in self.deltas:
+            for cell in (d.get("exposure_if_denied") or {}).get("cells", []):
+                overdue.setdefault(cell["items_ref"], set()).add(cell["overdue_months"])
+        for f in sorted((self.P / "penalty").glob("*.json")) if (self.P / "penalty").exists() else []:
+            ref = "penalty/" + f.name
+            if ref not in overdue:
+                self.fail("2: %s is named by no exposure cell" % ref)
+                continue
+            stored = json.dumps(op.jload(f)["items"], sort_keys=True)
+            for m in sorted(overdue.pop(ref)):
+                fresh = op.strip_items([op.ev.eval_cell(self.opt.rs, op.jload(f)["items"][0]["slot_key"], self.opt.date,
+                                                         dict(op.PLAN_CONDUCT, overdue_months=m), self.opt.answers, self.opt.mode)])
+                if json.dumps(fresh, sort_keys=True) != stored:
+                    self.fail("2: %s differs from a fresh eval_cell with overdue_months %s" % (ref, m))
+        for ref in sorted(overdue):
+            self.fail("2: exposure cells name %s, which is not in the products" % ref)
 
     # 4 ----------------------------------------------------------
     def baseline(self):
@@ -244,7 +256,6 @@ class Checker:
                 continue
             hops = op.jload(self.P / b["hops_ref"])["items"]
             for k in b["answers_assumed"]:
-                used = any(k in it.get("conditions", {}) and False for items in hops for it in items)  # placeholder
                 listed = any(k in it.get("assumptions", []) for items in hops for it in items)
                 read = any(k in json.dumps(it.get("conditions", {})) or k in json.dumps(it.get("rules_applied")) for items in hops for it in items)
                 if not listed and read:

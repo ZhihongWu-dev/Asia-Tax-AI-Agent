@@ -25,7 +25,7 @@ Impact: **result** can change a figure or what the report says; **flow** a step 
 | 14 | W | confirmed | doc | goals.en.md and 目标.md: 5 jurisdictions, polish agent, relocation "in progress" | de |
 | 15 | W | confirmed | hygiene | no apps/api test, UI check is the build, logo-mark x2, THIRD_PARTY_NOTICES, .node-version unreferenced | de |
 | 16 | W | confirmed | doc | AGENTS.md law-content rule omits optimization/*.csv and export/mapping.csv | de |
-| 17 | R | partly | flow | `pass` and `and False` placeholder confirmed; §7 items 1/8/9 partly checked, not "never mentioned" | de |
+| 17 | R | partly | flow | **Fixed 2026-12-27 (the two never-failing spots)**: the penalty files are compared whole with fresh `eval_cell` reruns under the overdue months of the exposure cells that name them, and a file named by no cell or a cell naming a missing file fails; the unused placeholder is gone (REGISTER U11). Still open: §7 items 1 (precondition), 8 (interest_cap, fine bounds, total_N) and 9 (diff.json) are described but not checked. `pass` and `and False` placeholder confirmed; §7 items 1/8/9 partly checked, not "never mentioned" | de |
 | 18 | R | confirmed | flow | **By design, closed 2026-12-27**: `STATUS.md` is the build report and is meant to record a failed build (spec §10, commit ce5aa74); `rule.sqlite` had no reader and was removed instead (`process/cleanup/REGISTER.md` U1). a failed rule build still overwrites rule.sqlite and STATUS.md | supervisor |
 | 19 | R | confirmed | hygiene | default `--work` is a past session's scratch path | de |
 | 20 | R | confirmed | doc | run switches, `version`, test columns, run_id, "only adds", FastMCP, `tax-opt-calc` all disagree | de |

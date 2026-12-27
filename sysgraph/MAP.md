@@ -5,7 +5,7 @@ counted by that build from the working tree. How to ask the graph and how to kee
 (Chinese: `sysgraph/sysgraph_spec.zh.md`). Gates, coverage and the defects the graph shows: `STATUS.md`.
 
 ```
-nodes=5503 edges=25469 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=aa9e1edda77a06d3
+nodes=5503 edges=25511 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=75e8c8810e71b3be
 ```
 
 ## Blocks and their sources
@@ -20,7 +20,7 @@ extracts counts here too).
 |---|---|---|---|---|---|
 | T | graph tools | `sysgraph/` | 65 | 12 | 285 |
 | L | library and export | `database/` `export/` `.cache/` | 60 | 130 | 888 |
-| R | rule, optimization, validation | `rule/` `optimization/` `validation/` | 50 | 124 | 940 |
+| R | rule, optimization, validation | `rule/` `optimization/` `validation/` | 50 | 124 | 942 |
 | A | agents and orchestration | `agent/` `.claude/` `.codex/` `.mcp.json` `cases/` | 68 | 236 | 1902 |
 | W | web apps and project level | `apps/` `case_end2end/` `case_end2end_jp/` `ui/` `*` | 87 | 158 | 1052 |
 
@@ -36,10 +36,10 @@ Edges by dimension and type:
 - D2 code: calls 4014, exposes 280, imports 328, invokes 32
 - D3 data: configures 81, generates 117, reads 1085, serves 4, writes 472
 - D4 governance: decides 36, documents 303, governs 411, implements 184, mirrors 364, realised_by 152, refers_to 2439, specifies 580, supersedes 2, translates 17
-- D5 verification: checks 155, expects 21, tests 628
+- D5 verification: checks 157, expects 21, tests 628
 - D6 runtime: calls_api 57, depends_on 45, flows_to 12, handled_by 41, offers 123, prompted_by 23, runs 21, served_by 22, uses 24
 - D7 law content: cites 1743, in_jur 2198, in_slot 1444, interpreted_by 289, overrides 7, stored_as 656, uses_param 630, uses_pred 213, uses_var 680
-- D8 history: cochanges 475
+- D8 history: cochanges 515
 
 ## Entry points
 

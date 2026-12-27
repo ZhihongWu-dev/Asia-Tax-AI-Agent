@@ -1,5 +1,5 @@
 # Block R: `rule/`, `optimization/`, `validation/`
-Builder R, maintenance of 2026-12-27 (unused parts removed, uncommitted). This folder holds 50 file roles, 124 nodes, 940 edges and 12
+Builder R, maintenance of 2026-12-27 (unused parts removed; defect 17: the penalty files are now checked, uncommitted). This folder holds 50 file roles, 124 nodes, 942 edges and 12
 dismissals (rows of its JSONL files). `python sysgraph/tools/build.py --check --block R --candidates --stale` then: every column 0.
 
 ## What it is
