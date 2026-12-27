@@ -36,3 +36,5 @@ new tooling without a need.
 | 9 | (1) the two memos get a dated "historical in part" header; body unchanged | A (`agent/备忘.md`), W (`ui/备忘.md`) |
 | 10 | (1) a line above the 2026-11-26 status table in `临时方向.md`: superseded by the 2026-12-18 list | W |
 | 11 | (1) align `goals.en.md` wording with the system's terms ("optimization", "the library") together with row 1 | W |
+
+Upload (2026-12-27): the owner approved the upload after the audits ("传吧，审计通过后上传工具包"). No kit-only path exists (every jurisdiction had changed since the 2026-11-20 snapshot), so the owner chose the full upload: `upload.py --all --partial` at 19:53Z replaced the remote tables doc, clause, param, treaty_list, decision, files (47042 rows), wrote 70 originals and 47 of 83 kit files; a dry run afterwards plans nothing to write.
