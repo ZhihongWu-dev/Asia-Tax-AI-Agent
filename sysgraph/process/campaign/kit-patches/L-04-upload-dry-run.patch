@@ -1,0 +1,26 @@
+--- a/database/tools/upload.py
++++ b/database/tools/upload.py
+@@ -374,7 +374,8 @@
+     ap.add_argument("--all", action="store_true", help="replace the whole remote by this folder (the project lead)")
+     ap.add_argument("--partial", action="store_true", help="also upload a jurisdiction with gaps but no error")
+     ap.add_argument("--tools", action="store_true", help="with --jur: publish the tools changed in this folder to the kit")
+-    ap.add_argument("--dry-run", action="store_true")
++    ap.add_argument("--dry-run", action="store_true",
++                    help="compare with the remote and report; writes nothing, not even the generated files of a build")
+     ap.add_argument("--schema", default="database")
+     ap.add_argument("--bucket", default="database")
+     ap.add_argument("--root", default="", help="library folder (default: database/)")
+@@ -403,8 +404,11 @@
+         return 1
+     me = getpass.getuser()
+ 
+-    # 1. a full build, then the acceptance
+-    subprocess.run([sys.executable, str(TOOLS / "build.py"), "--root", str(ROOT)], capture_output=True)
++    # 1. a full build, then the acceptance (build.py --jur writes nothing); a dry run reads the generated files as they stand
++    if args.dry_run:
++        print("dry run: the library is not rebuilt; clause.csv and files.csv are read as they stand")
++    else:
++        subprocess.run([sys.executable, str(TOOLS / "build.py"), "--root", str(ROOT)], capture_output=True)
+     local, heads = local_tables()
+     codes = [j["code"] for j in local["jurisdiction"]]
+     unknown = [j for j in jurs if j not in codes]

@@ -35,7 +35,7 @@ All three agents mount it: the front agent mainly uses variables / predicates / 
 
 ## 3. Conventions (shared by the four services)
 
-- FastMCP of the Python `mcp` package, stdio transport; imports this layer's functions directly, starts no subprocess.
+- `MCPServer` of the Python `mcp` package (`mcp.server.mcpserver`), stdio transport; imports this layer's functions directly, starts no subprocess.
 - `--root` (rule/) and `--db` (database/) are fixed in the service configuration; agents do not pass them.
 - `date` has no default value; if it is missing, `invalid` is reported.
 - Every return carries `version` (the rule layer build number), for citation in the report's sources.json.

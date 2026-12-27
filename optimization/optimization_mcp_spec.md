@@ -10,14 +10,14 @@ This English version is the master (since 2026-11-25); `optimization/optimizatio
 
 Two things: running the optimization (`run`, `evaluate`) and reading the products in slices by candidate and branch. The reason for sliced reading is context — the analysis agent's resident context holds only the products' JSON, and fetching by cand_id / branch_id saves far more than reading whole files; when reading products, analysis and review should prefer the slice tools here rather than whole-file reads through the case service.
 
-`run` is the only tool that creates new products, and `diff` is what the front agent does after a rerun; both are registered only in the `--role front` process; `evaluate` adds `x-` candidates to an existing products directory and is open to all three identities.
+`run` is the only tool that creates new products, and `diff` is what the front agent does after a rerun; both are registered only in the `--role front` process; `evaluate` adds `x-` candidates to an existing products directory and is open to all three identities (through `tax-opt-front` and `tax-opt-calc`, §4).
 
 ## 2. Tools
 
 | Tool | Parameters → returns | Read/write |
 |---|---|---|
-| `run` | case_id, input (path of facts.json, relative to the `cases/` root) → the service generates the run_id (date + first 8 characters of the input hash), writes `cases/<case_id>/intake/products/<run_id>/`, `conflict` if the directory already exists; returns run_id, the top three rows of ranking, and the number of open_items entries whose changes_rank is true | creates; registered only in `--role front`; may write only under `--products-root`; run does not access the internet: exchange rates come from `fx` in the input (an embedded object, or a file path relative to the service's working directory), and run merely copies it to fx.json; the front agent first fetches the rates with the `fx` tool and then writes them into facts.json |
-| `evaluate` | products, path (`jur:subject;…`), moves[] → the hops / tax / deltas of that path, cand_id `x-<n>` written into the same products directory | adds; `x-` candidates do not enter the ranking (ranking excludes that prefix) and do not change existing files; every call goes into the log, from which review knows which numbers in the report come from after-the-fact computation |
+| `run` | case_id, input (path of the input file of `optimization_layer_spec.md` §8, relative to the `cases/` root; the orchestrator writes it as `<case_id>/intake/run_input.json`) → the service generates the run_id (UTC date + first 8 characters of the SHA-256 of the input file's bytes together with optimize.py, `rule/rule.csv` and `database/param.csv` (the remote digest of param when the library is read online), so a code or law change gives a new run_id), writes `cases/<case_id>/intake/products/<run_id>/`, `conflict` if the directory already exists; returns run_id, the top three rows of ranking, and the number of open_items entries whose changes_rank is true | creates; registered only in `--role front`; may write only under `--products-root`; run does not access the internet: exchange rates come from `fx` in the input (an embedded object, or a file path relative to the service's working directory), and run merely copies it to fx.json; the front agent first fetches the rates with the `fx` tool and then writes them into the input |
+| `evaluate` | products, path (`jur:subject;…`), moves[] → the candidate (with `moves` as evaluated, `moves_requested` and `moves_not_applied`, layer spec §4.10) and the hops / tax / deltas of that path, cand_id `x-<n>` written into the same products directory | writes: the products of the directory are written again with the `x-` candidate added (`optimize.py` `evaluate` calls `products`: paths.json, tax.json, ranking.json, deltas.json and the rest); the `x-` candidate is listed in ranking.json without a rank and the rows already ranked keep their values; every call goes into the log, from which review knows which numbers in the report come from after-the-fact computation |
 | `requirements` | products, cand_id → requirements/<cand_id>.json | read |
 | `diff` | products, against → writes `<products>/diff.json` and returns it | writes into the newer products directory; called by the front agent after a rerun |
 | `version` | products? → without products returns this layer's version (rule layer + database versions); with products returns that product's version.json | read |
@@ -32,13 +32,13 @@ Two things: running the optimization (`run`, `evaluate`) and reading the product
 | `hops` | products, cand_id → hops/<id>.json; in the products, hops are stored by branch number (`c0.b0.json`), and the parameter accepts a candidate or branch number, i.e. the file name | read |
 | `penalty` | products, jur → penalty/<jur>.json | read |
 | `product_check` | products → the result of check.py `--products` | read |
-| `validate_input` | input (path of facts.json) → only constructs `Optimizer(inp)` without running: if valid returns a summary of entities, endpoints and dates, if invalid returns `invalid` with the reason | read; the case service's `intake_check` calls it |
+| `validate_input` | input (path of an input file) → only constructs `Optimizer(inp)` without running: if valid returns a summary of entities, endpoints and dates, if invalid returns `invalid` with the reason | read; the case service's `intake_check` makes the same check itself (it constructs `Optimizer` in process, `agent/tools/case_server.py`) |
 
 `products` is always the products directory path relative to the `cases/` root; the service refuses paths outside the root.
 
 ## 3. Conventions (shared by the four services)
 
-- FastMCP of the Python `mcp` package, stdio transport; imports this layer's functions directly, starts no subprocess.
+- `MCPServer` of the Python `mcp` package (`mcp.server.mcpserver`), stdio transport; imports this layer's functions directly, starts no subprocess.
 - `--root` (optimization/), `--rule`, `--db`, `--products-root` (cases/) are fixed in the service configuration; agents do not pass them.
 - `date` has no default value (`fx`); if it is missing, `invalid` is reported.
 - Every return carries `version` (the optimization layer build number, including the rule layer and database versions it depends on), for citation in the report's sources.json.
@@ -48,18 +48,18 @@ Two things: running the optimization (`run`, `evaluate`) and reading the product
 
 ## 4. Identity and permissions
 
-| Tool | `--role front` (process `tax-opt-front`) | `--role reader` (process `tax-opt`, shared by analysis and review) |
+| Tool | `--role front` (process `tax-opt-front`) | `--role reader` (process `tax-opt`, mounted by no agent; `tax-opt-calc` registers only `evaluate` and `fx` of it) |
 |---|---|---|
 | `run`, `diff` | registered | not registered |
 | `evaluate` | registered | registered |
 | other reads | registered | registered |
 
-Both processes are written in `.mcp.json`; the front subagent's allowlist mounts `tax-opt-front`, analysis and review mount `tax-opt`; `Bash(*optimize.py run*)` is additionally added to the deny list of analysis and review as a second safeguard (case specification §7).
+The processes are written in `.mcp.json`: `tax-opt-front` and `tax-opt`, and a third, `tax-opt-calc`, a `--role reader` process started with `--only evaluate,fx` that registers only those two tools (`agent/retrieval_spec.md` §5.3: the readers moved to `tax-read`). The front subagent's allowlist mounts `tax-opt-front`, analysis and review mount `tax-opt-calc`; `tax-opt` is mounted by no agent (it serves a person's own session and `agent/tools/mcp_call.py`). Analysis and review have no Bash, so no deny list is needed (case specification §7).
 
 ## 5. Implementation
 
 - File `optimization/tools/mcp_server.py`; dependencies `mcp` and this layer's existing modules (`Optimizer` and `diff` of optimize.py; `fetch` of fx.py; the product check of check.py).
-- Start parameters: `--root optimization --rule rule --db database --products-root cases --role front|reader`.
+- Start parameters: `--root optimization --rule rule --db database --products-root cases --role front|reader [--only <tool,tool>]`.
 - `.mcp.json` fragment (front agent):
 
 ```json
@@ -77,4 +77,4 @@ Both processes are written in `.mcp.json`; the front subagent's allowlist mounts
 
 ## 7. Not done
 
-No changes to existing product files (`evaluate` only adds, `diff` only writes diff.json); no internet access other than for exchange rates; no caching; no reworking of slice results into tables for the report; no exposure of internal functions other than build / check.
+No changes to product files other than these: `evaluate` writes the products of its directory again with the `x-` candidate added, `diff` writes only diff.json; no internet access other than for exchange rates; no caching; no reworking of slice results into tables for the report; no exposure of internal functions other than build / check.

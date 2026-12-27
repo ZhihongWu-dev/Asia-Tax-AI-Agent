@@ -114,7 +114,7 @@ optimization/
 | 假设清单 | 调用者声明为假设的事实 / 答案键，原样传给规则层的 `assume` |
 | move.csv | 动作词表，见 §4.4 |
 | 限制 | 跳数上限（默认 3，即中间地区 ≤ 2）、动作叠加上限（默认 3）、每节点标签数上限 |
-| 硬约束 | 可选：客户自己的行为条件（`receive_at_destination`、`this_payment_can_wait`、`declared_to_payee` 及其日期 `declared_on`、`this_payment_to_payee`，各取 true / false / 不写，§4.7a）；排除的法域集合（不建这些节点），或要考虑的法域集合 `consider`（只建这些和现状、终点、已知实体所在的法域）、是否允许重组动作、终点集合之外不许停留的主体类型。只有过滤，没有偏好权重——目标仍是单一的总税 |
+| 硬约束 | 可选：客户自己的行为条件（`receive_at_destination`、`this_payment_can_wait`、`declared_to_payee` 及其日期 `declared_on`、`this_payment_to_payee`，各取 true / false / 不写，§4.7a）；排除的法域集合（不建这些节点），或要考虑的法域集合 `consider`（只建这些和现状、终点、已知实体所在的法域）、是否允许重组动作、允许停在终点集合之外的主体类型 `allowed_subjects`（其他主体类型的节点只作终点或现状收款方才建）。只有过滤，没有偏好权重——目标仍是单一的总税 |
 | 核算日 | 算暴露额用的日期（§4.7）：从各跳的申报期限（规则层 `reference_params` 里的期限参数）到核算日计利息；缺则 = 求值日，利息为 0 |
 | 汇率 | 可选：款项币种对各法域币种的汇率表（`tools/fx.py` 的 fx.json，或调用者手填，每个数带来源和日期）。用于两处：把到达个人终点的金额换成收款方币种（`amount_payee_ccy`），供累进税率表；把一次性成本的输入（净资产、成本、评估值，被转让公司币种）和各地转让税换成款项币种，才能和年股息税相除、相加（§4.7）。缺某币种则前者不传该变量（规则层给档位区间并记 MISSING），后者的一次性成本整项 MISSING 并标 `fx_missing`。税法规定了汇率的地区按规定取：数据库 `<jur>.<slot>.fx_rate_*` 参数记录用哪种价、哪一天、谁的价（内地：扣缴义务发生之日的人民币汇率中间价，收款方按月末 / 上月末；日本：取引日的主要往来银行 TTM；泰国：支付日商业银行卖出价或泰国央行参考平均卖出价，择一后不得变更；新加坡、香港无规定），`fx.py --jur` 读这些参数选日期和源：内地取外汇交易中心中间价（官方数），泰国取央行 API（需 key，否则用市场价并标注），日本没有官方 TTM、以三菱UFJ银行的 TTS / TTB 中值作代表并标注；fx.json 的每个数带 rule_cites。币种按 ISO 4217 代码比对和查表，客户写的 `RMB` 读作 `CNY`（fx.py 与优化器同一张别名表，2026-11-11）。案卷流程里由编排在 run 前取表内嵌（`agent/orchestration_cli_spec.zh.md` 的 run 步骤） |
 | 终点个人的事实 | 终点集合里的个人节点要有 `other_taxable_income`（该年其他应税净所得，收款方币种）；缺则同上进未决项 |
@@ -146,7 +146,7 @@ optimization/
 - `w_floor`、`w_ceiling`：从源到 node 的累计权重，两侧分别累加（§4.5 的单调性保证两侧各算一次即得端点）。
 - `needs`：沿途各边 needs 之并（变量名、谓词键）。
 - `resources`：已用跳数；已做的 restructure 动作；路径蕴含的转让集合（卖哪家公司的股权：源公司换持有人 = `sell:源`，现状收款方换持有人 = `sell:收款方`，增持 = `acquire:<动作>`）；（可选维）可抵免税额。转让集合进支配条件（⊆），因为卖不同公司的一次性成本不可比，标签阶段还不知道成本。
-- **支配**：L1 ≽ L2 当且仅当 w_floor₁ ≤ w_floor₂ 且 w_ceiling₁ ≤ w_ceiling₂ 且 needs₁ ⊆ needs₂ 且 resources₁ 不劣于 resources₂（跳数不多、重组不多）。needs 不同且互不包含的标签不可比，两个都留。例外：L2 剩余的跳数内还能经过 `prior_dependent` 边时，只有与它相等的标签（两侧权重相等、上一跳权重相等）才算支配它。这类边按此前已缴的税给间接抵免，股息不还原时一跳后的总税负是 max(s, 税率 × (1 − s))，此前缴得多的标签反而可能更低，按权重剪枝会漏掉非支配路径。终点也可能继续往下付，所以终点的标签集照此保留；输出的前沿仍按普通支配取非支配者，完全相同的只留一个。
+- **支配**：L1 ≽ L2 当且仅当 w_floor₁ ≤ w_floor₂ 且 w_ceiling₁ ≤ w_ceiling₂ 且 needs₁ ⊆ needs₂ 且 resources₁ 不劣于 resources₂（跳数不多、重组不多）。needs 不同且互不包含的标签不可比，两个都留。例外：L2 剩余的跳数内还能经过 `prior_dependent` 边时，只有与它相等的标签（两侧权重相等、上一跳权重相等）才算支配它。这类边按此前已缴的税给间接抵免，股息不还原时一跳后的总税负是 max(s, 税率 × (1 − s))，此前缴得多的标签反而可能更低，按权重剪枝会漏掉非支配路径。终点也可能继续往下付，所以终点的标签集照此保留；输出的前沿仍按普通支配取非支配者。**相等的标签**（互相支配）：搜索在每个节点和前沿都保留路径排在前面的那个：先比整条路径的动作总数，少的在前（建议不让客户多守不必要的条件，2026-11-12 的教训），再比节点路径（`signature()` 的顺序），再逐跳比动作（少的在前，再按 move.csv 的顺序：动作所在行，再看参数在 `arg_domain` 里的位置，所以 `wait_months(6)` 排在 `wait_months(12)` 之前），再逐跳比重组；标签截断同分时也这样排。选择与边的编号无关，后面的跳也改不了它，因为同一节点上两个相等的标签共享所有后续，公共后续给两者加上的动作数也相同（2026-12-27）。动作不按 `signature()` 那样合成的一个排序文本比较：公共后续加进动作后，那个列表的先后可能变，所以不能用在中间节点；而且按文本 `wait_months(12)` 排在 `wait_months(6)` 之前，会让客户等更久。check.py 第 4 项从穷举结果重算这个选择（§4.8）。
 - **资源约束**：跳数 > 上限、动作叠加 > 上限的标签丢弃。
 
 ### 4.3 标签算法
@@ -160,9 +160,9 @@ labels(graph, source, T, limits):
       if edge 违反资源约束 given L.resources: continue
       if edge.amount_dependent: edge = eval_edge(edge, amount × exp(−L.w_floor) × fx, amount × exp(−L.w_ceiling) × fx)   # §4.1，进入个人终点的边按标签现算，结果记进 hops/
       L' = (edge.head, L.w_floor + edge.w_floor, L.w_ceiling + edge.w_ceiling, L.needs ∪ edge.needs, L.resources + edge, L, edge)
-      if 存在 M ∈ labels[edge.head] 且 M ≽ L': continue           # 被支配，丢弃
+      if 存在 M ∈ labels[edge.head] 且 M ≽ L'（相等的 M 只在它的路径排在前面时，§4.2）: continue           # 被支配，丢弃
       删除 labels[edge.head] 中被 L' 支配的标签；labels[edge.head] += L'；open += L'
-  frontier = { M ∈ ∪_{n ∈ T} labels[n] : 不被同集合里的标签按普通支配 }   # 完全相同的只留一个（§4.2）
+  frontier = { M ∈ ∪_{n ∈ T} labels[n] : 不被同集合里的标签按普通支配 }   # 相等的留路径排在前面的那个（§4.2）
   return labels, frontier
 ```
 
@@ -170,7 +170,7 @@ labels(graph, source, T, limits):
 
 ### 4.4 动作与终点
 
-`move.csv` 列：move_id、kind（path / fact / entity）、sets（`名=值` 或 `名=<arg>`，分号分隔）、arg_domain（`jur` / `pct:25;50;100` / `months:6;12` / `bool` / `company;individual`）、precondition（中缀条件，语法同规则层 §3，对现状事实求值）、restructure（`transfer` / `acquire` / `no`，见 §4.7）、note、conduct（这个动作依赖的客户行为条件的键，§4.7a）、ask（问客户的话）。最小词表：`via(jur)`（经过新法域 = 插入持股公司，restructure=transfer）、`direct`（去掉中间公司，restructure=transfer）、`holding_pct(pct)`（增持，restructure=acquire）、`wait_months(months)`、`remit(bool)`、`payee_type`。
+`move.csv` 列：move_id、kind（path / fact / entity）、sets（`名=值` 或 `名=<arg>`，分号分隔）、arg_domain（`jur` / `pct:25;50;100` / `months:6;12` / `bool` / `company;individual`）、precondition（中缀条件，语法同规则层 §3，对该跳加动作之前的事实求值（§4.1），`<arg>` 换成动作的参数；为假时不建这条边）、restructure（`transfer` / `acquire` / `no`，见 §4.7）、note、conduct（这个动作依赖的客户行为条件的键，§4.7a）、ask（问客户的话）。最小词表：`via(jur)`（经过新法域 = 插入持股公司，restructure=transfer）、`direct`（去掉中间公司，restructure=transfer）、`holding_pct(pct)`（增持，restructure=acquire）、`wait_months(months)`、`remit(bool)`、`payee_type`。
 
 动作进图的方式：
 - `via` / `direct` 不是动作而是路径本身：经过某法域就是走了那条边；现状路径是候选 0，无论是否在前沿都写进产物。
@@ -303,7 +303,7 @@ total    = tax + Σ_格 (interest + fine) = Σ_格 (tax_cell + interest + fine) 
 
 ### 4.8 穷举基线
 
-`check.py` 对同一张图做深度优先的完全枚举（跳数 ≤ 上限），对每条路径按 §4.5 算总税区间，取非支配集，与 labels.json 的前沿比对：前沿必须等于枚举的非支配集（标签截断时允许前沿 ⊆ 枚举集并标记）。当前规模（法域 11、跳数 ≤ 3、动作叠加 ≤ 3）下枚举是 10³–10⁴ 条路径、秒级，所以基线永远可跑；标签算法的价值在规模长大时仍然精确，而不是在今天更快。
+`check.py` 对同一张图做深度优先的完全枚举（跳数 ≤ 上限），对每条路径按 §4.5 算总税区间，取非支配集，与 labels.json 的前沿比对：前沿必须等于枚举的非支配集（标签截断时允许前沿 ⊆ 枚举集并标记）；没有截断时，前沿的每个标签必须是与它相等的枚举路径里路径排在最前的那条（§4.2）。当前规模（法域 11、跳数 ≤ 3、动作叠加 ≤ 3）下枚举是 10³–10⁴ 条路径、秒级，所以基线永远可跑；标签算法的价值在规模长大时仍然精确，而不是在今天更快。
 
 ### 4.9 规模
 
@@ -313,7 +313,7 @@ total    = tax + Σ_格 (interest + fine) = Σ_格 (tax_cell + interest + fine) 
 
 三个按需的只读功能，都不改搜索，只是对已有函数的调用加落盘：
 
-- **指定路径**（`evaluate --path <node;node;…> [--moves …]`）：调用者给一条路径（可以不在前沿，可以是客户自己的想法），本层按 §4.1 的方式建它的边、按 §4.5 算税、按 §4.6 分支、按 §4.7 算差额、暴露额、一次性成本，产物格式与前沿候选完全相同，cand_id 以 `x-` 开头并写进 paths.json（标 `requested`），参与 deltas 但不改变 ranking 的名次（排名只对前沿和候选 0）；路径用到的法域没有六格齐全则报错不猜。
+- **指定路径**（`evaluate --path <node;node;…> [--moves …]`）：调用者给一条路径（可以不在前沿，可以是客户自己的想法），本层按 §4.1 的方式建它的边、按 §4.5 算税、按 §4.6 分支、按 §4.7 算差额、暴露额、一次性成本，产物格式与前沿候选完全相同，cand_id 以 `x-` 开头并写进 paths.json（标 `requested`）；每跳取图里带所请求动作的边（按 move.csv 的顺序匹配，与给出的顺序无关），没有就取不带动作的边：候选的 `moves` 是实际所评价边上的动作，`moves_requested` 是所请求的，`moves_not_applied` 按跳列出未用上的动作及原因（不是 move.csv 的动作、是路径动作、是主体动作（节点属性）、同一动作请求了两次、参数不在该动作的取值范围内、不允许重组、超过 max_moves、客户的行为条件、precondition 为假、precondition 无法求值、或图里没有这条边），税额不会挂上它没有包含的动作（2026-12-27，缺陷 70）；参与 deltas 但不改变 ranking 的名次（排名只对前沿和候选 0）；路径用到的法域没有六格齐全则报错不猜。
 - **执行要件**（`requirements`）：对每条候选（含 `x-` 路径）每跳，取该跳输出项里取用的有利效果（cap、exempt、share、credit、协定口径），调规则层 `requirements(slot_key, effect)` 得条件树（变量、参数、谓词、procedure 原句）和 `reference_params`（期限、证明年度、门槛），原样落 `requirements/<cand_id>.json`，每项带 cite_ids。不排步骤、不算日期；报告的行动清单从这里取，和税额同版本。
 - **两轮差异**（`diff --against <另一产物目录>`）：对两轮产物按 cand_id / branch_id 对齐，列出：排名变化（谁上谁下、新出现、消失）、每个分支两侧区间的变化、未决项的新增 / 消失 / 分辨力变化、一次性成本与暴露额的变化、version.json 里哪些输入项的哈希变了，以及 `engine_changed`（optimize.py、rule.csv、param.csv、doc.csv 各自是否变了；version.json 记 `engine_sha256`），使输入不变时的换位有来由。只列差异，不解释原因。两轮 move.csv 或规则层版本不同时标 `incomparable` 并仍输出。
 
@@ -342,7 +342,8 @@ total    = tax + Σ_格 (interest + fine) = Σ_格 (tax_cell + interest + fine) 
 - `past_payments.json`：有 `past_payments` 输入时才有。每笔按当时日期重算现状这一跳：法定税额、协定税率、可退金额（前提是当年判断都有利）、退税期限（`<jur>.outbound_wht.refund_claim_years`，有 tax_settled 时从结算日起算，否则从付款日起算并在 limit_note 写明），以及税额、净额对不上的说明。
 - `ranking.json`、`deltas.json`、`open_items.json`：§4.7；ranking 每行另带 `answers_assumed` 和 `range_all_branches`（该候选所有判断结果下的最宽区间）和 `structure_rank`；deltas 里的 `exposure_if_denied` 每个分量标它来自哪个 penalty 格和哪条规则。
 - `gap.json`：规则层 `gap` 对每条边的结果，以及因库不全被排除的地区。
-- `requirements/<cand_id>.json`、`diff.json`：§4.10。
+- `requirements/<cand_id>.json`、`diff.json`：§4.10（`diff.json` 写进两个产物目录中的第一个，另一个记为 `against`）。
+- `input.json`：交给 `run` 的输入文件原样（§8）；`check.py` 据它重建这一轮。
 - `version.json`：输入哈希——事实、终点集合、move.csv、限制、硬约束、汇率表（fx.json）、核算日、作价输入、回本上限，逐项哈希再合成总哈希，缺省的项哈希空串——`rule.version()`、生成时间、限制参数。任一项变了总哈希就变，"同输入同产物"按总哈希判。
 
 产物不含任何文字性结论。一次性成本里能算的（转让所得税、印花税）有数、有出处；算不了的只有名字（`costs_unquantified: ["indirect transfer reporting"]`），没有数。
@@ -361,12 +362,12 @@ total    = tax + Σ_格 (interest + fine) = Σ_格 (tax_cell + interest + fine) 
 | `evaluate` | 一条指定路径 + 同 run 的输入 → 该路径的 hops / transfers / branches / tax / deltas，cand_id `x-…`，写进同一产物目录 |
 | `transfers` | 一个候选 + 现状 + 作价输入 + fx.json → transfers/<cand_id>.json（每次持股变化一组 `rule.eval_transfer` 输出项） |
 | `requirements` | 一个候选 + 其 hops → requirements/<cand_id>.json（规则层 requirements 与 reference_params 原样） |
-| `rank` | tax.json（+ one_off，给了 N 时）→ ranking.json |
+| `rank` | tax.json + 一次性成本与按次回本（§4.7）→ ranking.json |
 | `delta` | 两个 branch_id → 差额 |
 | `exposure` | 一个分支 + 其全不利分支 + penalty 格 + 核算日 → deltas 里的 exposure_if_denied |
 | `one_off` | transfers/<cand_id>.json + 作价输入 + fx.json → deltas 里的 one_off_cost、saving_per_payment、payback_payments |
 | `diff` | 本产物目录 + 另一产物目录 → diff.json |
-| `version` | → version.json |
+| `version` | → 打印规则层与数据库的版本（`version.json` 本身由 `run` 随产物写出） |
 
 汇率表由 `tools/fx.py` 另行生成（§3），`run` 只读入；它不是 optimize.py 的子命令。MCP 形式见 `optimization_mcp_spec.zh.md`。
 
@@ -383,28 +384,28 @@ total    = tax + Σ_格 (interest + fine) = Σ_格 (tax_cell + interest + fine) 
 1. 候选 0 缺失；路径用到的动作不在 move.csv；precondition 不成立的边出现在图里；边重复；
 2. 任一跳的输出项与现场重跑 `rule.eval_flow` 不一致（数值、rules_applied、pending、assumptions）；transfers/ 与现场重跑 `rule.eval_transfer`、penalty/ 与现场重跑 `rule.eval_cell` 不一致；
 3. 边权不等于按 §4.5 从输出项重算的值（`amount_dependent`、`prior_dependent` 的边按所属标签重算，穷举基线也一样）；标签的累计权重不等于沿 pred_label 回溯的边权之和；floor > ceiling；hops 里的 `amount_payee_ccy` 不等于 amount × exp(−w) × fx.json 里的汇率；
-4. 前沿与 §4.8 穷举基线的非支配集不一致（截断除外）；标签集里存在被支配的标签；
+4. 前沿与 §4.8 穷举基线的非支配集不一致（截断除外），或在相等的路径里留的不是排在最前的那条（§4.2）；标签集里存在被支配的标签；
 5. tax.json 不等于按 §4.5 从输出项和每跳记录的 prior 重算的值；排序不符合 §4.7 的键；deltas 不等于按 tax.json 重算的差；variants.json 的税不等于从其 hops 重算的值，if_move_not_kept 不等于按 variants.json 重算的差；不完整的分支参与了支配；
 6. 分支的答案没有作为 assumptions 出现在对应输出项里（把假设当事实）；
 7. 产物里出现了不在输出项或 move.csv 里的数字；version 哈希与输入不符；
-8. 暴露额不等于按 §4.7 从 tax.json 和 penalty 格重算的值；利息超过 interest_cap；罚款不在 [fine_min, fine_max]；一次性成本不等于按 §4.7 从 restructure 格和输入重算的值；给了 N 时排序键不是 total_N；
+8. 暴露额不等于按 §4.7 从 tax.json 和 penalty 格重算的值；利息超过 interest_cap；罚款不在 [fine_min, fine_max]；一次性成本不等于按 §4.7 从 restructure 格和输入重算的值；
 
-9. requirements/ 里任一条件树与现场重跑规则层 `requirements` 不一致；`x-` 路径参与了 ranking 的名次；diff.json 里的任一差异在两轮产物里对不上；
-10. `optimization_test.csv` 任一条不过：`test_id, facts, destinations, date, answers, expect`，expect 为 `<branch 描述> <floor> <ceiling> <rank>` 或 `open <键,键>`，或 `not_kept <路径> <动作> <floor> <ceiling>`（该路径排名最前的分支不照做该动作时多交的税）。
+9. requirements/ 里任一条件树与现场重跑规则层 `requirements` 不一致；`x-` 路径参与了 ranking 的名次；diff.json 里的任一差异在两轮产物里对不上（diff.json 对它所指的目录重算；该目录已不在则不过）；
+10. `optimization_test.csv` 任一条不过（`check.py --tests`）：`test_id, input, expect`，input 指一个示例输入文件（§8），expect 取 `check.py` 中 `run_tests` 文档串列出的形式之一：`best <路径> <floor> <ceiling>`、`open <键,键>`、`candidates <n>`、`not_kept <路径> <动作> <floor> <ceiling>`（该路径排名最前的分支不照做该动作时多交的税）、`conduct`、`sequence`、`tax`、`exit`、`unranked`、`leaving`、`relocation`、`relocation_worst`、`relocation_best`。每条跑进 `optimization/products/test-<test_id>/`，该条查完即删（`--keep` 保留）。
 11. `counterfactual_test.csv` 任一条不过（`check.py --counterfactual`）：`test_id, base, change, expect, basis`。每条在一个基准输入上只改一项事实（`change`：`a.b=<json>;...`，答案固定到只剩一个分支），期望某路径连同其动作的税 `tax <路径> <动作|-> <floor> <ceiling>`，或排第一的结构 `best <路径> <floor> <ceiling>`，按 `basis` 所列法条手算得出，不取自运行结果。不过的条目要么是程序的错，要么是对法条的误读，按原文判定，不为让它通过去改法律表。
 
 **不变量**：同输入同产物（哈希相等）；每个数可回到输出项，再由 `rule/tools/trace.py` 回到条文；候选 0 永远存在；边权非负。
 
 ## 8. 构建与交付
 
-- `python optimization/tools/optimize.py run --facts <facts.json> --destinations '<jur>:<subject>;…' --date YYYY-MM-DD [--mode plan] [--assume …] [--max-hops 3] [--max-moves 3] [--max-labels N] [--exclude jur,jur] [--no-restructure] [--fx fx.json] [--as-of YYYY-MM-DD] [--valuation <valuation.json>] [--payback-max X] --out products/<case>/`（§3 的每项输入各有一个开关；`--valuation` 是净资产、成本、评估值的文件）
+- `python optimization/tools/optimize.py run --input <input.json> --out products/<case>/`（§3 的每项输入都是输入文件的一个键，见下）；`… version` 打印版本。
 - `python optimization/tools/optimize.py evaluate --products products/<case>/ --path 'cn:company;jp:company;sg:individual' [--moves …]`；`… requirements --products …`；`… diff --products products/<case>/ --against products/<case>-v1/`。
-- `python optimization/tools/check.py --products products/<case>/`：§7 的检查，错误退出码 1。
+- `python optimization/tools/check.py --products products/<case>/`：§7 的检查，错误退出码 1；`python optimization/tools/test_check.py`：§7 第 1、8、9 项的检查各在一份被改动的副本上抓到错误。
 - 表：`optimization/move.csv`、`optimization/optimization_test.csv`、`optimization/counterfactual_test.csv`。
 - 环境：Python 3.11，只用标准库；只读调用 `rule/tools/eval.py`、`query.py`。
 - 交付 = `optimization/` 整个文件夹。
 
-**输入文件**（`run --input`，JSON）：`date`、`mode`、`amount`、`currency`；`payer {jur, facts}`、`payee {jur, subject, facts}`、`payment {…}`（款项事实，含 payer_* 事实）、`answers`、`assume`；`entities {"jur:subject": {facts, holds, holding_pct, holding_months}}`（已知的集团实体，如母公司）；`destinations [[jur, subject], …]`；`limits`、`constraints {exclude, allow_restructure, payback_max}`、`as_of`、`fx`（fx.json 路径或对象）、`valuation {"jur:subject": {net_assets, cost_base, appraised_value, property_rich_ratio}}`。示例：`optimization/examples/case001.json`（CASE-001 现状）和 `case001_valued.json`（加了示意性的作价，数字不是案例单据里的）。产物里 `payback_payments` 为 null 表示不回本（每次节省 ≤ 0）或一次性成本未知。
+**输入文件**（`run --input`，JSON）：`date`、`mode`、`amount`、`currency`；`payer {jur, facts}`、`payee {jur, subject, facts}`、`payment {…}`（款项事实，含 payer_* 事实）、`answers`、`assume`；`entities {"jur:subject": {facts, holds, holding_pct, holding_months}}`（已知的集团实体，如母公司）；`destinations [[jur, subject], …]`；`limits`、`constraints {exclude, consider, allow_restructure, payback_max, allowed_subjects, receive_at_destination, this_payment_can_wait, declared_to_payee, this_payment_to_payee, declared_on}`（§3、§4.7a）、`as_of`、`fx`（fx.json 路径或对象）、`valuation {"jur:subject": {net_assets, cost_base, appraised_value, property_rich_ratio}}`。示例：`optimization/examples/case001.json`（CASE-001 现状）和 `case001_valued.json`（加了示意性的作价，数字不是案例单据里的）。产物里 `payback_payments` 为 null 表示不回本（每次节省 ≤ 0）或一次性成本未知。
 
 **实现状态（2026-10-31）**：已实现并通过 §7 校验与金标：`move.csv`（6 个动作）、`optimize.py`（run / evaluate / requirements / diff / version，内部 graph / labels / paths / fork / transfers / tax / rank / delta / exposure / one_off / open_items）、`check.py`（§7 第 1–9 项的主要检查、穷举基线、金标）、`optimization_test.csv`（3 条）、`fx.py`。CASE-001：10 个节点、1080 条边、9 条前沿候选、48 个分支、秒级到分钟级；`evaluate` 过的指定路径（经日本）进同一产物目录。边界（不是简化）：新实体的事实只有动作设的两项（注册地、管理地）加继承的集团事实，其余进未决项；增持动作只计买方一侧印花税，卖方的税不是客户的成本；居住国抵免按居住格的 credit 效果算，没有该效果的地区标 no_credit；现状不在终点集合时列为不完整（差额仍对它算）；除现状一跳外所有跳按 plan 模式求值，结构变量缺值进 PLAN 而不是默认为否。第六轮（2026-10-31 晚）：7 号公告第六条第（二）项的推导、个人转让方的累进表输入、转让格未决项的 open_items（kind = one_off）与 derived 的重算（`rerun_branch_with` 对转让读到的变量连一次性成本一起重算，分数读重算后的 one_off）；CASE-001-valued 9 个候选、40 个分支。 已实现：`tools/fx.py`（汇率获取，§3；来源 Frankfurter 的 ECB 参考汇率按日期，open.er-api 补 VND、AED 等并标注为最新价而非当日价）。
 
@@ -421,3 +422,5 @@ total    = tax + Σ_格 (interest + fine) = Σ_格 (tax_cell + interest + fine) 
 **2026-11-12**：§4.7a，客户自己的行为条件、这一笔与以后各笔、前提、诊断、必须写出的数字；判断点全部不利时的税作同分排序；过往股息可带多种口径，未知键名报错。起因：2026-11-12 的案卷推荐把钱留在新加坡境外、不花成本，而只要钱必须汇入新加坡，直接持有每笔就省 226.1 万元；没有人问过客户。
 
 **2026-11-11**：§4.3 的弹出与截断顺序改写为 (w_floor, w_ceiling)，与代码一致：代码在 2026-11-04 随排序改用有利侧（§4.5，2026-11-02 用户定）一起改了，本节当时漏改。伪代码的前沿一行补上终点按普通支配的筛选（§4.2）。
+
+**2026-12-27**：§4.2/§4.3，相等的标签里搜索保留路径排在前面的那个：先比整条路径的动作总数，再比节点路径，再逐跳比动作（少的在前，再按 move.csv 的顺序），再逐跳比重组。动作少的在前，是因为建议不应让客户多守不必要的条件（2026-11-12 的教训：报告让客户等十二个月，其实六个月就够）。没有这一键的第一版选了经香港的路线，它要 `wait_months(6)` 和 `remit(false)` 两个动作，而经新加坡的路线只要等待一个（AU2 R-4）。截断和前沿用同一顺序，check.py 第 4 项从穷举结果重算（§4.8、§7）。起因：同日的 precondition 修正（§4.4）在持股已是 100% 时不再建 `holding_pct` 边，边因此重新编号，金标 `exit_jp.best` 就在两条每个排序键都相同的路线之间翻转（2026-11-12 的记录）：搜索留下的是按边的顺序先到的那个相等标签。它的预期最优仍是 jp:company→sg:company→sg:individual（一个动作 `wait_months(6)`），现在由规则决定，而不是由边的顺序。税额上下限仍是 5%。

@@ -176,9 +176,10 @@ claude -p "<task>" --agents .claude/agents.json --agent <name> --mcp-config .cla
 - 客户的一句话是前台 Agent 的一个无头回合，用 `--resume` 接续会话。回合的事件流写进 `log/runs/<n>-front.jsonl`，边写边读，经 SSE 推给页面：回复走 `delta`，思考、工具调用和工具前的话走 `activity`。对话存在 `cases/<case_id>/chat.json`。
 - 客户的每条消息由宿主逐字写进 `dialogue.md`，案卷服务拒绝前台写 client 条目：实跑中前台为了过检查，代客户写过一段"不知道"。
 - 网页模式用 `--append-system-prompt` 追加一段说明，替换前台第 4 步的 Bash：前台不自己跑 `orchestrate.py`，准备好后在回复末尾写 `[[START_RUN]]`。宿主去掉这个标记，再把编排器作为独立进程启动，所以服务重启或页面刷新都不中断运行。
-- 运行结束后：`delivered` 和 `need_front` 由宿主发一条 `[Host]` 消息给前台，前台用自己的话告诉客户，`delivered` 时宿主附上 PDF 下载链接；`rate_limited`、`agent_failed`、`revision_limit` 不调模型，宿主直接发固定文字。没有客户发言时最多自动重跑 3 次，到上限就停下并告诉客户，避免循环。
+- 运行结束后：`delivered`、`need_front` 和 `no_change` 由宿主发一条 `[Host]` 消息给前台，前台用自己的话告诉客户，`delivered` 时宿主附上 PDF 下载链接；`rate_limited`、`agent_failed`、`revision_limit` 不调模型，宿主直接发固定文字。没有客户发言时最多自动重跑 3 次，到上限就停下并告诉客户，避免循环。
 - 进度从文件读，不从进程读。`GET /api/cases/{id}/run?after=<cursor>` 返回节点状态（`runs.jsonl`、`run.lock`、`round_current`）和各 Agent 事件流里新增的条目。修订时阶段回退，后面的节点回到待运行，并保留运行次数。
-- `POST /api/cases/{id}/run` 从当前状态继续，`POST /api/cases/{id}/run/stop` 结束整棵进程树并记一行 `stopped`；编排器还没写下 `run.lock` 时，宿主按自己启动的进程结束。前台回合进行中不给继续按钮。
+- 一个案卷一次只归一方（2026-12-27，缺陷 68、69）：前台回合和运行不会同时占着一个案卷。宿主在同一把锁里检查并占用（前台回合用 `claim`，运行用 `start_run`），所以运行结束时起的转告回合和同时到达的客户消息不会都起回合；案卷被占时客户消息得到 409 `run_active`。
+- `POST /api/cases/{id}/run` 启动编排器、从当前状态继续，有运行或前台回合占着案卷时答 409 `run_active`；`POST /api/cases/{id}/run/stop` 结束整棵进程树并记一行 `stopped`；编排器还没写下 `run.lock` 时，宿主按自己启动的进程结束。前台回合进行中不给继续按钮。
 - 客户停掉前台回复（或回合失败）：这条消息不进 `chat.json`，它带进案卷的单据退出案卷（移到 `intake/withdrawn/`，被它覆盖的同名单据恢复原样），页面把附件放回输入框。`dialogue.md` 里已逐字记下客户的话，所以下一个前台回合开头附一条 `[Host]` 说明：上一条已撤回、哪些单据退出了、那个回合写下的内容要对照现有单据复查。
 - 客户传错了单据：已发出的附件旁有"移出案卷"，`DELETE /api/cases/{id}/documents/{name}` 调案卷服务的 `remove_document`（运行中或前台回合中 409）。单据移到 `intake/withdrawn/` 留档，交接包算作改过，下一次运行从资料复核重新开始；`intake_check` 列出仍引用它的出处行，所以引用没改掉时运行停在 `need_front`。下一个前台回合（客户消息或运行结束的转告）开头附一条 `[Host]` 说明移出了哪份、哪些事实还引用它。客户在对话里说传错了时，前台自己调 `remove_document`。
 - 读日志时也要去掉密钥：事件流是运行中读的，`scrub` 要到节点结束才执行。
@@ -266,7 +267,7 @@ review_intake（轻 / 全）── run ── impact ──┬── none   ：�
 
 | 产物变化 | 必改的章节 |
 |---|---|
-| 第一名变了 | 1 策略、4 最优、6 条件、7 执行，以及 5 的表和 3 里新旧第一名两段 |
+| 第一名变了 | 1 策略、4 最优方案、6 条件、7 执行，以及 5 的表和 3 里新旧第一名两段 |
 | 任一情景的税额或排序变了 | 1、5，以及引用这些数的段落 |
 | 第一名的条件树或 reference_params 变了 | 6、7 |
 | 未决项或答案变了 | 附录 A、第七节第一步 |
@@ -282,9 +283,9 @@ review_intake（轻 / 全）── run ── impact ──┬── none   ：�
 
 | 环节 | 轻 / 改版模式 | 进入条件 | 兜底 |
 |---|---|---|---|
-| `review_intake` | 只核自上次 `RUNNABLE` 以来的改动。程序比对快照（§9.8）写 `log/intake_changes.md`，逐条对单据和对话原文 | 有快照，没有新单据，改动的叶子不超过 10 个 | 否则全核 |
+| `review_intake` | 只核自上次 `RUNNABLE` 以来的改动。程序比对快照（§9.8）写 `log/review_changes-review_intake.md`，逐条对单据和对话原文 | 有快照，单据相同（名字和内容），交接包文件的差异不超过 40 行改动（`impact.LIGHT_LINES_MAX`） | 否则全核 |
 | `analysis` | 读基线草稿、出处表、`impact.json` 和本轮产物；交出**完整的**新草稿和新出处表。`sections` 和 `stale` 列出的地方必须重写，其余可以原样沿用，但要对照本轮产物确认仍然成立。结构沿用基线版的名字，Plan A 仍是 Plan A，新结构用下一个字母 | `impact.level = revise` | 发现沿用部分和新事实不能自洽时，用 `notes_append` 在本轮底稿里记一行 `REWRITE: full`，编排器读到后改为全写 |
-| `review_draft` | 核 `sections`、`stale` 和版本说明；程序对全文所有数字照本轮产物核对；通读沿用部分是否与改动矛盾 | 同上 | 核对单在末句前写 `REWRITE: full`，退回分析全写，不算一次普通修订 |
+| `review_draft` | 核 `sections`、`stale` 和版本说明；程序对全文所有数字照本轮产物核对；通读沿用部分是否与改动矛盾 | 同上 | 核对单在末句前写 `REWRITE: full`，退回分析全写；分析节点这一次照常计入节点次数上限 |
 
 ### 9.7 并发与时点
 
@@ -301,8 +302,8 @@ review_intake（轻 / 全）── run ── impact ──┬── none   ：�
 | 交接包快照 | `write_review(intake, RUNNABLE)` 时，服务把 facts、answers、sources、constraints、notes 复制到 `intake/reviewed/round-N/`，作为下次轻核和 `none` 判定的比较基准 |
 | 预览目录 | `intake/preview/<run_id>/`，不登记，不进 `report/`，不算“旧 run 的产物” |
 | 出处表 | 加一类条目 `kind: name`：`{where: "Plan A", ref: <结构签名>}`。预览卡和改版靠它沿用名字 |
-| 读权限钩子 | 分析在 `mode = revise` 时可读 `report/<baseline_run>/briefing.md`、`briefing.sources.json` 和 `briefing.polished.md`；其余旧 run 的读取照旧拒绝；底稿规则不变 |
-| 停止原因 | 加 `no_change`：前台告诉客户报告不变，附上预览卡的要点 |
+| 读白名单（`agent/tools/access.py`，读权限钩子、Codex 文件服务和 tax-read 都问它） | 分析在 `mode = revise` 时可读 `report/<baseline_run>/briefing.md`、`briefing.sources.json` 和 `briefing.polished.md`；其余旧 run 的读取照旧拒绝；底稿规则不变 |
+| 停止原因 | 加 `no_change`：停止说明写明报告为什么不变（事实或报告用到的东西自所指的 run 以来没变）；前台照此告诉客户 |
 | 任务说明 | 改版时追加 `Mode: revise against run <baseline_run>; see report/<run_id>/impact.json` |
 
 ### 9.9 不变式与自检
@@ -315,7 +316,7 @@ review_intake（轻 / 全）── run ── impact ──┬── none   ：�
 | `stale` 里的句子在新草稿里都改了 | `report_check` 比对：这些片段不得原样出现 |
 | `sections` 里的章节确实改了，版本说明只引 `impact.json` 的内容 | `report_check` 比对基线草稿 |
 | 结构名字与基线一致 | 出处表的 `kind: name` 条目与基线逐项比对，签名相同则名字相同 |
-| 预览卡和交付说明里的数都在对应产物里 | 宿主数字检查 |
+| 预览卡说明里的数都是卡片上的数，交付说明里的数都在报告里 | 宿主的数字检查（`apps/api/server.py`：卡片说明对 `card_figures`，交付说明对报告正文） |
 | 改版不能连续超过 3 版 | `impact` 读 `revise_chain` |
 | 对齐只按结构签名 | `diff`、`impact`、`card` 共用同一个签名函数，并有测试 |
 | 出报告的条件 1、2 程序可复算 | `card` 输出 `triggers` 的理由，测试覆盖 |
@@ -337,7 +338,7 @@ review_intake（轻 / 全）── run ── impact ──┬── none   ：�
 
 ### 9.12 实现时要改的文件
 
-`optimization/tools/optimize.py`（签名对齐的 `diff`、`card` 子命令）及优化层两份规范和 MCP 规范；`agent/tools/orchestrate.py`（`impact` 节点、模式、`no_change`、改版任务说明）；`agent/tools/case_server.py`（快照、`rounds.json` 新字段、运行中拒写、`report_check` 的改版检查、`kind: name`）；`agent/tools/guard_hook.py`（基线读取）；`apps/api/server.py`（预览卡的数字检查、条件触发、运行期间的消息）；前台、分析、润色、复核四份规范和案卷规范，各带英文副本；`make_agents.py` 重新生成提示词。
+`optimization/tools/optimize.py`（签名对齐的 `diff`、`card` 子命令）及优化层两份规范和 MCP 规范；`agent/tools/orchestrate.py`（`impact` 节点、模式、`no_change`、改版任务说明）；`agent/tools/case_server.py`（快照、`rounds.json` 新字段、运行中拒写、`report_check` 的改版检查、`kind: name`）；`agent/tools/access.py`（基线读取）；`apps/api/server.py`（预览卡的数字检查、条件触发、运行期间的消息）；各 agent 规范和案卷规范，各带中文译本；`make_agents.py` 重新生成提示词。
 
 ### 9.12a 试验实现与上文的出入
 
@@ -429,11 +430,11 @@ review_draft 同时跑两个复核 agent：主复核（复核规范第二段）�
 | 分析 | 只写各部分的正文；不再调 `render_pdf`，提示词里不写页数范围、句子长度，也不写任何数字。预判本和"每件事只论证一次"的守则删去。引用写成标记 `{{cite:<cite_id>|<显示文字>}}` |
 | 词数上限 | 按部分，基数加每个结构（第 3 部分）或每个假设（附录 A）的额度，写在 `agent/tools/report_limits.json`；`part_check` 和 `report_check` 只报超限的部分（"Part N: X words, limit Y. Cut it."）；各部分词数写进 `log/word_counts.jsonl`。全篇不设上限 |
 | 框架 | `build_frame` 另写 `frame/blocks/flow.json`：按产物生成的流程图（`sections.flow_spec`：现状和推荐两条持股链，前台在 facts.json `names` 里记了法定名称的就用它，每栏写股息和这笔股息的税，中间是调整动作：持有人的变化和数字所依赖的做法，没有就写"持股结构不变"） |
-| 排版节点 | 套用替换句 → `report_form.client_text`（标题和日期取自 facts.json，第 1 部分末尾放流程图，第 5 部分标题下放税负表，附录 A 放假设表和事实缺口，附录 B 按引用标记和出处表生成，标记只印显示文字，不留案卷号和 run_id；写成 `briefing.polished.md`）→ `render_pdf`（字号和版式在模板里定；排版报告给出 `flow_overlaps`，记日志）→ `report_check`。不查页数 |
+| 排版节点 | 套用替换句 → `report_form.client_text`（标题和日期取自 facts.json，第 1 部分末尾放流程图（后移到摘要页，建议之后；变动放在第 4 部分之后），第 5 部分标题下放税负表，附录 A 放假设表和事实缺口，附录 B 按引用标记和出处表生成，标记只印显示文字，不留案卷号和 run_id；写成 `briefing.polished.md`）→ `render_pdf`（字号和版式在模板里定；排版报告给出 `flow_overlaps`，记日志）→ `report_check`。不查页数 |
 | 读权限 | 按身份和节点列的白名单（`agent/tools/access.py`）；`prepare` 启动每个 MCP 服务时传入节点名（`codex_mcp.py --node`，设为 `TAX_NODE`），所以交接包、草稿、法律论证三路复核读的文件不同，底稿和 bug 文件也分开 |
 | 替换句与词数上限 | 复核看不到词数上限，它们给的替换句会加词；所以排版时 `render_pdf` 的文字关和最后一次自检对超限放行，以 `report_limits.json` 的 `_render_slack` 为限（5%，2026-11-25；`report_form.render_slack`），超出更多的和其他问题照样退回。作者自己的文字在分析节点结束时已经按上限查过。替换句里引用标记的显示文字只写条文简称，解释放在标记之后（复核提示词），因为太长的显示文字会被退回（CASE-20261112-af3581：12 条替换句加了约 140 词，还有一个 19 词的显示文字，多出一轮分析和再核） |
 | 自家仓库 | Codex 的联网搜索只支持域名白名单（`tools.web_search.allowed_domains`），`experimental_network.denied_domains` 管的是沙箱命令的托管代理，而本框架不跑命令；所以 `ZhihongWu-dev/Asia-Tax-AI-Agent` 在 `github.com` 和 `raw.githubusercontent.com` 上的路径（规范和标准答案都在里面）没法事先屏蔽。每个 Agent 节点结束后由 `flag_repo` 扫新的节点日志，碰到就在 `runs.jsonl` 写一行 `repo_hit`。仓库是否设为私有由团队商量 |
-| 宿主 | 交付说明和预览卡说明的提示里写明最多 200 词（2026-11-12 用户定）；宿主只数交付说明和预览卡说明的词数（其他转述不数），超过 200 就让它重写，最多两次（2026-11-13：一份 213 词的说明重写后变成 227 词而被换掉；现在只有数字不对时才附第 1 部分，长度超限时附了它，模型会多写）（"Your note has N words, limit 200. Shorten it."；2026-11-12 由 120 改为 200，148 词的重写稿内容完整却被兜底替换），还超就换成平实的兜底说明。每次重写（长度、数字、系统名称）都把要改的那段原文带上，交付时再带上第 1 部分：Codex 每次都是新会话，曾经重写了一段它根本没见过的说明（CASE-20261112-af3581） |
+| 宿主 | 交付说明和预览卡说明的提示里写明最多 200 词（2026-11-12 用户定）；宿主只数交付说明和预览卡说明的词数（其他转述不数），超过 200 就让它重写：交付说明最多两次，预览卡说明只为长度重写一次（2026-11-13：一份 213 词的说明重写后变成 227 词而被换掉；现在只有数字不对时才附第 1 部分，长度超限时附了它，模型会多写）（"Your note has N words, limit 200. Shorten it."；2026-11-12 由 120 改为 200，148 词的重写稿内容完整却被兜底替换），还超就换成平实的兜底说明。每次重写（长度、数字、系统名称）都把要改的那段原文带上，交付时再带上第 1 部分：Codex 每次都是新会话，曾经重写了一段它根本没见过的说明（CASE-20261112-af3581） |
 | 策略深度（2026-11-12） | run_input 把客户的行为条件（`receive_at_destination`、`this_payment_can_wait`、`declared_to_payee` 及 `declared_on`、`this_payment_to_payee`）连同其他硬约束传给优化层；优化层对客户没说而第一名依赖的行为条件再跑一遍（products/<run_id>/conduct/<键>/），并写 sequence.json、premises.json 和 brief 的 conduct / sequence / diagnosis / must_state（优化层规范 §4.7a）；框架据此写"The group's own choices"等几节和选择表、"数字靠什么"表，客户副本把前者放在第 1 部分流程图之后、后者放在第 5 部分税负表之后；第 1 部分的词数上限按选择表的行数加额；report_check 核 must_state 的数字。优化层一次运行因此约多一倍时间（本案约 5 分钟） |
 
 ## 16. 同一轮内续用会话、结构化回复、钩子（2026-11-17）

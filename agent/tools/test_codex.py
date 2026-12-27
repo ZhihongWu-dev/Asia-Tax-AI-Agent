@@ -3,6 +3,7 @@ from contextlib import AsyncExitStack
 import json
 import os
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 import unittest
@@ -126,7 +127,7 @@ class AdapterTests(unittest.TestCase):
         data = {"default": {"backend": "claude"}, "nodes": {"left": {"model": "qwen-left"}, "right": {"model": "qwen-right"}}}
         with tempfile.TemporaryDirectory() as tmp, patch.object(harness, "PROJECT", Path(tmp)), \
                 patch.object(orch, "call_agent", native_call), \
-                patch.object(orch, "claude_env", lambda role: {"ANTHROPIC_MODEL": "default"}), \
+                patch.object(orch, "claude_env", lambda role, node="", case_id="": {"ANTHROPIC_MODEL": "default"}), \
                 patch.object(orch, "log_row", lambda *args, **kwargs: None):
             caller = orchestrate_codex.install(data)
             with ThreadPoolExecutor(max_workers=2) as pool:
@@ -141,6 +142,10 @@ class NativeTests(unittest.IsolatedAsyncioTestCase):
         from mcp.client.stdio import stdio_client
         case_id = "CASE-CODEX-NATIVE-" + uuid.uuid4().hex[:10]
         self.case_id = case_id
+        # the servers are bound to the project's cases/ (.mcp.json), so the test case lives there: remove it, and the servers'
+        # stderr folder under .codex/runtime/, when the test ends (defect 25)
+        for folder in (harness.PROJECT / "cases" / case_id, harness.PROJECT / ".codex" / "runtime" / case_id):
+            self.addCleanup(shutil.rmtree, folder, True)
 
         async with AsyncExitStack() as stack:
             async def connect(role, server):
@@ -188,7 +193,6 @@ class NativeTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIn(required, names)
                 if server == "tax-opt-calc":
                     self.assertEqual(names, {"evaluate", "fx"})
-            print("Native temporary case:", case_id)
 
 
 if __name__ == "__main__":

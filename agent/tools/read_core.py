@@ -185,6 +185,9 @@ class Reader:
     def casefile(self, case_id):
         """The case index, rebuilt when the case files changed since this server opened it: the agent's own sources table
         or notes are then found (B-3, 2026-11-13), and the old file is let go so another process can replace it."""
+        why = access.other_case(case_id)                       # a claude session bound to one case (TAX_CASE)
+        if why:
+            return None, err("forbidden", why)
         cd = self.cases / case_id
         if not (cd / "intake").is_dir():
             return None, err("not_found", "no case %s" % case_id)

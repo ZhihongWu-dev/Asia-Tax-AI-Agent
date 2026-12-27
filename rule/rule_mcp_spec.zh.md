@@ -33,7 +33,7 @@
 
 ## 3. 约定（四个服务一致）
 
-- Python `mcp` 包的 FastMCP，stdio 传输；直接 import 本层函数，不起子进程。
+- Python `mcp` 包的 `MCPServer`（`mcp.server.mcpserver`），stdio 传输；直接 import 本层函数，不起子进程。
 - `--root`（rule/）与 `--db`（database/）在服务配置里定死，Agent 不传。
 - `date` 不给默认值，缺就报 `invalid`。
 - 每个返回带 `version`（规则层构建号），供报告的 sources.json 引用。

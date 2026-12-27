@@ -2,7 +2,7 @@
 """Optimization layer (optimization_layer_spec.md): a read-only shovel that turns one dividend background into products on disk.
 
   python optimization/tools/optimize.py run --input <case.json> --out products/<case>/
-  python optimization/tools/optimize.py evaluate --products products/<case>/ --path 'cn:company;jp:company;sg:individual' [--moves holding_pct=100]
+  python optimization/tools/optimize.py evaluate --products products/<case>/ --path 'cn:company;jp:company;sg:individual' [--moves 'holding_pct(100)']
   python optimization/tools/optimize.py requirements --products products/<case>/
   python optimization/tools/optimize.py diff --products products/<case>/ --against products/<case>-v1/
   python optimization/tools/optimize.py version
@@ -192,6 +192,24 @@ def dominates_label(a, b, reach, max_hops):
     return True
 
 
+def move_order(moves):
+    """move string -> (its row in move.csv, the position of its argument in arg_domain): wait_months(6) before (12)."""
+    return {m["move_id"] + ("(%s)" % a if a else ""): (i, j) for i, m in enumerate(moves) for j, a in enumerate(m["args"])}
+
+
+def tie_key(L, allab, edge_of, order):
+    """§4.2: the order among equal labels: fewer moves over the whole path first (advice asks no more of the client than it
+    needs), then the node path, then each hop's moves (fewer first, then in move.csv order: row, then argument), then each
+    hop's restructuring, hop by hop, so that two labels at the same node keep their order on every common continuation."""
+    nodes, moves, restr = [L["node"]], [], []
+    while L.get("pred_label") is not None:
+        e = edge_of[L["edge"]]
+        moves.append((len(e["moves"]), tuple(order.get(m, (len(order), m)) for m in e["moves"]))); restr.append(tuple(e["restructure"]))
+        L = allab[L["pred_label"]]
+        nodes.append(L["node"])
+    return sum(n for n, _ in moves), tuple(reversed(nodes)), tuple(reversed(moves)), tuple(reversed(restr))
+
+
 def parse_date(s):
     return datetime.strptime(s, "%Y-%m-%d").date()
 
@@ -254,10 +272,10 @@ class Optimizer:
         self.answers = {k: (v["answer"] if isinstance(v, dict) else v) for k, v in (inp.get("answers") or {}).items()}
         self.assume = list(inp.get("assume") or [])
         self.limits = dict(DEFAULT_LIMITS, **(inp.get("limits") or {}))
-        self.constraints = dict({"exclude": [], "consider": None, "allow_restructure": True, "payback_max": None, "allowed_subjects": None,
-                                 "receive_at_destination": None, "this_payment_can_wait": None, "declared_to_payee": None,
-                                 "this_payment_to_payee": None, "declared_on": None},
-                                **(inp.get("constraints") or {}))
+        # the ten constraint keys, the conduct keys written once (CONDUCT_KEYS); agent/tools/case_server.py CONSTRAINT_KEYS copies them
+        self.constraints = {"exclude": [], "consider": None, "allow_restructure": True, "payback_max": None, "allowed_subjects": None,
+                            **dict.fromkeys(CONDUCT_KEYS), "declared_on": None}
+        self.constraints.update(inp.get("constraints") or {})
         for k in CONDUCT_KEYS:
             if self.constraints[k] not in (None, True, False):
                 raise ValueError("constraints.%s is true, false or absent (not stated), not %r" % (k, self.constraints[k]))
@@ -782,9 +800,9 @@ class Optimizer:
                 for fm in combos:
                     if self.conduct_blocks(fm, head):
                         continue
-                    facts, mode, is_new = self.hop_facts(tail, head, [], fm)
-                    if not self.precondition_ok(fm, facts):
+                    if not self.precondition_ok(fm, tail, head):
                         continue
+                    facts, mode, is_new = self.hop_facts(tail, head, [], fm)
                     items = self.eval_hop(tail, head, facts, mode)
                     sp_ = self.source_prior(facts) if tail == self.source else None
                     tx = self.hop_tax(items, sp_, prior_own=sp_)
@@ -824,19 +842,14 @@ class Optimizer:
         return ((head in self.destinations or split_node(head)[0] in dest_jurs)
                 and not any(m["move_id"] == "remit" and a == "true" for m, a in fm))
 
-    def precondition_ok(self, fm, facts):
-        for m, a in fm:
-            if not m["precondition"]:
-                continue
-            try:
-                tree = ev.parse_condition(m["precondition"])
-                ctx = ev.Context(self.rs, self.date, facts, self.answers, self.mode)
-                s, _ = ctx.eval(tree)
-                if s == "F":
-                    return False
-            except Exception:                                 # noqa: BLE001 - a bad precondition is reported by check.py
-                return True
-        return True
+    def precondition_ok(self, fm, tail, head):
+        """move.csv preconditions (spec §4.4): evaluated against the hop's facts before its moves, <arg> replaced by the
+        move's argument; the edge is built unless one is false. A precondition that does not parse raises."""
+        conds = [m["precondition"].replace("<arg>", str(a)) for m, a in fm if m["precondition"]]
+        if not conds:
+            return True
+        ctx = ev.Context(self.rs, self.date, self.hop_facts(tail, head, [], [])[0], self.answers, self.mode)
+        return all(ctx.eval(ev.parse_condition(c))[0] != "F" for c in conds)
 
     # ------------------------------------------------------------ labels (§4.3)
     def prior_reach(self, graph):
@@ -864,9 +877,17 @@ class Optimizer:
         trace = []                                        # the search in order, for search.json (§4.3): what was expanded, kept, dropped
 
         reach = self.prior_reach(graph)
+        edge_of = {e["edge_id"]: e for e in graph["edges"]}
+        order, keys = move_order(self.moves), {}
 
         def dominates(a, b):
             return dominates_label(a, b, reach, self.limits["max_hops"])
+
+        def tie(L):
+            """§4.2: of equal labels the search keeps the one whose path sorts first, whatever the edges are numbered."""
+            if L["label_id"] not in keys:
+                keys[L["label_id"]] = tie_key(L, allab, edge_of, order)
+            return keys[L["label_id"]]
 
         while openq:
             _, _, lid = heapq.heappop(openq)
@@ -896,7 +917,7 @@ class Optimizer:
                       "pred_label": lid, "edge": e["edge_id"], "edge_w": ew}
                 Lp["needs"] = [list(n) for n in Lp["needs"]]
                 bucket = labels.setdefault(e["head"], [])
-                by = next((M for M in bucket if dominates(M, Lp)), None)
+                by = next((M for M in bucket if dominates(M, Lp) and not (dominates(Lp, M) and tie(Lp) < tie(M))), None)
                 if by is not None:
                     trace.append(["dominated", Lp["label_id"], lid, e["edge_id"], e["head"], Lp["w"]["floor"], by["label_id"]])
                     continue
@@ -907,7 +928,7 @@ class Optimizer:
                         trace.append(["replaced", M["label_id"], Lp["label_id"]])
                 bucket[:] = [M for M in bucket if not M.get("_dead")] + [Lp]
                 if len(bucket) > self.limits["max_labels"]:
-                    bucket.sort(key=lambda m: (m["w"]["floor"], m["w"]["ceiling"], m["label_id"]))
+                    bucket.sort(key=lambda m: (m["w"]["floor"], m["w"]["ceiling"], tie(m)))
                     for M in bucket[self.limits["max_labels"]:]:
                         M["_dead"] = True
                         trace.append(["cut", M["label_id"]])
@@ -922,8 +943,8 @@ class Optimizer:
         for n in self.destinations:                          # a destination keeps labels it may pass on; the frontier ends here
             bucket = labels.get(n, [])
             final = lambda a, b: dominates_label(a, b, {}, self.limits["max_hops"])
-            frontier += [M for i, M in enumerate(bucket)
-                         if not any(N is not M and final(N, M) and (not final(M, N) or j < i) for j, N in enumerate(bucket))]
+            frontier += [M for M in bucket
+                         if not any(N is not M and final(N, M) and (not final(M, N) or tie(N) < tie(M)) for N in bucket)]
         return {"labels": labels, "frontier": [M["label_id"] for M in frontier], "truncated": sorted(truncated), "trace": trace}, allab
 
     def transfer_tags(self, e):
@@ -1074,7 +1095,10 @@ class Optimizer:
         jurisdiction, any intermediate holder resident in the source jurisdiction or the payee's. True / False / None."""
         R = split_node(head)[0]
         S = split_node(self.source)[0]
-        months_min = float((self.lib.params.get("cn.outbound_wht.bo_safe_harbour_holding_months_min") or {}).get("value") or 12)
+        p = self.lib.params.get("cn.outbound_wht.bo_safe_harbour_holding_months_min")
+        if not p or p.get("value") in (None, ""):
+            return None                                   # the library lacks the holding period: nothing is derived, no number assumed
+        months_min = float(p["value"])
         n, seen = head, set()
         while n not in seen:
             seen.add(n)
@@ -1987,7 +2011,7 @@ class Optimizer:
         return out
 
     def one_off(self, cand, transfers):
-        """§4.7 one_off_cost of a candidate (payback and total_N are per branch, see branch_one_off): share transfers and
+        """§4.7 one_off_cost of a candidate (the payback is per branch, see branch_one_off): share transfers and
         the exit tax of an individual who moves."""
         reloc = self.relocation(cand) if not cand.get("as_is") else None
         if not transfers and not reloc:
@@ -2702,23 +2726,63 @@ class Optimizer:
                 add(s["other_order"].get("cost"), "what restructuring before this payment would cost")
         return out
 
+    def why_no_edge(self, tail, head, moves):
+        """Why graph.json has no edge tail -> head with these moves (§4.1, §4.4): the first reason that applies."""
+        by_id = {m["move_id"]: m for m in self.moves}
+        fm = []
+        for mv in moves:
+            mid, _, arg = mv.partition("(")
+            if mid not in by_id:
+                return "%s is not a move of move.csv" % mv
+            if by_id[mid]["kind"] == "path":
+                return "%s is a path move, expressed by the path, not on an edge" % mv
+            if by_id[mid]["kind"] == "entity":
+                return "%s is an entity move, a node attribute, not on an edge" % mv
+            if by_id[mid]["kind"] != "fact":
+                return "%s is a move of kind %s, not on an edge" % (mv, by_id[mid]["kind"])
+            if any(m["move_id"] == mid for m, _ in fm):
+                return "%s is requested more than once (one move at most once per edge)" % mid
+            arg = arg.rstrip(")") or None
+            if arg not in by_id[mid]["args"]:
+                return "%s: the argument is outside the move's domain in move.csv (%s)" % (mv, by_id[mid]["arg_domain"] or "no argument")
+            fm.append((by_id[mid], arg))
+        if not self.constraints["allow_restructure"] and any(m["restructure"] != "no" for m, _ in fm):
+            return "restructuring moves are not allowed by the constraints"
+        if len(fm) > self.limits["max_moves"]:
+            return "more moves than the limit max_moves (%s)" % self.limits["max_moves"]
+        if self.conduct_blocks(fm, head):
+            return "the client's conduct: the money must be received at the destination (receive_at_destination, §4.7a)"
+        try:
+            if not self.precondition_ok(fm, tail, head):
+                return "a precondition of move.csv does not hold on the hop's facts before its moves (§4.4)"
+        except Exception as x:                                # noqa: BLE001
+            return "a precondition does not evaluate: %s" % x
+        return "no such edge in graph.json (for instance infeasible: the hop's tax is 100% or more)"
+
+
     # ------------------------------------------------------------ evaluate a requested path (§4.10)
     def evaluate(self, out_dir, path_nodes, moves=None):
         out = Path(out_dir)
         self.graph = jload(out / "graph.json")
         self.graph.pop("version", None)
         edge_by = {(e["tail"], e["head"], tuple(e["moves"])): e for e in self.graph["edges"]}
-        edges = []
+        order = {m["move_id"]: i for i, m in enumerate(self.moves)}
+        wanted = tuple(sorted(moves or [], key=lambda mv: order.get(mv.partition("(")[0], len(order))))   # edges list moves in move.csv order
+        edges, not_applied = [], []
         for a, b in zip(path_nodes, path_nodes[1:]):
-            e = edge_by.get((a, b, tuple(moves or [])))
+            e = edge_by.get((a, b, wanted))
             if e is None:
                 e = edge_by.get((a, b, ()))
+                if e is not None and moves:                   # evaluated without the moves: say so, do not label the tax with them
+                    not_applied.append({"hop": "%s->%s" % (a, b), "moves": list(moves), "reason": self.why_no_edge(a, b, moves)})
             if e is None:
                 raise SystemExit("no edge %s -> %s in the graph (jurisdiction not covered or excluded)" % (a, b))
             edges.append(e["edge_id"])
+        by_id = {e["edge_id"]: e for e in self.graph["edges"]}
         paths = jload(out / "paths.json")
         existing = [c for c in paths["candidates"] if c.get("requested")]
-        cand = {"cand_id": "x-%d" % (len(existing) + 1), "path": path_nodes, "edges": edges, "moves": moves or [],
+        cand = {"cand_id": "x-%d" % (len(existing) + 1), "path": path_nodes, "edges": edges,
+                "moves": [m for x in edges for m in by_id[x]["moves"]], "moves_requested": list(moves or []), "moves_not_applied": not_applied,
                 "restructure": [], "path_complete": path_nodes[-1] in self.destinations,
                 "as_is": False, "requested": True, "label": None}
         cand["restructure"] = sorted({t["kind"] for t in self.transfers(cand, self.graph)})
@@ -2739,7 +2803,9 @@ def branch_keys(products):
             for t in jload(Path(products) / "tax.json")["taxes"]}
 
 
-def diff(products, against):
+def diff(products, against, write=True):
+    """§4.10: the differences between two products directories; written to <products>/diff.json unless write is False
+    (check.py recomputes it)."""
     a, b = Path(products), Path(against)
     ra, rb = jload(a / "ranking.json"), jload(b / "ranking.json")
     ka, kb = branch_keys(a), branch_keys(b)
@@ -2770,7 +2836,8 @@ def diff(products, against):
     ob = {(o["kind"], o["key"]): o for o in jload(b / "open_items.json")["open_items"]}
     out["open_item_changes"] = {"new": sorted("%s:%s" % k for k in set(oa) - set(ob)), "gone": sorted("%s:%s" % k for k in set(ob) - set(oa)),
                                 "changed": sorted("%s:%s" % k for k in set(oa) & set(ob) if (oa[k]["changes_rank"], oa[k]["narrows_best"]) != (ob[k]["changes_rank"], ob[k]["narrows_best"]))}
-    jdump(out, a / "diff.json")
+    if write:
+        jdump(out, a / "diff.json")
     return out
 
 
@@ -2782,7 +2849,7 @@ def main():
     ap.add_argument("--out", help="products directory (run)")
     ap.add_argument("--products", help="existing products directory (evaluate / requirements / diff)")
     ap.add_argument("--path", help="evaluate: 'jur:subject;jur:subject;…'")
-    ap.add_argument("--moves", default="", help="evaluate: moves of the last hop, ';'-separated, as in graph.json")
+    ap.add_argument("--moves", default="", help="evaluate: moves for every hop, ';'-separated, as in graph.json (a hop without that edge is evaluated without them: moves_not_applied)")
     ap.add_argument("--against", help="diff: the other products directory")
     a = ap.parse_args()
     if a.command == "version":
@@ -2801,9 +2868,11 @@ def main():
     if a.command == "requirements":
         opt.graph = jload(Path(a.products) / "graph.json")
         paths = jload(Path(a.products) / "paths.json")
-        for c in paths["candidates"]:
+        version = jload(Path(a.products) / "version.json")["inputs_sha256"]
+        for c in paths["candidates"]:                     # the same shape as products() writes
             hops = opt.candidate_hops(c, opt.graph)
-            jdump({"cand_id": c["cand_id"], "requirements": opt.requirements(c, hops)}, Path(a.products) / "requirements" / ("%s.json" % c["cand_id"]))
+            jdump({"version": version, "cand_id": c["cand_id"], "requirements": opt.requirements(c, hops)},
+                  Path(a.products) / "requirements" / ("%s.json" % c["cand_id"]))
         print("requirements written for %d candidates" % len(paths["candidates"])); return 0
     return 0
 

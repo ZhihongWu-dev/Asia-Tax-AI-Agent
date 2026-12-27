@@ -20,12 +20,10 @@ def install(data):
     active = ContextVar("claude_selection", default={})
     orch.MAX_TURNS.setdefault("front", 24)
 
-    def claude_env(role):
+    def claude_env(role, node="", case_id=""):
         env = harness.process_env("claude")
-        native = original_env(role)
-        env.update({k: v for k, v in native.items() if k in (
-            "ANTHROPIC_BASE_URL", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_MODEL", "ANTHROPIC_SMALL_FAST_MODEL",
-            "ENABLE_TOOL_SEARCH", "CLAUDE_AGENT_NAME", "MCP_SERVER_CONNECTION_BATCH_SIZE")})
+        native = original_env(role, node, case_id)
+        env.update({k: v for k, v in native.items() if k in orch.SESSION_KEYS})
         if active.get().get("model"):
             env["ANTHROPIC_MODEL"] = active.get()["model"]
         home = harness.PROJECT / ".codex" / "claude-runtime" / uuid.uuid4().hex

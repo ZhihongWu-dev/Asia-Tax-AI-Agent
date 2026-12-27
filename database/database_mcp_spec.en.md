@@ -2,7 +2,7 @@
 
 This English text is the master (since 2026-11-20); `database/数据库MCP规范.md` is its Chinese translation. When the two differ, this version prevails.
 
-2026-11-01. One of four MCP services (the other three: `rule/规则层MCP规范.md`, `optimization/优化层MCP规范.md`, `agent/案卷MCP规范.md`). This document defines only `tax-db`: read-only queries for the agent layer. The library's tables, collection and acceptance are in `数据库规范.md`; this file and `tools/mcp_server.py` are maintained by the collectors under the rules of `数据库规范.md` §4.9.
+2026-11-01. One of four MCP services (the other three: `rule/rule_mcp_spec.md`, `optimization/optimization_mcp_spec.md`, `agent/case_mcp_spec.md`). This document defines only `tax-db`: read-only queries of the library. The library's tables, collection and acceptance are in `database_spec.en.md`; this file and `tools/mcp_server.py` are maintained by the collectors under the rules of `database_spec.en.md` §4.9.
 
 **Language**: this English text is the master (since 2026-11-20) and `database/数据库MCP规范.md` its Chinese translation; when the two differ this version prevails, and the translation is updated in the same change. Everything the AI writes into files in its own words is in English — code, comments, tool descriptions, prompts (what the system actually submits is the passage in the English copy), working papers, checklists, handoff, bug reports, logs, product fields; originals, clauses, quotations and the client's own words stay in their original language and are not translated. The only exception is text shown to the client (replies to the client, the briefing), which follows the client's language. The overall verdict of a checklist uses English tokens: intake package `RUNNABLE` / `REVISE`, report `DELIVERABLE` / `REVISE` (the service also accepts the original Chinese tokens).
 
@@ -16,7 +16,7 @@ When an agent finds a law missing from the library or outdated, that does not go
 
 | Tool | Parameters → returns |
 |---|---|
-| `find` | words[], jur?, doc?, max → list of matching clauses (cite_id, doc_id, label, the sentence containing the word, matched): most of the words first, then by BM25; a word that finds nothing is split into shorter words and listed under relaxed; each query goes to `cases/_log/find.jsonl` |
+| `find` | words[], jur?, doc?, max → list of matching clauses (cite_id, doc_id, label, the sentence containing the word, matched): most of the words first, then by BM25; a word that finds nothing is split into shorter words and listed under relaxed; each query (words, filters, number of hits, relaxed words) is appended to `cases/_log/find.jsonl` when that folder exists |
 | `clause` | cite_id, offset?, max_chars? → the full clause text (the text of clause.csv; long clauses are fetched in segments by offset / max_chars), doc_id, label, the document's validity interval, the cite_ids of the preceding and following clause |
 | `doc` | doc_id → the whole row of doc.csv: title, jurisdiction, type, category, source URL, original file path, language, validity interval, note |
 | `param` | param_id → the whole row of param.csv: value, unit, quote, cite_id, validity interval, note, changed_on, superseded_by |
@@ -33,16 +33,16 @@ quote and text in the returns are always the original, word for word, not transl
 
 ## 3. Conventions (shared by the four services)
 
-- FastMCP of the Python `mcp` package, stdio transport; reads the csv directly, starts no subprocess.
+- `MCPServer` of the Python `mcp` package (2.x, `mcp.server.mcpserver`), stdio transport; reads the csv directly, starts no subprocess.
 - `--root` (database/) is fixed in the service configuration; agents do not pass it.
 - Every return carries `version` (library build time and the status of each jurisdiction), for citation in the report's sources.json.
 - Errors are returned structured as `{error: invalid | not_found | internal, detail}`.
-- Call logs are not recorded by the service: the host's PostToolUse hook records them uniformly to `cases/<case_id>/log/calls.jsonl` (see `agent/案卷MCP规范.md` §5); the service does not touch logs.
+- Call logs are not recorded by the service: the host's PostToolUse hook records them uniformly to `cases/<case_id>/log/calls.jsonl` (see `agent/case_mcp_spec.md` §5). The one file the service writes is the query log of `find` (§2), the evidence for or against semantic retrieval (§7).
 - Tools with the same name across services (`requirements`, `version`, `diff`) are prefixed by the host with the service name, so they do not clash; agent specifications include the service name when mentioning them.
 
 ## 4. Identity and permissions
 
-No write tools, no distinction of identity, one process shared by the three agents; isolation is managed by each subagent's tool allowlist (case specification §7).
+No write tools, no distinction of identity. Since 2026-11-03 no case agent mounts `tax-db`: the agents read the library through the retrieval service `tax-read` (`agent/retrieval_spec.md` §5.3, mount table). The service stays in `.mcp.json` for sessions working in the repository.
 
 ## 5. Implementation
 

@@ -1,14 +1,16 @@
 #!/usr/bin/env python
 """Checks of a products directory (optimization_layer_spec.md §7) and the golden tests (optimization_test.csv).
 
-  python optimization/tools/check.py --products products/<case>/ [--tests]
+  python optimization/tools/check.py --products products/<case>/ [--tests] [--counterfactual] [--keep]
 
-Exit code 1 when any check fails. The exhaustive baseline (§4.8) enumerates every path of the stored graph up to the hop
+Exit code 1 when any check fails. A golden test runs into optimization/products/test-<test_id>/ and the folder is removed
+once its row is checked; --keep leaves it. The exhaustive baseline (§4.8) enumerates every path of the stored graph up to the hop
 limit by depth-first search, takes the non-dominated set at the destinations and compares it with the label frontier.
 """
 import argparse
 import io
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -21,6 +23,7 @@ import optimize as op  # noqa: E402
 from common import read_csv  # noqa: E402
 
 EPS = 1e-9
+TOL = 1e-6                                                    # products round to six decimals (optimize.r6)
 
 
 def close(a, b):
@@ -55,10 +58,10 @@ class Checker:
     def structure(self):
         if not any(c["cand_id"] == "c0" for c in self.paths):
             self.fail("1: candidate 0 missing")
-        move_ids = {m["move_id"] for m in self.opt.moves}
+        moves = {m["move_id"]: m for m in self.opt.moves}
         for c in self.paths:
             for mv in c["moves"]:
-                if mv.split("(")[0] not in move_ids:
+                if mv.split("(")[0] not in moves:
                     self.fail("1: %s uses move %s not in move.csv" % (c["cand_id"], mv))
         seen = set()
         for e in self.graph["edges"]:
@@ -66,6 +69,18 @@ class Checker:
             if k in seen:
                 self.fail("1: duplicate edge %s" % (k,))
             seen.add(k)
+            # a move's precondition holds on the hop's facts before its moves, <arg> replaced by its argument (spec §4.4)
+            conds = [(mv, moves[mv.split("(")[0]]["precondition"].replace("<arg>", mv.partition("(")[2].rstrip(")")))
+                     for mv in e["moves"] if (moves.get(mv.split("(")[0]) or {}).get("precondition")]
+            if conds:
+                ctx = op.ev.Context(self.opt.rs, self.opt.date, self.opt.hop_facts(e["tail"], e["head"], [], [])[0], self.opt.answers, self.opt.mode)
+                for mv, cond in conds:
+                    try:
+                        held = ctx.eval(op.ev.parse_condition(cond))[0]
+                    except Exception as x:                    # noqa: BLE001
+                        self.fail("1: edge %s move %s: precondition %r does not evaluate: %s" % (e["edge_id"], mv, cond, x)); continue
+                    if held == "F":
+                        self.fail("1: edge %s move %s: precondition %r does not hold" % (e["edge_id"], mv, cond))
             if e["w"]["floor"] is not None and e["w"]["ceiling"] is not None and e["w"]["floor"] > e["w"]["ceiling"] + EPS:
                 self.fail("3: edge %s floor > ceiling" % e["edge_id"])
 
@@ -179,6 +194,21 @@ class Checker:
                 self.fail("4: frontier not a subset of the exhaustive non-dominated set (truncated)")
         elif front_keys != base_keys:
             self.fail("4: frontier != exhaustive non-dominated set: only in frontier %d, only in baseline %d" % (len(front_keys - base_keys), len(base_keys - front_keys)))
+        else:                                                       # of equal labels the frontier keeps the path that sorts first (§4.2)
+            edge_of = {e["edge_id"]: e for e in self.graph["edges"]}
+            order = op.move_order(self.opt.moves)
+            tie = lambda ids: (sum(len(edge_of[x]["moves"]) for x in ids), tuple([self.graph["source"]] + [edge_of[x]["head"] for x in ids]),
+                               tuple((len(edge_of[x]["moves"]), tuple(order.get(m, (len(order), m)) for m in edge_of[x]["moves"])) for x in ids),
+                               tuple(tuple(edge_of[x]["restructure"]) for x in ids))
+            first = {}
+            for f in nd:
+                k = key(f)
+                first[k] = min(first.get(k, tie(f["path"])), tie(f["path"]))
+            by_label = {c.get("label"): c for c in self.paths if not c["as_is"]}     # candidate 0 keeps the as-is edges, not its label's
+            for lid, f in zip(self.labels["frontier"], fr):
+                c = by_label.get(lid)
+                if c and tie(c["edges"]) != first[key(f)]:
+                    self.fail("4: of equal labels the frontier kept %s, not the path that sorts first %s" % (">".join(c["path"]), ">".join(first[key(f)][1])))
         reach = self.opt.prior_reach(self.graph)                    # the search's own dominance (§4.3), not the baseline's
         for n, bucket in self.labels["labels"].items():
             for a in bucket:
@@ -249,6 +279,25 @@ class Checker:
             if pb is not None and oo and sv and abs(pb - oo / sv) > 1e-5:
                 self.fail("8: payback_payments %s != one_off / saving" % d["branch_id"])
 
+    # 8 ----------------------------------------------------------
+    def penalty_bounds(self):
+        """Interest within interest_cap and a fine within [fine_min, fine_max], all in % of the cell's tax, as the penalty
+        file the exposure cell names gives them."""
+        for d in self.deltas:
+            for cell in (d.get("exposure_if_denied") or {}).get("cells", []):
+                f = self.P / cell["items_ref"]
+                if not f.exists():
+                    continue                                  # reported by rerun_hops
+                pen = op.jload(f)["items"][0]
+                for s in ("floor", "ceiling"):
+                    v = (pen[s]["value"] or {}) if pen["status"] != "absent" else {}
+                    base = cell["tax"][s]
+                    if v.get("interest_cap") is not None and cell["interest"][s] > base * v["interest_cap"] / 100 + TOL:
+                        self.fail("8: %s %s %s interest %s exceeds interest_cap %s%% of %s" % (d["branch_id"], cell["jurisdiction"], s, cell["interest"][s], v["interest_cap"], base))
+                    lo, hi = sorted((base * (v.get("fine_min") or 0.0) / 100, base * (v.get("fine_max") or 0.0) / 100))
+                    if not lo - TOL <= cell["fine"][s] <= hi + TOL:
+                        self.fail("8: %s %s %s fine %s outside [fine_min, fine_max] = [%s, %s]" % (d["branch_id"], cell["jurisdiction"], s, cell["fine"][s], lo, hi))
+
     # 6 ----------------------------------------------------------
     def assumptions(self):
         for b in self.branches:
@@ -284,8 +333,24 @@ class Checker:
             if json.dumps(fresh, sort_keys=True) != json.dumps(op.jload(f)["requirements"], sort_keys=True):
                 self.fail("9: requirements of %s differ from a fresh run" % c["cand_id"])
 
+    def diff_file(self):
+        """diff.json, when present, equals a fresh diff against the products directory it names."""
+        f = self.P / "diff.json"
+        if not f.exists():
+            return
+        stored = op.jload(f)
+        named = Path(stored.get("against") or "")
+        other = next((p for p in (named, self.P.parent / named.name) if str(named) and (p / "ranking.json").exists()), None)
+        if other is None:
+            self.fail("9: diff.json names %s, which is not found: its differences cannot be matched" % stored.get("against")); return
+        fresh = op.diff(self.P, other, write=False)
+        drop = lambda x: {k: v for k, v in x.items() if k not in ("products", "against")}
+        if json.dumps(drop(fresh), sort_keys=True) != json.dumps(drop(stored), sort_keys=True):
+            self.fail("9: diff.json differs from a fresh diff against %s" % other)
+
     def run_all(self):
-        for step in (self.structure, self.rerun_hops, self.baseline, self.tax_rank, self.assumptions, self.version_hash, self.requirements):
+        for step in (self.structure, self.rerun_hops, self.baseline, self.tax_rank, self.penalty_bounds, self.assumptions, self.version_hash,
+                     self.requirements, self.diff_file):
             try:
                 step()
             except Exception as e:                           # noqa: BLE001
@@ -304,7 +369,7 @@ def apply_change(inp, change):
     node[last] = json.loads(value)
 
 
-def run_tests(path, products_root):
+def run_tests(path, products_root, keep=False):
     """optimization_test.csv: test_id, input, expect. expect: `best <path> <floor> <ceiling>` | `open <key,key>` | `candidates <n>`
     | `not_kept <path> <move> <floor> <ceiling>` (the extra tax, in the payment currency, when that move is not kept)
     | `conduct <key> <first path> <saving>` | `sequence <this payment's path> <later payments' path>` (§4.7a)
@@ -319,86 +384,96 @@ def run_tests(path, products_root):
         for ch in filter(None, (t.get("change") or "").split(";")):
             apply_change(inp, ch)
         out = Path(products_root) / ("test-" + t["test_id"])
-        opt = op.Optimizer(inp)
-        opt.run(out)
-        ranking = op.jload(out / "ranking.json")["ranking"]
-        taxes = {x["branch_id"]: x for x in op.jload(out / "tax.json")["taxes"]}
-        cands = {c["cand_id"]: c for c in op.jload(out / "paths.json")["candidates"]}
-        words = t["expect"].split()
-        if words[0] == "best":
-            best = next((r for r in ranking if r["rank"] == 1), None)
-            if not best:
-                fails.append("%s: no ranked branch" % t["test_id"]); continue
-            path = "->".join(cands[best["cand_id"]]["path"])
-            tx = taxes[best["branch_id"]]["per_100"]
-            if path != words[1] or not close(tx["floor"], float(words[2])) or not close(tx["ceiling"], float(words[3])):
-                fails.append("%s: expected best %s got %s %s" % (t["test_id"], " ".join(words[1:]), path, tx))
-        elif words[0] == "open":
-            keys = {o["key"] for o in op.jload(out / "open_items.json")["open_items"]}
-            keys |= {op.base_key(k) for k in keys}                    # bo@cn answers to bo
-            missing = [k for k in words[1].split(",") if k not in keys]
-            if missing:
-                fails.append("%s: open items missing %s" % (t["test_id"], missing))
-        elif words[0] == "not_kept":                                 # the best-ranked branch of that path, one move not kept
-            deltas = {d["branch_id"]: d for d in op.jload(out / "deltas.json")["deltas"]}
-            row = next((r for r in ranking if r["rank"] and "->".join(cands[r["cand_id"]]["path"]) == words[1]), None)
-            x = next((x for x in (deltas.get(row["branch_id"]) or {}).get("if_move_not_kept", []) if x["move"] == words[2]), None) if row else None
-            got = (x or {}).get("delta") or {}
-            if not got or not close(got["amount"]["floor"], float(words[3])) or not close(got["amount"]["ceiling"], float(words[4])):
-                fails.append("%s: expected %s not kept on %s to cost %s %s, got %s" % (t["test_id"], words[2], words[1], words[3], words[4], got.get("amount")))
-        elif words[0] == "conduct":                                  # §4.7a: who comes first with the client's conduct the other way
-            brief = op.jload(out / "brief.json")
-            row = next((c for c in brief.get("conduct") or [] if c["key"] == words[1] and c.get("stated") is None), None)
-            first = "->".join(((row or {}).get("first_if_not_kept") or {}).get("path") or [])
-            saving = ((row or {}).get("saving_of_switching") or {}).get("floor")
-            if first != words[2] or saving is None or not close(saving, float(words[3])):
-                fails.append("%s: expected conduct %s -> %s saving %s, got %s %s" % (t["test_id"], words[1], words[2], words[3], first, saving))
-        elif words[0] == "sequence":                                 # §4.7a: this payment's structure, then later payments'
-            s = op.jload(out / "sequence.json")
-            got = ["->".join((s.get(k) or {}).get("path") or []) for k in ("this_payment", "later")]
-            if got != words[1:3]:
-                fails.append("%s: expected sequence %s then %s, got %s" % (t["test_id"], words[1], words[2], got))
-        elif words[0] == "tax":                                      # that path with those moves, ranked or not (the as-is need not be)
-            rank = {r["branch_id"]: r["rank"] for r in ranking}
-            mine = [x for x in taxes.values() if "->".join(cands[x["cand_id"]]["path"]) == words[1]
-                    and (",".join(cands[x["cand_id"]]["moves"]) or "-") == words[2]]
-            mine.sort(key=lambda x: (rank.get(x["branch_id"]) is None, rank.get(x["branch_id"]) or 0))
-            tx = mine[0]["per_100"] if mine else None
-            if not tx or not close(tx["floor"], float(words[3])) or not close(tx["ceiling"], float(words[4])):
-                fails.append("%s: expected %s %s at %s %s, got %s" % (t["test_id"], words[1], words[2], words[3], words[4], tx))
-        elif words[0] in ("exit", "unranked"):
-            rank = {r["branch_id"]: r["rank"] for r in ranking}
-            hit = (lambda c: c["path"][-1] == words[1]) if words[0] == "exit" else (lambda c: "->".join(c["path"]) == words[1])
-            mine = sorted((x for x in taxes.values() if hit(cands[x["cand_id"]])),
-                          key=lambda x: (rank.get(x["branch_id"]) is None, rank.get(x["branch_id"]) or 0))
-            if words[0] == "unranked":
-                if not mine or any(rank.get(x["branch_id"]) for x in mine):
-                    fails.append("%s: expected %s unranked, got ranks %s" % (t["test_id"], words[1], [rank.get(x["branch_id"]) for x in mine]))
-                continue
-            deltas = {d["branch_id"]: d for d in op.jload(out / "deltas.json")["deltas"]}
-            rows = ((deltas.get(mine[0]["branch_id"]) or {}).get("one_off_cost") or {}).get("transfers", []) if mine else []
-            got = next((r.get("in_payment_currency") for r in rows if r.get("kind") == "exit"), None)
-            if not got or not close(got["floor"], float(words[2])) or not close(got["ceiling"], float(words[3])):
-                fails.append("%s: expected exit tax on %s %s %s, got %s" % (t["test_id"], words[1], words[2], words[3], got))
-        elif words[0] in ("leaving", "relocation", "relocation_worst", "relocation_best"):
-            rl = op.jload(out / "relocation.json") if (out / "relocation.json").exists() else {}
-            if words[0] == "leaving":
-                got = (rl.get("leaving") or {}).get("total")
-                ok = got and close(got["floor"], float(words[1])) and close(got["ceiling"], float(words[2]))
-            elif words[0] in ("relocation", "relocation_worst"):
-                row = next((r for r in rl.get("rows") or [] if r["to"] == words[1]), None)
-                got = row and row["per_100_profit"]["favourable" if words[0] == "relocation" else "unfavourable"]
-                ok = got and close(got["floor"], float(words[2])) and close(got["ceiling"], float(words[3]))
-            else:
-                got = rl.get("best")
-                ok = got and got.get("to") == words[1]
-            if not ok:
-                fails.append("%s: expected %s, got %s" % (t["test_id"], t["expect"], got))
-        elif words[0] == "candidates":
-            if len(cands) != int(words[1]):
-                fails.append("%s: %d candidates, expected %s" % (t["test_id"], len(cands), words[1]))
+        try:
+            op.Optimizer(inp).run(out)
+            fails += expect_fails(t, out)
+        finally:
+            if not keep:
+                shutil.rmtree(out, ignore_errors=True)       # a test's products are not kept (some 40,000 files each)
+    return fails
+
+
+def expect_fails(t, out):
+    """The failures of one golden-test row against the products it has just written to out."""
+    fails = []
+    ranking = op.jload(out / "ranking.json")["ranking"]
+    taxes = {x["branch_id"]: x for x in op.jload(out / "tax.json")["taxes"]}
+    cands = {c["cand_id"]: c for c in op.jload(out / "paths.json")["candidates"]}
+    words = t["expect"].split()
+    if words[0] == "best":
+        best = next((r for r in ranking if r["rank"] == 1), None)
+        if not best:
+            fails.append("%s: no ranked branch" % t["test_id"]); return fails
+        path = "->".join(cands[best["cand_id"]]["path"])
+        tx = taxes[best["branch_id"]]["per_100"]
+        if path != words[1] or not close(tx["floor"], float(words[2])) or not close(tx["ceiling"], float(words[3])):
+            fails.append("%s: expected best %s got %s %s" % (t["test_id"], " ".join(words[1:]), path, tx))
+    elif words[0] == "open":
+        keys = {o["key"] for o in op.jload(out / "open_items.json")["open_items"]}
+        keys |= {op.base_key(k) for k in keys}                    # bo@cn answers to bo
+        missing = [k for k in words[1].split(",") if k not in keys]
+        if missing:
+            fails.append("%s: open items missing %s" % (t["test_id"], missing))
+    elif words[0] == "not_kept":                                 # the best-ranked branch of that path, one move not kept
+        deltas = {d["branch_id"]: d for d in op.jload(out / "deltas.json")["deltas"]}
+        row = next((r for r in ranking if r["rank"] and "->".join(cands[r["cand_id"]]["path"]) == words[1]), None)
+        x = next((x for x in (deltas.get(row["branch_id"]) or {}).get("if_move_not_kept", []) if x["move"] == words[2]), None) if row else None
+        got = (x or {}).get("delta") or {}
+        if not got or not close(got["amount"]["floor"], float(words[3])) or not close(got["amount"]["ceiling"], float(words[4])):
+            fails.append("%s: expected %s not kept on %s to cost %s %s, got %s" % (t["test_id"], words[2], words[1], words[3], words[4], got.get("amount")))
+    elif words[0] == "conduct":                                  # §4.7a: who comes first with the client's conduct the other way
+        brief = op.jload(out / "brief.json")
+        row = next((c for c in brief.get("conduct") or [] if c["key"] == words[1] and c.get("stated") is None), None)
+        first = "->".join(((row or {}).get("first_if_not_kept") or {}).get("path") or [])
+        saving = ((row or {}).get("saving_of_switching") or {}).get("floor")
+        if first != words[2] or saving is None or not close(saving, float(words[3])):
+            fails.append("%s: expected conduct %s -> %s saving %s, got %s %s" % (t["test_id"], words[1], words[2], words[3], first, saving))
+    elif words[0] == "sequence":                                 # §4.7a: this payment's structure, then later payments'
+        s = op.jload(out / "sequence.json")
+        got = ["->".join((s.get(k) or {}).get("path") or []) for k in ("this_payment", "later")]
+        if got != words[1:3]:
+            fails.append("%s: expected sequence %s then %s, got %s" % (t["test_id"], words[1], words[2], got))
+    elif words[0] == "tax":                                      # that path with those moves, ranked or not (the as-is need not be)
+        rank = {r["branch_id"]: r["rank"] for r in ranking}
+        mine = [x for x in taxes.values() if "->".join(cands[x["cand_id"]]["path"]) == words[1]
+                and (",".join(cands[x["cand_id"]]["moves"]) or "-") == words[2]]
+        mine.sort(key=lambda x: (rank.get(x["branch_id"]) is None, rank.get(x["branch_id"]) or 0))
+        tx = mine[0]["per_100"] if mine else None
+        if not tx or not close(tx["floor"], float(words[3])) or not close(tx["ceiling"], float(words[4])):
+            fails.append("%s: expected %s %s at %s %s, got %s" % (t["test_id"], words[1], words[2], words[3], words[4], tx))
+    elif words[0] in ("exit", "unranked"):
+        rank = {r["branch_id"]: r["rank"] for r in ranking}
+        hit = (lambda c: c["path"][-1] == words[1]) if words[0] == "exit" else (lambda c: "->".join(c["path"]) == words[1])
+        mine = sorted((x for x in taxes.values() if hit(cands[x["cand_id"]])),
+                      key=lambda x: (rank.get(x["branch_id"]) is None, rank.get(x["branch_id"]) or 0))
+        if words[0] == "unranked":
+            if not mine or any(rank.get(x["branch_id"]) for x in mine):
+                fails.append("%s: expected %s unranked, got ranks %s" % (t["test_id"], words[1], [rank.get(x["branch_id"]) for x in mine]))
+            return fails
+        deltas = {d["branch_id"]: d for d in op.jload(out / "deltas.json")["deltas"]}
+        rows = ((deltas.get(mine[0]["branch_id"]) or {}).get("one_off_cost") or {}).get("transfers", []) if mine else []
+        got = next((r.get("in_payment_currency") for r in rows if r.get("kind") == "exit"), None)
+        if not got or not close(got["floor"], float(words[2])) or not close(got["ceiling"], float(words[3])):
+            fails.append("%s: expected exit tax on %s %s %s, got %s" % (t["test_id"], words[1], words[2], words[3], got))
+    elif words[0] in ("leaving", "relocation", "relocation_worst", "relocation_best"):
+        rl = op.jload(out / "relocation.json") if (out / "relocation.json").exists() else {}
+        if words[0] == "leaving":
+            got = (rl.get("leaving") or {}).get("total")
+            ok = got and close(got["floor"], float(words[1])) and close(got["ceiling"], float(words[2]))
+        elif words[0] in ("relocation", "relocation_worst"):
+            row = next((r for r in rl.get("rows") or [] if r["to"] == words[1]), None)
+            got = row and row["per_100_profit"]["favourable" if words[0] == "relocation" else "unfavourable"]
+            ok = got and close(got["floor"], float(words[2])) and close(got["ceiling"], float(words[3]))
         else:
-            fails.append("%s: unknown expect" % t["test_id"])
+            got = rl.get("best")
+            ok = got and got.get("to") == words[1]
+        if not ok:
+            fails.append("%s: expected %s, got %s" % (t["test_id"], t["expect"], got))
+    elif words[0] == "candidates":
+        if len(cands) != int(words[1]):
+            fails.append("%s: %d candidates, expected %s" % (t["test_id"], len(cands), words[1]))
+    else:
+        fails.append("%s: unknown expect" % t["test_id"])
     return fails
 
 
@@ -407,6 +482,7 @@ def main():
     ap.add_argument("--products", help="products directory to check")
     ap.add_argument("--tests", action="store_true", help="also run optimization_test.csv")
     ap.add_argument("--counterfactual", action="store_true", help="also run counterfactual_test.csv")
+    ap.add_argument("--keep", action="store_true", help="keep the products folder of each golden test")
     a = ap.parse_args()
     fails = []
     if a.products:
@@ -415,9 +491,9 @@ def main():
         for n in ck.notes:
             print("  " + n)
     if a.tests:
-        fails += run_tests(HERE.parent / "optimization_test.csv", HERE.parent / "products")
+        fails += run_tests(HERE.parent / "optimization_test.csv", HERE.parent / "products", a.keep)
     if a.counterfactual:
-        fails += run_tests(HERE.parent / "counterfactual_test.csv", HERE.parent / "products")
+        fails += run_tests(HERE.parent / "counterfactual_test.csv", HERE.parent / "products", a.keep)
     for f in fails:
         print("  ! " + f)
     print("checks: %s" % ("PASSED" if not fails else "%d failed" % len(fails)))

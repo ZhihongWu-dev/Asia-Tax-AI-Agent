@@ -1,11 +1,11 @@
 #!/usr/bin/env python
-"""tax-db: read-only MCP server over the library tables (database/数据库MCP规范.md).
+"""tax-db: read-only MCP server over the library tables (database/database_mcp_spec.en.md).
 
   python database/tools/mcp_server.py --root database
 
 Reads doc, clause, param, treaty, jurisdiction, superseded, decision and blocked plus STATUS.md once at start-up; restart
 after a rebuild. With tax_db=supabase (dbsource.py) it reads the shared remote instead: the small tables at start-up, the
-clause texts in the background (find, clause and doc wait for them); blocked is empty and the status comes from meta. Every answer carries `version`; errors come back as {"error": kind, "detail": text}. Nothing is written.
+clause texts in the background (find, clause and doc wait for them); blocked is empty and the status comes from meta. Every answer carries `version`; errors come back as {"error": kind, "detail": text}. The one write: each find query is appended to cases/_log/find.jsonl when that folder exists.
 Python 3.11; depends on the `mcp` package (2.x: mcp.server.mcpserver.MCPServer) and the standard library.
 """
 import argparse

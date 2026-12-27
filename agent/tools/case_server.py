@@ -182,10 +182,9 @@ FACT_KEYS = ("date", "mode", "amount", "currency", "payer", "payee", "payment", 
                                                                # dividends the client expects a year, for the payback in years, never computed
 
 
-CONDUCT = ("receive_at_destination", "this_payment_can_wait", "declared_to_payee", "this_payment_to_payee")
-CONSTRAINT_KEYS = ("consider", "exclude", "allow_restructure", "payback_max", "allowed_subjects",
-                   "receive_at_destination", "this_payment_can_wait", "declared_to_payee",     # the client's own conduct (2026-11-12)
-                   "this_payment_to_payee", "declared_on")                                        # 2026-12-18
+# the constraint keys the optimizer reads (optimize.py keeps its own CONDUCT_KEYS and defaults); orchestrate.py imports these
+CONDUCT = ("receive_at_destination", "this_payment_can_wait", "declared_to_payee", "this_payment_to_payee")   # the client's own conduct (2026-11-12)
+CONSTRAINT_KEYS = ("consider", "exclude", "allow_restructure", "payback_max", "allowed_subjects") + CONDUCT + ("declared_on",)   # 2026-12-18
 FACT_EXTRA = ("listed", "exit_assets_cost")              # read by the optimizer beyond rule/variable.csv
 DIVIDEND_SLOTS = ("outbound_wht", "inbound", "final", "residence", "cfc", "anti_abuse")   # optimize.SIX: a node needs all six covered
 
@@ -710,7 +709,8 @@ class Case:
                                     "What the client has not said is unknown_not_asked")
         tag, _ = self.round_tag(ledger)
         path = cd / "intake" / "dialogue.md"
-        n = (path.read_text(encoding="utf-8").count("\n### ") + (1 if path.exists() and path.read_text(encoding="utf-8").startswith("### ") else 0)) + 1 if path.exists() else 1
+        old = path.read_text(encoding="utf-8") if path.exists() else ""
+        n = old.count("\n### ") + old.startswith("### ") + 1
         self.append(path, "### %s | %s | %s | #%d\n%s" % (today(), tag, speaker, n, text.strip()))
         return {"case_id": case_id, "entry": n, "path": str(path), "version": SERVER_VERSION}
 
@@ -1408,7 +1408,7 @@ class Case:
         return self._db
 
     def part_check(self, cd, case_id, run_id, part, which="polished"):
-        """report_check of one part of the polished report while it is written part by part: numbers the draft does not
+        """report_check of one part of the client copy while it is written part by part: numbers the draft does not
         have, system identifiers, the optimizer's vocabulary, spoken lead-ins and over-long sentences, in that part only.
         The whole-report checks (parts present, sources, where fragments, PDF) run once all parts are written.
         On the draft (which=draft, 2026-11-05: analysis also writes part by part) only the identifier and vocabulary
@@ -1416,7 +1416,7 @@ class Case:
         rd = cd / "report" / run_id
         pol, draft = rd / "briefing.polished.md", rd / "briefing.md"
         if not draft.exists() or (which == "polished" and not pol.exists()):
-            return err("not_found", "the %s of run %s is missing" % ("polished report" if draft.exists() else "draft", run_id))
+            return err("not_found", "the %s of run %s is missing" % ("client copy" if draft.exists() else "draft", run_id))
         text = (pol if which == "polished" else draft).read_text(encoding="utf-8")
         piece = part_text(text, part)
         if piece is None:
@@ -1605,7 +1605,7 @@ class Case:
             before, after = numbers_in(draft_text), numbers_in(text)
             drift, omitted = sorted(after - before), sorted(before - after)
             if drift:
-                problems.append("numbers in the polished report that are not in the draft: " + ", ".join(drift[:12]))
+                problems.append("numbers in the client copy that are not in the draft: " + ", ".join(drift[:12]))
             pol_rows = {r.get("id"): r for r in rows}
             for r in (load(draft_sj, "draft sources.json") if draft_sj.exists() else []):
                 p = pol_rows.get(r.get("id"))
@@ -1623,7 +1623,7 @@ class Case:
                 if not pieces or not all(p in body_text for p in pieces):
                     unlocated.append(str(r.get("id")))
             if unlocated:
-                problems.append("%d of %d where fragments are not verbatim in the polished report: %s" % (len(unlocated), len(rows), ", ".join(unlocated[:12])))
+                problems.append("%d of %d where fragments are not verbatim in the client copy: %s" % (len(unlocated), len(rows), ", ".join(unlocated[:12])))
             spoken = sorted(set(re.findall(SPOKEN, text)))
             if spoken:
                 problems.append("spoken lead-ins, use the register of a written opinion: " + ", ".join(spoken))

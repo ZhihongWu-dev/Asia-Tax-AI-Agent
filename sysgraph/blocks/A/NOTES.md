@@ -1,7 +1,7 @@
 # Block A: `agent/`, `.claude/`, `.codex/`, `.mcp.json`, the case folder `cases/`
 
-Builder A, round 1, after step 4a of phase 4 (rulings to S126), 2026-12-25, HEAD `6231c76`. Rows of the files here: 68 file roles, 236
-nodes, 1,902 edges, 90 dismissals (2026-12-27, after the polish leftovers and the generated Codex definitions went). Last `build.py --check --block A --candidates`: errors 0, warnings 0, open candidates 0, unverified 0. No
+Builder A, round 1, after step 4a of phase 4 (rulings to S126), 2026-12-25, HEAD `6231c76`. Rows of the files here: 68 file roles, 237
+nodes, 1,907 edges, 92 dismissals (2026-12-27, after campaign round 1: env:TAX_CASE, defects 25-62). Last `build.py --check --block A --candidates`: errors 0, open candidates 0, unverified 0; 3 warnings, the stale signatures of W's three FRONT_JARGON edges, to re-sign once W requotes them. No
 `sets.jsonl`, no `local_files.jsonl` (no untracked system file). Every check: `process/round-1/convert/A.md`, `A-2b.md`, `A-2b-close.md`.
 
 ## What it is

@@ -1,0 +1,95 @@
+--- a/database/collection_task_sheet.en.md
++++ b/database/collection_task_sheet.en.md
+@@ -92,11 +92,11 @@
+ ```csv
+ param_id,scope,subject,slot,name,value,unit,cite_id,quote,effective_from,effective_to,note,changed_on,superseded_by
+ cn.outbound_wht.dividend_wht_rate,cn,company,outbound_wht,dividend_wht_rate,10,%,cn.reg.eit#91,非居民企业取得企业所得税法第二十七条第(五)项规定的所得，减按10%的税率征收企业所得税,2008-01-01,,EIT Law art. 4 sets 20% for this income; art. 91 of the Implementation Regulations reduces it to 10%.,,
+-cn-hk.outbound_wht.holding_pct_min,cn-hk,company,outbound_wht,holding_pct_min,25,%,treaty.cn-hk.2006.zh#10.2,直接拥有支付股息公司至少25%资本的,2007-01-01,,Application date from the STA treaty list (cn.sta.ssty).
+-cn-hk.outbound_wht.dividend_rate_reduced,cn-hk,company,outbound_wht,dividend_rate_reduced,5,%,treaty.cn-hk.2006.zh#10.2,如果受益所有人是直接拥有支付股息公司至少25%资本的公司，为股息总额的5%,2007-01-01,,Mainland application date; Application date from the STA treaty list (cn.sta.ssty).
+-cn-hk.outbound_wht.dividend_rate_other,cn-hk,all,outbound_wht,dividend_rate_other,10,%,treaty.cn-hk.2006.zh#10.2,在其它情况下，为股息总额的10%,2007-01-01,,Application date from the STA treaty list (cn.sta.ssty).
+-cn.cfc.cfc_whitelist_us,cn,company,cfc,cfc_whitelist_us,yes,bool,cn.gsh.2009-37#all,设立在美国、英国、法国、德国、日本、意大利、加拿大、澳大利亚、印度、南非、新西兰和挪威的,,,United States: profits of a controlled foreign enterprise set up there need not be deemed distributed. The notice states no start date (issued 2009-01-21).
+-sg-vn.outbound_wht.holding_amount_min,sg-vn,all,outbound_wht,holding_amount_min,US$10 million,text,treaty.sg-vn.1994.en#10.2,or more than US$10 million,1993-01-01,,"Alternative condition for the 5% rate: capital contributed of more than US$10 million. USD is not a currency of jurisdiction.csv, so the amount is kept as text."
++cn-hk.outbound_wht.holding_pct_min,cn-hk,company,outbound_wht,holding_pct_min,25,%,treaty.cn-hk.2006.zh#10.2,直接拥有支付股息公司至少25%资本的,2007-01-01,,Application date from the STA treaty list (cn.sta.ssty).,,
++cn-hk.outbound_wht.dividend_rate_reduced,cn-hk,company,outbound_wht,dividend_rate_reduced,5,%,treaty.cn-hk.2006.zh#10.2,如果受益所有人是直接拥有支付股息公司至少25%资本的公司，为股息总额的5%,2007-01-01,,Mainland application date; Application date from the STA treaty list (cn.sta.ssty).,,
++cn-hk.outbound_wht.dividend_rate_other,cn-hk,all,outbound_wht,dividend_rate_other,10,%,treaty.cn-hk.2006.zh#10.2,在其它情况下，为股息总额的10%,2007-01-01,,Application date from the STA treaty list (cn.sta.ssty).,,
++cn.cfc.cfc_whitelist_us,cn,company,cfc,cfc_whitelist_us,yes,bool,cn.gsh.2009-37#all,设立在美国、英国、法国、德国、日本、意大利、加拿大、澳大利亚、印度、南非、新西兰和挪威的,,,United States: profits of a controlled foreign enterprise set up there need not be deemed distributed. The notice states no start date (issued 2009-01-21).,,
++sg-vn.outbound_wht.holding_amount_min,sg-vn,all,outbound_wht,holding_amount_min,US$10 million,text,treaty.sg-vn.1994.en#10.2,or more than US$10 million,1993-01-01,,"Alternative condition for the 5% rate: capital contributed of more than US$10 million. USD is not a currency of jurisdiction.csv, so the amount is kept as text.",,
+ ```
+ 
+ **decision.csv** (absence records: fill either category, or subject and slot)
+@@ -118,11 +118,11 @@
+ sg-th,treaty.sg-th.2015.en,in_force,,2016-02-15,treaty.sg-th.2015.en,,,"MLI applies from 2023-01-01 (in Singapore: taxes withheld at source on amounts paid on or after 2023-01-01; other taxes for basis periods beginning on or after 2023-01-01), per Annex A item 3 of the IRAS treaty PDF. Singapore gives effect to the MLI by an Order that amends the treaty; IRAS prints the amendments in Annex A of the same PDF, so the PDF is both doc_id and mli_doc_id. The 1975 Convention (Annex B) ceased to have effect (Article 27(3)). Dates from the top of the PDF."
+ ```
+ 
+-**treaty_list.csv** (format only: the lists are still to be transcribed, so there is no real row yet)
++**treaty_list.csv**
+ 
+ ```csv
+ id,jur,partner,status,signed_on,in_force_on,doc_id,quote,note
+-<jur>.<partner>,<jur>,<partner>,in_force,<YYYY-MM-DD>,<YYYY-MM-DD>,<doc_id of the list>,<the line of the list naming the partner, verbatim>,
++ae.dz,ae,dz,in_force,2001-04-24,2004-06-25,ae.mof.dta-index,Algeria 24/4/2001 (320/9) 2001 (84) 2001 28/11/2001 25/6/2004,
+ ```
+ 
+ Status as the list gives it (in_force, signed, terminated); the dates when the list gives them; the quote is the list's line for that partner.
+--- a/database/采集任务单.md
++++ b/database/采集任务单.md
+@@ -90,11 +90,11 @@
+ ```csv
+ param_id,scope,subject,slot,name,value,unit,cite_id,quote,effective_from,effective_to,note,changed_on,superseded_by
+ cn.outbound_wht.dividend_wht_rate,cn,company,outbound_wht,dividend_wht_rate,10,%,cn.reg.eit#91,非居民企业取得企业所得税法第二十七条第(五)项规定的所得，减按10%的税率征收企业所得税,2008-01-01,,EIT Law art. 4 sets 20% for this income; art. 91 of the Implementation Regulations reduces it to 10%.,,
+-cn-hk.outbound_wht.holding_pct_min,cn-hk,company,outbound_wht,holding_pct_min,25,%,treaty.cn-hk.2006.zh#10.2,直接拥有支付股息公司至少25%资本的,2007-01-01,,Application date from the STA treaty list (cn.sta.ssty).
+-cn-hk.outbound_wht.dividend_rate_reduced,cn-hk,company,outbound_wht,dividend_rate_reduced,5,%,treaty.cn-hk.2006.zh#10.2,如果受益所有人是直接拥有支付股息公司至少25%资本的公司，为股息总额的5%,2007-01-01,,Mainland application date; Application date from the STA treaty list (cn.sta.ssty).
+-cn-hk.outbound_wht.dividend_rate_other,cn-hk,all,outbound_wht,dividend_rate_other,10,%,treaty.cn-hk.2006.zh#10.2,在其它情况下，为股息总额的10%,2007-01-01,,Application date from the STA treaty list (cn.sta.ssty).
+-cn.cfc.cfc_whitelist_us,cn,company,cfc,cfc_whitelist_us,yes,bool,cn.gsh.2009-37#all,设立在美国、英国、法国、德国、日本、意大利、加拿大、澳大利亚、印度、南非、新西兰和挪威的,,,United States: profits of a controlled foreign enterprise set up there need not be deemed distributed. The notice states no start date (issued 2009-01-21).
+-sg-vn.outbound_wht.holding_amount_min,sg-vn,all,outbound_wht,holding_amount_min,US$10 million,text,treaty.sg-vn.1994.en#10.2,or more than US$10 million,1993-01-01,,"Alternative condition for the 5% rate: capital contributed of more than US$10 million. USD is not a currency of jurisdiction.csv, so the amount is kept as text."
++cn-hk.outbound_wht.holding_pct_min,cn-hk,company,outbound_wht,holding_pct_min,25,%,treaty.cn-hk.2006.zh#10.2,直接拥有支付股息公司至少25%资本的,2007-01-01,,Application date from the STA treaty list (cn.sta.ssty).,,
++cn-hk.outbound_wht.dividend_rate_reduced,cn-hk,company,outbound_wht,dividend_rate_reduced,5,%,treaty.cn-hk.2006.zh#10.2,如果受益所有人是直接拥有支付股息公司至少25%资本的公司，为股息总额的5%,2007-01-01,,Mainland application date; Application date from the STA treaty list (cn.sta.ssty).,,
++cn-hk.outbound_wht.dividend_rate_other,cn-hk,all,outbound_wht,dividend_rate_other,10,%,treaty.cn-hk.2006.zh#10.2,在其它情况下，为股息总额的10%,2007-01-01,,Application date from the STA treaty list (cn.sta.ssty).,,
++cn.cfc.cfc_whitelist_us,cn,company,cfc,cfc_whitelist_us,yes,bool,cn.gsh.2009-37#all,设立在美国、英国、法国、德国、日本、意大利、加拿大、澳大利亚、印度、南非、新西兰和挪威的,,,United States: profits of a controlled foreign enterprise set up there need not be deemed distributed. The notice states no start date (issued 2009-01-21).,,
++sg-vn.outbound_wht.holding_amount_min,sg-vn,all,outbound_wht,holding_amount_min,US$10 million,text,treaty.sg-vn.1994.en#10.2,or more than US$10 million,1993-01-01,,"Alternative condition for the 5% rate: capital contributed of more than US$10 million. USD is not a currency of jurisdiction.csv, so the amount is kept as text.",,
+ ```
+ 
+ **decision.csv**（缺项记录：要么填 category，要么填 subject 和 slot）
+@@ -116,11 +116,11 @@
+ sg-th,treaty.sg-th.2015.en,in_force,,2016-02-15,treaty.sg-th.2015.en,,,"MLI applies from 2023-01-01 (in Singapore: taxes withheld at source on amounts paid on or after 2023-01-01; other taxes for basis periods beginning on or after 2023-01-01), per Annex A item 3 of the IRAS treaty PDF. Singapore gives effect to the MLI by an Order that amends the treaty; IRAS prints the amendments in Annex A of the same PDF, so the PDF is both doc_id and mli_doc_id. The 1975 Convention (Annex B) ceased to have effect (Article 27(3)). Dates from the top of the PDF."
+ ```
+ 
+-**treaty_list.csv**（只示格式：清单还没转录，暂无真实行）
++**treaty_list.csv**
+ 
+ ```csv
+ id,jur,partner,status,signed_on,in_force_on,doc_id,quote,note
+-<jur>.<partner>,<jur>,<partner>,in_force,<YYYY-MM-DD>,<YYYY-MM-DD>,<doc_id of the list>,<the line of the list naming the partner, verbatim>,
++ae.dz,ae,dz,in_force,2001-04-24,2004-06-25,ae.mof.dta-index,Algeria 24/4/2001 (320/9) 2001 (84) 2001 28/11/2001 25/6/2004,
+ ```
+ 
+ status 照清单写（in_force、signed、terminated）；清单给出日期才填日期；quote 是清单上写这个缔约方的那一行。
+--- a/database/viewer/index.html
++++ b/database/viewer/index.html
+@@ -74,7 +74,7 @@
+       clause:"Clause",close:"close",results:"Search results",inforce:"In force from",mli:"MLI text",open:"open",cat:"Category",
+       cats:{"1":"1 Income tax law (dividends, foreign income, residence, credit)","2":"2 Individual income tax","3":"3 CFC","4":"4 Anti-abuse",
+         "5":"5 Beneficial owner","6":"6 Residence guidance","7":"7 Treaty benefit procedure","8":"8 Residence certificate","9":"9 Share transfers",
+-        page_treaties:"Treaty list page",page_rates:"Rate table page",page_deadlines:"Withholding deadlines page","":"Treaty documents"},
++        "10":"10 Penalties","11":"11 Interpretive sources (optional)",page_treaties:"Treaty list page",page_rates:"Rate table page",page_deadlines:"Withholding deadlines page","":"Treaty documents"},
+       stats:(n,e,r,o)=>`${n} jurisdictions · ${e} edges · ${r} of ${o} pairs recorded`},
+   zh:{title:"数据库地图",search:"搜索参数、文件、缺项记录…",lg_mli:"协定，MLI 适用",lg_treaty:"协定",lg_none:"无协定",
+       lg_list:"单向名单（如 CFC 白名单）",intro:"点地区看它的文件和参数，点边看两地之间的协定，点任一 cite id 看条文原文。每次打开都直接读取数据库。",
+@@ -83,7 +83,7 @@
+       none:"无",noTreaty:"这一对还没有登记协定行。",offline:"地图底图没有加载（离线），节点和边照常显示。",
+       clause:"条文",close:"关闭",results:"搜索结果",inforce:"生效",mli:"MLI 文本",open:"打开",cat:"类别",
+       cats:{"1":"1 所得税法（股息、境外所得、居民、抵免）","2":"2 个人所得税","3":"3 CFC","4":"4 反滥用","5":"5 受益所有人","6":"6 居民判定指引",
+-        "7":"7 协定待遇程序","8":"8 居民身份证明","9":"9 股权转让",page_treaties:"协定清单页",page_rates:"税率表页",page_deadlines:"预提税申报期限页","":"协定文件"},
++        "7":"7 协定待遇程序","8":"8 居民身份证明","9":"9 股权转让","10":"10 罚则","11":"11 解释性来源（可选）",page_treaties:"协定清单页",page_rates:"税率表页",page_deadlines:"预提税申报期限页","":"协定文件"},
+       stats:(n,e,r,o)=>`${n} 个地区 · ${e} 条边 · 已登记 ${r}/${o} 个地区对`}
+ };
+ let lang = (()=>{try{return localStorage.getItem("libmap-lang")||"en"}catch(e){return "en"}})();
+@@ -174,7 +174,7 @@
+ function docsByCategory(docs){
+   const groups = {};
+   for (const d of docs) for (const c of (d.category || "").split(";").map(s => s.trim()).filter((v, i, a) => v || a.length === 1)) (groups[c] ||= []).push(d);
+-  const order = ["1","2","3","4","5","6","7","8","9","page_treaties","page_rates","page_deadlines",""];
++  const order = ["1","2","3","4","5","6","7","8","9","10","11","page_treaties","page_rates","page_deadlines",""];
+   return Object.keys(groups).sort((a, b) => order.indexOf(a) - order.indexOf(b)).map(c =>
+     `<div class="small" style="margin-top:8px"><b>${esc(T[lang].cats[c] ?? c)}</b></div>` +
+     groups[c].map(d => `<div>• <a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title || d.id)}</a>

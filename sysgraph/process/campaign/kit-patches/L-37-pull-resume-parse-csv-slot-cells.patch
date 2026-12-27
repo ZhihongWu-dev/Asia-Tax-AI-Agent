@@ -1,0 +1,78 @@
+--- a/database/tools/pull.py
++++ b/database/tools/pull.py
+@@ -13,7 +13,8 @@
+ scope.csv, leads.csv, coverage/, agent/tools/doc_parse.py, the filled tables, files.csv and database/.env with the
+ Supabase entries; then every raw/,
+ ocr/ and text/ file that files.csv lists, and superseded.csv, blocked.csv, STATUS.md and session_log.md. Each file is
+-checked against its sha256; one already there with the right hash is skipped, so an interrupted pull resumes.
++checked against its sha256; one already there with the right hash is skipped, so an interrupted pull resumes: run the
++same command again (database/.pulled/incomplete marks a first pull that has not finished).
+ 
+ --update, in a folder pulled before: brings in what others uploaded since, by jurisdiction (tools/owner.py), comparing
+ the folder with its snapshot database/.pulled/ (the remote as last pulled or uploaded):
+@@ -155,6 +156,9 @@
+ 
+ 
+ def fresh(folder, url, key):
++    marker = folder / "database" / SNAP / "incomplete"            # removed once the snapshot is written
++    marker.parent.mkdir(parents=True, exist_ok=True)
++    marker.touch()
+     raw = get(url, key, "kit/manifest.json")
+     manifest = json.loads(raw)
+     print("kit: spec_version %s, uploaded %s, %d files" % (manifest.get("spec_version"), manifest.get("uploaded_at"), len(manifest["files"])))
+@@ -185,6 +189,7 @@
+     data = {name: read_file(db / (name + ".csv")) for name in DATA}
+     log = read_file(db / "session_log.md")
+     write_snapshot(db, data, log.decode("utf-8") if log else "", raw)
++    marker.unlink(missing_ok=True)
+     print("pulled into %s: %d files written, %d already up to date" % (folder, n, skipped))
+     print("next: conda activate tax (python 3.11); pip install -r database/requirements.txt; python database/tools/build.py; "
+           "then open your AI (Claude Code or Codex) in this folder: it reads AGENTS.md first")
+@@ -326,12 +331,16 @@
+         print("! give --url and --key (or supabase_url and supabase_key in the environment or a .env)")
+         return 1
+     has_library = (folder / "database" / "doc.csv").exists()
++    unfinished = (folder / "database" / SNAP / "incomplete").exists()
+     if args.update:
++        if unfinished:
++            print("! the first pull into %s has not finished; run it again without --update" % folder)
++            return 1
+         if not has_library:
+             print("! %s holds no library; leave out --update to pull into it" % folder)
+             return 1
+         return update(folder, url, key, set(args.keep.split(",")) - {""}, set(args.take.split(",")) - {""}, args.dry_run)
+-    if has_library:
++    if has_library and not unfinished:
+         print("! %s already holds a library; bring it up to date with python database/tools/pull.py --update" % (folder / "database"))
+         return 1
+     return fresh(folder, url, key)
+--- a/database/tools/upload.py
++++ b/database/tools/upload.py
+@@ -100,7 +100,7 @@
+     if data is None:
+         return [], []
+     rd = csv.DictReader(io.StringIO(data.decode("utf-8-sig")))
+-    return list(rd.fieldnames or []), [{k: v or "" for k, v in r.items() if k is not None} for r in rd]
++    return list(rd.fieldnames or []), [{k.replace("\ufeff", ""): v or "" for k, v in r.items() if k is not None} for r in rd]
+ 
+ 
+ def csv_bytes(header, rows):
+--- a/database/tools/coverage.py
++++ b/database/tools/coverage.py
+@@ -20,6 +20,7 @@
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+ import build  # noqa: E402
++SLOT_CELLS = 2 * len(build.SLOTS) - len(build.INDIVIDUAL_ONLY)   # company and individual x the slots (build.coverage_slots)
+ 
+ if __name__ == "__main__":
+     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+@@ -108,7 +109,7 @@
+         row = dict(s)
+         row.update({
+             "categories": "%d/%d" % (len(build.COVERED_CATEGORIES) - sum(1 for g in cat_gaps if g.startswith(c + "|")), len(build.COVERED_CATEGORIES)) if active else "",
+-            "slots": "%d/18" % (18 - sum(1 for g in slot_gaps if g.startswith(c + "|"))) if active else "",
++            "slots": "%d/%d" % (SLOT_CELLS - sum(1 for g in slot_gaps if g.startswith(c + "|")), SLOT_CELLS) if active else "",
+             "treaty_list": ("%d entries" % len(lst) if lst else "no treaty (absence record)") if lst is not None else ("missing" if active else ""),
+             "pairs": "in force %d, signed %d, none %d, due %d" % (count("in_force"), count("signed"), count("none"), count("no row")) if active else "",
+             "exit": summary(c, "exit", t["param"], t["decision"]) if active else "",

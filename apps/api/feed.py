@@ -58,7 +58,7 @@ class Tail:
         self.items, self.result, self.session_id = [], {}, ""
 
     def read(self):
-        if not self.path.exists():                      # moved away (an archived attempt): keep what was read
+        if not self.path.exists():                      # deleted by hand (no code moves stream files): keep what was read
             return []
         with open(self.path, "rb") as f:
             f.seek(self.offset)

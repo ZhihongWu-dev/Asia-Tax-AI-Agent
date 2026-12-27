@@ -10,12 +10,14 @@ Cross-border dividend tax planning. A client states the background in a chat; th
 | `agent/` | The three agents (front, analysis, review), the case server `tax-case`, the LangGraph orchestrator and the Codex harness that runs the agents |
 | `apps/api/` | The web host |
 | `apps/web/` | The chat interface and the progress panel |
+| `export/` | The library and rule tables exported as CSV and JSON, apart from the system (`python export/export.py`; see `export/README.md`) |
 | `case_end2end/` | A fictitious test case |
+| `validation/` | The Excel hand calculation that recomputes four cases from the law against the program's figures (`python validation/build_hand_calculation.py`; the figures are written by `python validation/program_results.py --commit <hash>`) |
 | `cases/` | Runtime data, not in git |
 
 ## Run
 
-Requirements: the conda environment `tax` (`pip install -r requirements.txt`), the Codex CLI (the agents' executor, driving qwen; see `.codex/README.md`), xelatex, Node.js 20.19+ or 22.12+, and a `.env` in the project root (see "Keys and .env" below). Claude Code is needed only to run the earlier path (`TAX_HARNESS=claude`).
+Requirements: the conda environment `tax` (`pip install -r requirements.txt`), the Codex CLI (the agents' executor, driving qwen; see `.codex/README.md`), xelatex, Node.js 20.19+ or 22.12+ (`.node-version` names 22.23.3 for a Node version manager), and a `.env` in the project root (see "Keys and .env" below). Claude Code is needed only to run the earlier path (`TAX_HARNESS=claude`).
 
 ```sh
 cd apps/web
@@ -25,7 +27,7 @@ cd ../..
 C:/Coding/Anaconda/envs/tax/python.exe apps/api/server.py
 ```
 
-Open <http://127.0.0.1:8000>. To work on the page itself, keep the server running and use `npm run dev` in `apps/web`, then open <http://127.0.0.1:5173>.
+Open <http://127.0.0.1:8000>. To work on the page itself, keep the server running and use `npm run dev` in `apps/web`, then open <http://127.0.0.1:5173>. The dev server sends `/api` to `http://127.0.0.1:8000`; set `TAXRORA_API_URL` (in the shell or in `apps/web/.env.local`) to send it to another host.
 
 ## How a case runs
 
@@ -47,6 +49,7 @@ Keys live in `.env` at the project root. `qwen_key` is read only from there; the
 | `qwen_key` | Always: every agent call | Alibaba Cloud Model Studio, Token Plan (qwen3.8-flash and qwen3.8-max). Codex uses the OpenAI-compatible endpoint set in `agent/harness.json`; the Claude Code path uses the Anthropic-compatible one in `agent/tools/orchestrate.py` |
 | `tax_db` | Optional | `supabase` reads the law library from the shared remote; anything else, or no entry, reads the local `database/` folder |
 | `database_url`, `supabase_url`, `supabase_key` | `tax_db=supabase`, and `database/tools/upload.py` | Supabase: Postgres connection string, project URL and key. `upload.py` overwrites the shared remote; run it only on purpose |
+| `bot_api_key` | Optional: Thai exchange rates | Bank of Thailand API key for the daily reference rate (`optimization/tools/fx.py`); read from `.env` only. Without it the market rate is used and labelled as a substitute |
 | `site_url` | The cloud only | The deployment's public address (`render.yaml` sets it there) |
 
 Settings read from the process environment only (not from `.env`):
@@ -97,13 +100,20 @@ needs a larger Render plan.
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/auth/session` | `{ configured, user }` |
-| POST | `/api/auth/login`, `/api/auth/logout` | Local sign-in |
+| GET | `/api/auth/session` | `{ configured, user }`: the one local user |
+| POST | `/api/auth/login`, `/api/auth/logout` | Local sign-in of that user (accounts are not maintained) |
 | GET, POST | `/api/cases` | List or create cases |
-| GET | `/api/cases/{id}` | One case |
-| PATCH | `/api/cases/{id}/organization` | Rename or archive |
-| POST | `/api/cases/{id}/messages` | One front turn; server-sent events `delta`, `reset`, `activity`, `error`, `done` |
+| GET, DELETE | `/api/cases/{case_id}` | One case; delete it (`?revision=`) |
+| PATCH | `/api/cases/{case_id}/organization` | Rename or archive |
+| POST | `/api/cases/{case_id}/messages` | One front turn; server-sent events `delta`, `reset`, `activity`, `error`, `done` |
 | POST | `/api/attachments?filename=` | Upload a file |
-| GET | `/api/cases/{id}/run?after=` | Node states, new process entries, stop |
-| POST | `/api/cases/{id}/run`, `/api/cases/{id}/run/stop` | Resume or stop a run |
-| GET | `/api/cases/{id}/report/{run_id}/briefing.pdf` | The report |
+| DELETE | `/api/cases/{case_id}/documents/{name}` | Take a wrong upload out of the case (kept in `intake/withdrawn/`) |
+| GET | `/api/cases/{case_id}/run?after=` | Node states, new process entries, stop |
+| POST | `/api/cases/{case_id}/run`, `/api/cases/{case_id}/run/stop` | Resume or stop a run (resume: 409 `run_active` while a run or a front turn has the case) |
+| GET | `/api/cases/{case_id}/search` | The optimizer's search of the current run, for the search view |
+| GET | `/api/cases/{case_id}/panel` | The report panel: the blocks in report order with their state, the export link once delivered |
+| GET | `/api/cases/{case_id}/report/{run_id}/briefing.pdf` | The report |
+| GET | `/api/atlas/map?date=`, `/api/atlas/country/{code}?date=` | Tax graph: the map of the library's jurisdictions; one jurisdiction's page |
+| GET | `/api/atlas/glossary`, `/api/atlas/clause?cite_id=` | Tax graph: the glossary; one provision's text |
+
+`apps/api/test_server.py` checks this table against the routes the host declares.

@@ -107,8 +107,8 @@ Codex has no equivalent `--max-turns` flag in this build. The supervisor enforce
 the configured wall-clock timeout and kills the child process tree on timeout.
 Each call is fresh; client continuity comes from the recorded case dialogue.
 
-The existing web host still launches its original Claude entry point. This
-implementation provides CLI selection; it does not switch the running web app.
+The web host uses this harness by default (`apps/api/server.py`: `TAX_HARNESS`,
+default `codex`); `TAX_HARNESS=claude` keeps the Claude entry point.
 A full tax-report end-to-end run is a separate exercise and has not been claimed
 by these integration checks. Initial auth/config/approval diagnostic attempts are
 preserved in temporary cases `CASE-CODEX-MCP-001` through `005`; the successful

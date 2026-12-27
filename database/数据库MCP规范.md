@@ -1,6 +1,6 @@
 # 数据库 MCP 规范（tax-db，最小集）
 
-2026-11-01。四个 MCP 服务之一（另三个：`rule/规则层MCP规范.md`、`optimization/优化层MCP规范.md`、`agent/案卷MCP规范.md`）。本文只定 `tax-db`：给 Agent 层的只读查询。库的表、采集、验收见 `数据库规范.md`；本文件和 `tools/mcp_server.py` 由采集方按 `数据库规范.md` §4.9 的规矩维护。
+2026-11-01。四个 MCP 服务之一（另三个：`rule/rule_mcp_spec.md`、`optimization/optimization_mcp_spec.md`、`agent/case_mcp_spec.md`）。本文只定 `tax-db`：库的只读查询。库的表、采集、验收见 `database_spec.en.md`；本文件和 `tools/mcp_server.py` 由采集方按 `database_spec.en.md` §4.9 的规矩维护。
 
 **语言**：本文是英文主文本 `database/database_mcp_spec.en.md` 的中文译本；两者不一致时以英文版为准（2026-11-20 起），先改英文版，再同步改本译本。AI 写进文件的一切自写文字用英文——代码、注释、工具说明、prompt（系统实际递交的是英文副本里的那段）、底稿、核对单、handoff、bug 反馈、日志、产物字段；原件、条文、引文、客户原话保持原文，不翻译。唯一例外是给客户看的文字（对客户的回话、briefing）跟客户的语言。核对单的总判断用英文记号：交接包 `RUNNABLE` / `REVISE`，报告 `DELIVERABLE` / `REVISE`（服务也接受原来的中文记号）。
 
@@ -14,7 +14,7 @@ Agent 发现库里缺的或过时的法规不经这里，走案卷服务的 `to_
 
 | 工具 | 参数 → 返回 |
 |---|---|
-| `find` | words[], jur?, doc?, max → 命中条文列表（cite_id、doc_id、label、含词句子、matched）：含词多的在前，再按 BM25；一个词查不到时拆成更短的词并列在 relaxed；每次查询记入 `cases/_log/find.jsonl` |
+| `find` | words[], jur?, doc?, max → 命中条文列表（cite_id、doc_id、label、含词句子、matched）：含词多的在前，再按 BM25；一个词查不到时拆成更短的词并列在 relaxed；每次查询（词、过滤条件、命中数、relaxed 的词）在该文件夹存在时追加到 `cases/_log/find.jsonl` |
 | `clause` | cite_id, offset?, max_chars? → 条文全文（clause.csv 的 text，长条文按 offset / max_chars 分段取）、doc_id、label、文档生效区间、前后各一条的 cite_id |
 | `doc` | doc_id → doc.csv 整行：标题、法域、类型、类别、来源 URL、原件路径、语言、生效区间、note |
 | `param` | param_id → param.csv 整行：值、单位、quote、cite_id、生效区间、note、changed_on、superseded_by |
@@ -31,16 +31,16 @@ Agent 发现库里缺的或过时的法规不经这里，走案卷服务的 `to_
 
 ## 3. 约定（四个服务一致）
 
-- Python `mcp` 包的 FastMCP，stdio 传输；直接读 csv，不起子进程。
+- Python `mcp` 包的 `MCPServer`（2.x，`mcp.server.mcpserver`），stdio 传输；直接读 csv，不起子进程。
 - `--root`（database/）在服务配置里定死，Agent 不传。
 - 每个返回带 `version`（库构建时间与各法域状态），供报告的 sources.json 引用。
 - 错误结构化返回 `{error: invalid | not_found | internal, detail}`。
-- 调用日志不由服务记：宿主的 PostToolUse 钩子统一记到 `cases/<case_id>/log/calls.jsonl`（见 `agent/案卷MCP规范.md` §5），服务不碰日志。
+- 调用日志不由服务记：宿主的 PostToolUse 钩子统一记到 `cases/<case_id>/log/calls.jsonl`（见 `agent/case_mcp_spec.md` §5）。服务只写一个文件：`find` 的查询日志（§2），作为要不要做语义检索的依据（§7）。
 - 跨服务同名工具（`requirements`、`version`、`diff`）由宿主按服务名加前缀，不冲突；Agent 规范提到时带服务名。
 
 ## 4. 身份与权限
 
-没有写工具，不区分身份，一个进程三个 Agent 共用；隔离由各子 Agent 的工具白名单管（案卷规范 §7）。
+没有写工具，不区分身份。2026-11-03 起案卷 Agent 都不挂 `tax-db`：它们经检索服务 `tax-read` 读库（`agent/retrieval_spec.md` §5.3 挂载表）。服务仍留在 `.mcp.json` 里，供在仓库里工作的会话使用。
 
 ## 5. 实现
 

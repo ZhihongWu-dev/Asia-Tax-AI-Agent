@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Find the clause and the verbatim sentence to cite (采集任务单.md, step 5). Reads clause.csv and doc.csv, so run
+"""Find the clause and the verbatim sentence to cite (collection_task_sheet.en.md, step 5). Reads clause.csv and doc.csv, so run
 database/tools/build.py first.
 
   python database/tools/find.py <word> [<word> ...] [--jur cn] [--doc cn.law.eit] [--max 20]

@@ -6,7 +6,9 @@ the three agents' `claude --agent` sessions). Denies, with a reason:
   - any Edit / Write under cases/ (writes go through the tax-case server);
   - Read / Grep / Glob of anything in a case folder that access.py does not list for the agent (an allowlist since 2026-11-12);
   - Read / Grep / Glob outside cases/ (code, configuration and specifications are not the agents' to read);
-  - Grep / Glob without a path, or with a path at or above cases/ (it would sweep other agents' notes).
+  - Grep / Glob without a path, or with a path at or above cases/ (it would sweep other agents' notes);
+  - Grep / Glob of a folder that holds a file access.py refuses (the host searches every file under the folder; the Codex
+    file server skips such files, the hook can only refuse the search: defect 54).
 Anything else passes silently (exit 0, no output). Never raises.
 """
 import json
@@ -31,6 +33,17 @@ def deny(reason):
 
 def norm(p):
     return str(p).replace("\\", "/")
+
+
+def refused_inside(agent, folder, cases_root):
+    """The first file under `folder` that the allowlist refuses, with the reason, or None."""
+    for base, _dirs, files in os.walk(folder):
+        for name in sorted(files):
+            rel = norm((Path(base) / name).relative_to(cases_root))
+            why = access.denied(agent, rel, cases_root)
+            if why:
+                return "this folder holds %s (%s); search a narrower folder or read the files one by one" % (rel, why)
+    return None
 
 
 def main():
@@ -78,6 +91,8 @@ def main():
         if rel is None:                                        # 2026-11-12: code, configuration and specifications are not read
             return deny(OUTSIDE)
         reason = access.denied(agent, rel, cases_root)
+        if not reason and tool in ("Grep", "Glob") and target.resolve().is_dir():
+            reason = refused_inside(agent, target.resolve(), cases_root)
         return deny(reason) if reason else 0
     except Exception:  # noqa: BLE001
         return 0

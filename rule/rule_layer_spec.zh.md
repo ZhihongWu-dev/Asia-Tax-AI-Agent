@@ -270,12 +270,12 @@ rate → surtax（×(1 + p/100)）→ cap（取最小）→ share（× p/100）�
 ```text
 rule_id                     slot_key                    condition                                                                                 effect                                        overrides  procedure
 cn.outbound_wht.statutory   cn|company|outbound_wht|*   true                                                                                      rate:cn.outbound_wht.dividend_wht_rate        —          —
-cn-hk.outbound_wht.cap_10   cn|all|outbound_wht|hk      payee_resident = true and pred(bo)                                                        cap:cn-hk.outbound_wht.dividend_rate_other    —          cn.sta.2019-35
-cn-hk.outbound_wht.cap_5    cn|company|outbound_wht|hk  payee_resident = true and holding_pct >= $cn-hk.outbound_wht.holding_pct_min and pred(bo)  cap:cn-hk.outbound_wht.dividend_rate_reduced  —          cn.sta.2019-35
+cn-hk.outbound_wht.cap_10   cn|company|outbound_wht|hk  payee_resident = true and (pred(bo) or …)                                                 cap:cn-hk.outbound_wht.dividend_rate_other    —          cn.sta.2019-35
+cn-hk.outbound_wht.cap_5    cn|company|outbound_wht|hk  payee_resident = true and holding_pct >= $cn-hk.outbound_wht.holding_pct_min and holding_months >= $cn.outbound_wht.holding_months_min and (pred(bo) or …)  cap:cn-hk.outbound_wht.dividend_rate_reduced  —          cn.sta.2019-35
 cn-hk.anti_abuse.ppt        cn|all|anti_abuse|hk        payee_resident = true and $cn-hk.anti_abuse.ppt_applies = true and pred(ppt)              deny                                          cap:*      cn.sta.2019-35
 ```
 
-两条 cap 都取用时取最小。bo 待定：floor 两条 cap 都取（5%），ceiling 都不取（10% 法定）。待定组只有 `(cap_5, {bo})`：cap_10 等于法定税率，翻它结果不变，不记。ppt 待定：floor 不压制，ceiling 压制；翻 ppt 会把 floor 从 5 变成 10，所以 `(ppt, {ppt})` 记在 anti_abuse 格并并入 outbound_wht 格。收款方是否香港居民先由 `hk|company|residence|*` 判出，derived 变量 `payee_resident` 为 F 时三条协定规则整条 F。
+`…` 代表国家税务总局 2018 年第 9 号公告的受益所有人安全港（政府、上市公司、由安全人员持有、母公司的持股与协定），`rule/rule.csv` 的两条 cap 行写全了它们（截至 2026-12-27；以表为准，本例为缩写）。两条 cap 都取用时取最小。bo 待定：floor 两条 cap 都取（5%），ceiling 都不取（10% 法定）。待定组只有 `(cap_5, {bo})`：cap_10 等于法定税率，翻它结果不变，不记。ppt 待定：floor 不压制，ceiling 压制；翻 ppt 会把 floor 从 5 变成 10，所以 `(ppt, {ppt})` 记在 anti_abuse 格并并入 outbound_wht 格。收款方是否香港居民先由 `hk|company|residence|*` 判出，derived 变量 `payee_resident` 为 F 时三条协定规则整条 F。
 
 日本公司收境外股息（`jp|company|inbound|*`）：`$jp.inbound.foreign_dividend_taxable = true → taxable`；`holding_pct >= $jp.inbound.exemption_holding_pct_min and holding_months >= $jp.inbound.exemption_holding_months_min → share:jp.inbound.exemption_expense_share`（计入 5%）；`true → credit`。三条共存：taxable 是基数，share 乘上去，credit 抵免。
 

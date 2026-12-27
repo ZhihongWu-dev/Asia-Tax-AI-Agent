@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "agent" / "tools"), str(Path(__file__).resolve().parent)]
 import orchestrate as orch  # noqa: E402
 import atlas  # noqa: E402
+import words  # noqa: E402
 from feed import LEAK, Tail, client_text, merged  # noqa: E402
 
 CASES = orch.CASES
@@ -45,7 +46,7 @@ CODEX_WEB_NOTE = ("\nEach client message starts a fresh session with no memory o
                   "intake files of the case to recover what was said and recorded, then continue from there.")
 ATTACHMENT = "\n\n[Taxrora attachment]\n"
 START = "[[START_RUN]]"
-FRONT_JARGON = re.compile(r"(?i)\b(?:intake package|handoff(?: file)?|return list|preview run|open items?|changes_rank|ranked recommendation|ranking|orchestrator|judgment points?|run_id|intake_check|facts\.json|answers\.json|unknown_not_asked)\b")
+FRONT_JARGON = words.FRONT_JARGON                                    # the one list of the spec, the prompt and this rewrite check
 REWRITE = """[Host] Your last reply to the client used names of system parts: %s. The client does not know them. Rewrite that same reply in plain words: the same content, questions and decisions, said as what the client can do and what happens next. Call no tools. Output only the rewritten reply%s."""
 UPLOAD_TYPES = {".pdf": "pdf", ".doc": "word", ".docx": "word", ".xls": "excel", ".xlsx": "excel",
                 ".png": "image", ".jpg": "image", ".jpeg": "image", ".webp": "image"}
@@ -56,7 +57,7 @@ PIPELINE = (("intake", "front"), ("review_intake", "review"), ("run", "program")
 WEB_NOTE = """You are running behind the web interface; these points replace the Bash step of your procedure.
 The client reads your replies in a chat window. The case already exists and its id is in the first message, so do not call case_new. Uploaded documents are already in intake/documents/. When the client says an uploaded document was wrong or is not part of the case, call remove_document for it, then correct every fact, source and answer that came from it. The host has already written each client message to dialogue.md word for word: do not append client entries, and never write words for the client.
 Starting the orchestrator is the host's job, so never run orchestrate.py yourself. When step 4 is ready (handoff.md written, intake_check clean), tell the client in one or two sentences that the analysis is starting, and end your reply with the line [[START_RUN]]. The host then runs it and shows the progress beside the chat.
-When it ends, the host sends you a message beginning [Host] with the stop, the detail and the status. Act on it as steps 4 and 5 say. When the case must run again, end your reply with [[START_RUN]] again. On delivered the host adds the report download link to your reply, so your reply is a short cover note on Part 1 of the polished report, never a report of its own. The client never sees the file system: write no file paths, case ids or run ids, and no Sources section.
+When it ends, the host sends you a message beginning [Host] with the stop, the detail and the status. Act on it as steps 4 and 5 say. When the case must run again, end your reply with [[START_RUN]] again. On delivered the host adds the report download link to your reply, so your reply is a short cover note on Part 1 of the report, never a report of its own. The client never sees the file system: write no file paths, case ids or run ids, and no Sources section.
 After a report has been delivered, a client message that brings back a point does not start a run: record it, say in one sentence that you have recorded it, and stop; the host then re-runs the computation and asks you to relay the preliminary result. End a reply with [[START_RUN]] after a delivered report only when the client asks for a revised report or says they need a formal document to act on."""
 DELIVERED_NOTE = "The report is the deliverable. Its Part 1 (Strategy) follows between the <<< >>> lines; it is this run's report, and what you told the client about earlier runs no longer holds. Tell the client, without tables: the recommended plan, its expected tax and the range over all outcomes, any recovery or deadline Part 1 names, and the one or two points the client should confirm. Use only what Part 1 says, in its figures; add no analysis of your own and do not reproduce the report. Write at most 200 words."
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?%?")
@@ -66,7 +67,6 @@ QUOTED = "\nYour last note, between the <<< >>> lines:\n<<<\n%s\n>>>\n"         
 PART1 = "Part 1 of the report, the only source of figures, between the <<< >>> lines:\n<<<\n%s\n>>>\n"
 RELAY_REWRITES = 2                                     # rewrites of a faulty note before the fallback (2026-11-13: 213 words, then 227)
 NOTE_WORDS = 200                                       # the host checks a cover note's length; the prompts state it (2026-11-12)
-WORD = re.compile(r"[A-Za-z0-9][\w'’.,%-]*|[㐀-鿿]")
 RELAY_FALLBACK = {"delivered": "The analysis is complete and the report is ready.", "need_front": "The system needs another look at this case.",
                   "no_change": "We have recorded this. It does not change the conclusions of your report, which stands as delivered."}
 CARD_NOTE = """[Host] The client's message changed the case after the last report. The program re-ran the computation on what is recorded now; its preliminary result follows as JSON between <<< >>>. Tell the client, without tables: whether the recommended structure of the last report still comes first (use the plan names of that report where the JSON gives them), its tax now, and which points are still open. Say that this is a preliminary result before our review and that the report is the formal conclusion. %s Use only the figures in the JSON. Write at most 200 words. Call no tools.
@@ -87,6 +87,17 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost
 guard = threading.RLock()
 signed_in = True
 starting, turning, tails, launched = set(), {}, {}, {}
+HELD = object()                                        # in turning: the case is claimed, its front turn not yet (or no longer) running
+
+
+def claim(case_id):
+    """Claim the case for front turns, the check and the claim under one lock: a relay that settle starts and a client
+    message arriving together no longer both start a turn (defect 68). The caller replaces HELD by its turn and pops it."""
+    with guard:
+        if case_id in turning or run_active(case_id):
+            return False
+        turning[case_id] = HELD
+        return True
 
 
 @app.middleware("http")
@@ -151,6 +162,17 @@ def Turn(case_id, prompt, label):
     return CodexTurn(case_id, prompt, label) if HARNESS == "codex" else ClaudeTurn(case_id, prompt, label)
 
 
+def new_stem(case_id, label):
+    """The next numbered stream file of the case, taken under the orchestrator's lock and created at once, as call_agent does:
+    two turns started together (a relay and a client message) never share a number."""
+    folder = CASES / case_id / "log" / "runs"
+    folder.mkdir(parents=True, exist_ok=True)
+    with orch.NUMBERING:
+        stem = folder / ("%03d-%s" % (orch.next_output_number(folder), label))
+        stem.with_suffix(".jsonl").touch()
+    return stem
+
+
 class CodexTurn:
     """The same turn on the native Codex CLI (agent/tools/codex_adapter.py). Since 2026-11-17 the front's turns of one round go
     on in one session (`exec resume`); a new round starts a fresh one, and so does a session that can no longer go on."""
@@ -166,9 +188,7 @@ class CodexTurn:
         self.start()
 
     def start(self):
-        folder = CASES / self.case_id / "log" / "runs"
-        folder.mkdir(parents=True, exist_ok=True)
-        stem = folder / ("%03d-%s" % (orch.next_output_number(folder), self.label))
+        stem = new_stem(self.case_id, self.label)
         self.out, self.err = stem.with_suffix(".jsonl"), stem.with_suffix(".err")
         with open(self.out, "wb") as out, open(self.err, "wb") as err:
             self.proc = subprocess.Popen(self.plan["cmd"], cwd=str(self.plan["work"]), env=self.plan["env"], stdin=subprocess.PIPE,
@@ -232,9 +252,7 @@ class ClaudeTurn:
 
     def __init__(self, case_id, prompt, label):
         self.case_id, self.began = case_id, time.time()
-        folder = CASES / case_id / "log" / "runs"
-        folder.mkdir(parents=True, exist_ok=True)
-        stem = folder / ("%03d-%s" % (orch.next_output_number(folder), label))
+        stem = new_stem(case_id, label)
         self.out, self.err = stem.with_suffix(".jsonl"), stem.with_suffix(".err")
         session = load(case_id).get("session_id")
         cmd = [orch.claude_bin(), "-p"] + orch.agent_flags("front") + orch.STREAM_FLAGS + [
@@ -242,7 +260,7 @@ class ClaudeTurn:
         if session:
             cmd += ["--resume", session]
         with open(self.out, "wb") as out, open(self.err, "wb") as err:
-            self.proc = subprocess.Popen(cmd, cwd=str(ROOT), env=orch.claude_env("front"), stdin=subprocess.PIPE, stdout=out, stderr=err)
+            self.proc = subprocess.Popen(cmd, cwd=str(ROOT), env=orch.claude_env("front", label, case_id), stdin=subprocess.PIPE, stdout=out, stderr=err)
         try:
             self.proc.stdin.write(prompt.encode("utf-8"))
             self.proc.stdin.close()
@@ -287,7 +305,8 @@ def report_url(case_id, run_id):
 
 
 def polished(case_id, run_id):
-    """This run's polished report and its Part 1 (Strategy), or empty strings."""
+    """This run's client copy of the report (briefing.polished.md, written by the render step) and its Part 1 (Strategy), or
+    empty strings."""
     p = CASES / case_id / "report" / str(run_id) / "briefing.polished.md"
     text = p.read_text(encoding="utf-8") if run_id and p.exists() else ""
     m = re.search(r"(?ms)^##\s*(?:Part\s*)?1\b.*?(?=^##\s)", text)
@@ -308,9 +327,8 @@ def numbers(text):
 
 
 def note_words(text):
-    """Words of a note: a CJK character counts as half a word, as in the report's part limits."""
-    found = WORD.findall(text)
-    return round(sum(0.5 if len(w) == 1 and "㐀" <= w <= "鿿" else 1 for w in found))
+    """Words of a note, counted as the report's parts are (words.count: a CJK character is half a word)."""
+    return words.count(text)
 
 
 def too_long(text):
@@ -325,13 +343,17 @@ def unsupported(note, report):
 
 def relay(case_id, stop):
     """A background front turn: the client hears the end of the run in the agent's own words."""
-    detail = "the report is ready" if stop["stop"] == "delivered" else stop.get("detail", "")     # the model repeats whatever path it is given
-    report, part1 = polished(case_id, orch.info(case_id).get("run_id")) if stop["stop"] == "delivered" else ("", "")
-    prompt = (notices(load(case_id)) + "[Host] The orchestrator ended.\nstop: %s\ndetail: %s\nstatus: %s\n" % (stop["stop"], detail, stop.get("status"))
-              + (DELIVERED_NOTE + "\n<<<\n" + part1 + "\n>>>\n" if stop["stop"] == "delivered" else "")
-              + "What you write next goes to the client: no file paths, case ids, run ids or system names.")
-    turn = turning[case_id] = Turn(case_id, prompt, "front-relay")
-    restart = False
+    try:                                                                # settle has claimed the case for this turn
+        detail = "the report is ready" if stop["stop"] == "delivered" else stop.get("detail", "")     # the model repeats whatever path it is given
+        report, part1 = polished(case_id, orch.info(case_id).get("run_id")) if stop["stop"] == "delivered" else ("", "")
+        prompt = (notices(load(case_id)) + "[Host] The orchestrator ended.\nstop: %s\ndetail: %s\nstatus: %s\n" % (stop["stop"], detail, stop.get("status"))
+                  + (DELIVERED_NOTE + "\n<<<\n" + part1 + "\n>>>\n" if stop["stop"] == "delivered" else "")
+                  + "What you write next goes to the client: no file paths, case ids, run ids or system names.")
+        turn = turning[case_id] = Turn(case_id, prompt, "front-relay")
+    except BaseException:
+        turning.pop(case_id, None)
+        raise
+    restart = handover = False
     try:
         try:
             turn.proc.wait(timeout=orch.NODE_TIMEOUT)
@@ -391,10 +413,14 @@ def relay(case_id, stop):
             doc["restarts"] = doc.get("restarts", 0) + 1 if restart else doc.get("restarts", 0)
             doc["held"] = held
             save(doc)
+        handover = restart
     finally:
-        turning.pop(case_id, None)
-    if restart:
-        start_run(case_id)
+        if handover:
+            turning[case_id] = HELD                                     # the turns are over; the claim stays for the run
+        else:
+            turning.pop(case_id, None)
+    if handover:
+        start_run(case_id, held=True)                                   # the claim goes to the run in one step
 
 
 def settle(case_id):
@@ -402,13 +428,19 @@ def settle(case_id):
     stop = orch.last_stop(case_id)
     if not stop or run_active(case_id) or case_id in turning:
         return
+    relayed = stop["stop"] in ("delivered", "need_front", "no_change")
     with guard:
         doc = load(case_id)
-        if doc.get("settled") == stop["time"]:
+        if doc.get("settled") == stop["time"] or (relayed and not claim(case_id)):    # a turn came first: settle again after it
             return
-        doc["settled"] = stop["time"]
-        save(doc, touch=False)
-    if stop["stop"] in ("delivered", "need_front", "no_change"):
+        try:
+            doc["settled"] = stop["time"]
+            save(doc, touch=False)
+        except BaseException:
+            if relayed:
+                turning.pop(case_id, None)
+            raise
+    if relayed:
         threading.Thread(target=relay, args=(case_id, stop), daemon=True).start()
     elif stop["stop"] in SETTLED_MESSAGES:
         text = SETTLED_MESSAGES[stop["stop"]]
@@ -440,7 +472,7 @@ async def card_turn(case_id, card):
             await asyncio.sleep(0.3)
         reply, code = turn.outcome()
     finally:
-        turning.pop(case_id, None)
+        turning[case_id] = HELD                                         # still claimed: the caller releases the case
     start = bool(due) or (START in (reply or ""))
     reply = client_text((reply or "").replace(START, "")) if not code else ""
     allowed = {round(v, 2) for v in orch.imp().card_figures(card)}
@@ -456,7 +488,7 @@ async def card_turn(case_id, card):
                 await asyncio.sleep(0.3)
             again, code2 = fix.outcome()
         finally:
-            turning.pop(case_id, None)
+            turning[case_id] = HELD
         reply = client_text((again or "").replace(START, "")) if again and not code2 else ""
         wrong = wrong_of(reply)
     if not reply or wrong or FRONT_JARGON.search(reply) or too_long(reply):
@@ -473,24 +505,33 @@ def run_active(case_id):
     return case_id in starting or lock_pid(case_id) is not None
 
 
-def start_run(case_id):
-    if run_active(case_id):
-        return
-    with guard:
-        doc = load(case_id)
-        doc["held"] = False
-        save(doc, touch=False)
-    starting.add(case_id)
-    log = CASES / case_id / "log"
-    log.mkdir(parents=True, exist_ok=True)
-    # its own hidden console: neither Ctrl+C nor closing this server's window reaches the run
-    flags = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
-    with open(log / "orchestrate.out", "ab") as out, open(log / "orchestrate.err", "ab") as err:
-        cmd = [sys.executable, str(ROOT / "agent" / "tools" / "orchestrate.py"), "run", case_id]
-        if HARNESS == "codex":
-            cmd = [sys.executable, str(ROOT / "agent" / "tools" / "orchestrate_codex.py"), "run", case_id, "--harness", "codex"]
-            cmd += ["--config", HARNESS_CONFIG] if HARNESS_CONFIG else []
-        proc = subprocess.Popen(cmd, cwd=str(ROOT), stdin=subprocess.DEVNULL, stdout=out, stderr=err, creationflags=flags)
+def start_run(case_id, held=False):
+    """Start the orchestrator on the case; False when a run or a front turn already has it. held: the caller has claimed
+    the case (claim) and hands its claim to the run, so no turn can take the case in between."""
+    with guard:                                                         # the check and the claim together, as in claim()
+        if held and turning.get(case_id) is HELD:
+            turning.pop(case_id, None)
+        if run_active(case_id) or case_id in turning:
+            return False
+        starting.add(case_id)
+    try:                                                                # a failure here must not leave the case blocked
+        with guard:
+            doc = load(case_id)
+            doc["held"] = False
+            save(doc, touch=False)
+        log = CASES / case_id / "log"
+        log.mkdir(parents=True, exist_ok=True)
+        # its own hidden console: neither Ctrl+C nor closing this server's window reaches the run
+        flags = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+        with open(log / "orchestrate.out", "ab") as out, open(log / "orchestrate.err", "ab") as err:
+            cmd = [sys.executable, str(ROOT / "agent" / "tools" / "orchestrate.py"), "run", case_id]
+            if HARNESS == "codex":
+                cmd = [sys.executable, str(ROOT / "agent" / "tools" / "orchestrate_codex.py"), "run", case_id, "--harness", "codex"]
+                cmd += ["--config", HARNESS_CONFIG] if HARNESS_CONFIG else []
+            proc = subprocess.Popen(cmd, cwd=str(ROOT), stdin=subprocess.DEVNULL, stdout=out, stderr=err, creationflags=flags)
+    except BaseException:
+        starting.discard(case_id)
+        raise
     launched[case_id] = proc
 
     def watch():
@@ -501,6 +542,7 @@ def start_run(case_id):
         settle(case_id)
 
     threading.Thread(target=watch, daemon=True).start()
+    return True
 
 
 def log_rows(case_id):
@@ -594,7 +636,7 @@ def blocks_of(case_id, after):
                     cache[path] = Tail(path, orch.qwen_key())
         blocks, fresh, total = [], [], 0
         for path, tail in cache.items():
-            if not path.exists():                       # archived after it was read: its items keep their place, the block goes
+            if not path.exists():                       # deleted by hand after it was read: its items keep their place, the block goes
                 total += len(tail.items)
                 continue
             tail.read()
@@ -766,11 +808,15 @@ async def send_message(case_id, request: Request):
     doc = load(valid_case(case_id))
     if body.get("revision") != doc["revision"]:
         raise failure("revision_conflict", 409)
-    if case_id in turning or run_active(case_id):
+    if not claim(case_id):
         raise failure("run_active", 409)
-    prompt, words, put = client_prompt(case_id, doc, text)
-    orch.case().client_said(case_id, words)
-    turn = turning[case_id] = Turn(case_id, prompt, "front")
+    try:
+        prompt, words, put = client_prompt(case_id, doc, text)
+        orch.case().client_said(case_id, words)
+        turn = turning[case_id] = Turn(case_id, prompt, "front")
+    except BaseException:
+        turning.pop(case_id, None)
+        raise
 
     async def events():
         said, sent, process, closed = "", 0, [], False
@@ -830,14 +876,20 @@ async def send_message(case_id, request: Request):
                 fresh["messages"].append(message("user", text))
                 fresh["messages"].append(message("assistant", reply, activity=merged(process), seconds=round(time.time() - turn.began)))
                 save(fresh)
-            turning.pop(case_id, None)
+            turning[case_id] = HELD                                     # claimed through the preview and its card turn
             closed = True
-            if not start and not run_active(case_id):
-                card, why = await asyncio.to_thread(orch.preview, case_id)
-                if card:
-                    fresh, start = await card_turn(case_id, card)
-            if start:
-                start_run(case_id)
+            handover = False
+            try:
+                if not start and not run_active(case_id):
+                    card, why = await asyncio.to_thread(orch.preview, case_id)
+                    if card:
+                        fresh, start = await card_turn(case_id, card)
+                handover = start
+            finally:
+                if not handover:
+                    turning.pop(case_id, None)
+            if handover:
+                start_run(case_id, held=True)                           # the claim goes to the run in one step
             yield sse(type="done", case=public(fresh))
         finally:
             if not closed:                                                # the client pressed stop or left
@@ -914,9 +966,8 @@ def search_state(case_id):
 @app.post("/api/cases/{case_id}/run")
 def resume_run(case_id):
     valid_case(case_id)
-    if case_id in turning:
+    if not start_run(case_id):                  # a run or a front turn has the case: say so rather than report a start
         raise failure("run_active", 409)
-    start_run(case_id)
     return {"started": True}
 
 

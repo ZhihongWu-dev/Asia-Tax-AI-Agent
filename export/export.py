@@ -12,7 +12,9 @@ is not part of the system's run. Writes:
   treaties.csv / treaties.json   dividend articles of the treaties: reduced rate, holding thresholds, other rate
   mapping.csv                    the concept-to-field mapping used (a draft until the target format is fixed); a name @any
                                  derives yes from any parameter of the slot
-  manifest.json                  date, as-of date, the commit of the tables, row counts and sha256 of every file
+  manifest.json                  date, as-of date, the commit of the tables, row counts and sha256 of every file written
+                                 by this run; a file the previous manifest listed and this run did not write is deleted,
+                                 when the name is a relative path inside --out (anything else in that list is ignored)
 """
 import argparse
 import csv
@@ -28,6 +30,7 @@ HERE = Path(__file__).resolve().parent
 TABLES = {"database": ["param", "decision", "doc", "treaty", "treaty_list", "jurisdiction", "superseded", "scope"],
           "rule": ["rule", "variable", "predicate", "decision"]}
 TREATY_NAMES = ("dividend_rate_reduced", "holding_pct_min", "holding_months_min", "dividend_rate_other")
+WRITTEN = []                                                    # the files of this run, for the manifest
 
 
 def read(path):
@@ -38,6 +41,7 @@ def read(path):
 def write_csv(path, rows, fields=None):
     fields = fields or (list(rows[0]) if rows else [])
     path.parent.mkdir(parents=True, exist_ok=True)
+    WRITTEN.append(path)
     with open(path, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         w.writeheader()
@@ -46,6 +50,7 @@ def write_csv(path, rows, fields=None):
 
 def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
+    WRITTEN.append(path)
     path.write_text(json.dumps(value, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
@@ -99,12 +104,39 @@ def commit_of(*paths):
         return None, None
 
 
+def rel(path, out):
+    return str(path.relative_to(out)).replace("\\", "/")
+
+
+def previous_files(out):
+    """The files the last run's manifest lists: the only files of --out this run may delete. A name counts only when it is a
+    string naming a relative path (no drive, no root, no ..) that resolves inside --out; anything else is skipped."""
+    try:
+        names = json.loads((out / "manifest.json").read_text(encoding="utf-8")).get("files", {})
+    except (OSError, ValueError, AttributeError):
+        return set()
+    if not isinstance(names, (dict, list)):
+        return set()
+    root, inside = out.resolve(), set()
+    for n in names:
+        if not isinstance(n, str) or not n:
+            continue
+        p = Path(n)
+        if p.anchor or ".." in p.parts:                        # on Windows "/x" is not absolute, but it has an anchor
+            continue
+        target = (root / p).resolve()
+        if target != root and target.is_relative_to(root):
+            inside.add(target)
+    return inside
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", default=str(HERE / "out"))
     ap.add_argument("--as-of", default=date.today().isoformat(), help="the date the values are read for (YYYY-MM-DD)")
     a = ap.parse_args()
     out, as_of = Path(a.out), a.as_of
+    before = previous_files(out)
     counts = {}
     for folder, names in TABLES.items():
         for name in names:
@@ -149,7 +181,10 @@ def main():
     write_csv(out / "mapping.csv", mapping)
 
     commit, dirty = commit_of("database", "rule")
-    files = {str(f.relative_to(out)).replace("\\", "/"): hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(out.rglob("*")) if f.is_file() and f.name != "manifest.json"}
+    files = {rel(f, out): hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(set(WRITTEN))}
+    for target in sorted(before - {f.resolve() for f in WRITTEN}):    # left by an earlier run: only what its manifest listed
+        if target.is_file():
+            target.unlink()
     write_json(out / "manifest.json", {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "as_of": as_of, "source": "local tables (database/, rule/), no remote library",
         "tables_commit": commit, "tables_uncommitted_changes": dirty, "mapping_status": "draft until the target format is fixed",

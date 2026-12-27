@@ -44,7 +44,7 @@
 
 ```text
 A 索引层（程序，各材料在各自的时机建）
-   法规库   database/tools/build.py 末尾 → database/index/（index.sqlite + vec.npy）
+   法规库   agent/tools/law_index.py，tax-read 首次用时建 → database/index/（law.sqlite；--dense 时 vec.npy）
    产物     优化器 run 结束后，编排器调用  → cases/<案卷>/intake/products/<run_id>/index/
    案卷     put_document / write_intake 时   → cases/<案卷>/intake/index/
 B 检索服务（MCP，按身份挂载：tax-read-front / -analysis / -review）

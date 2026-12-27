@@ -6,7 +6,7 @@ export class ApiError extends Error {
   }
 }
 export function isRetryable(code: string) {
-  return ["network_error", "service_unavailable", "storage_unavailable", "auth_unavailable"].includes(code);
+  return ["network_error", "network", "service_unavailable", "storage_unavailable", "auth_unavailable"].includes(code);
 }
 export async function request<T>(
   path: string,

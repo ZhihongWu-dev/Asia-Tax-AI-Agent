@@ -777,6 +777,9 @@ def main():
     a = ap.parse_args()
     rs = RuleSet(Path(a.root) if a.root else ROOT, Path(a.db) if a.db else DB)
     facts, answers = parse_kv(a.facts), parse_kv(a.answers)
+    unknown = sorted(k for k in facts if (k.split(".", 1)[1] if k.startswith(("payer.", "payee.")) else k) not in rs.variables)
+    if unknown:                                               # a misspelt fact would otherwise be read as text and match nothing
+        print("warning: not a variable of variable.csv: %s" % ", ".join(unknown), file=sys.stderr)
     assume = [x.strip() for x in a.assume.split(";") if x.strip()]
     if a.slot:
         items = [eval_cell(rs, a.slot, a.date, facts, answers, a.mode, assume=assume)]

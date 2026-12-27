@@ -23,6 +23,17 @@ LINE_REF = re.compile("(?i)" + "|".join(W["line_ref"]))
 LEAKS = [re.escape(w) for w in W["leaks"]]
 SPOKEN = "(?im)^\\*\\*(%s)[^*]{0,12}\\*\\*" % alt(W["spoken"])
 PARTS = W["parts"]
+# names of system parts the front agent never writes to the client (agent/front_agent_spec.md §1, "Wording to the client"):
+# one list for the spec, the prompt and the host's rewrite check (defect 42)
+FRONT_JARGON = re.compile(r"(?i)\b(?:%s)\b" % alt(sorted(W["front_jargon"], key=len, reverse=True)))
+LATIN_WORD = re.compile(r"[A-Za-z0-9][\w'’.,%/\-]*")
+CJK_CHAR = re.compile(r"[一-鿿]")
+
+
+def count(text):
+    """Words of a text: a Latin word counts one, a CJK character half (rounded down). The one counter of the report checks
+    and the host's note limit (defect 42)."""
+    return len(LATIN_WORD.findall(text or "")) + len(CJK_CHAR.findall(text or "")) // 2
 
 
 def line_numbers(text):

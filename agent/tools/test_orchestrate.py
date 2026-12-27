@@ -260,6 +260,22 @@ def main():
 
     env = orch.claude_env("analysis")
     check("env carries the analysis model and the gateway settings", env["ANTHROPIC_MODEL"] == orch.MODELS["analysis"] and env["ENABLE_TOOL_SEARCH"] == "false" and env["LANGSMITH_TRACING"] == "false" and env["CLAUDE_AGENT_NAME"] == "analysis")
+    env = orch.claude_env("review", "review_legal", "CASE-X")
+    check("env carries the node and the case to the hooks and servers (defects 26, 33)", env["TAX_NODE"] == "review_legal" and env["TAX_CASE"] == "CASE-X")
+    check("env sets every key the Codex path copies (SESSION_KEYS, defect 29)", all(k in env for k in orch.SESSION_KEYS))
+
+    import pack                                    # a revised edition carries the last edition's blocks, a full run does not (defect 55)
+    pd = Path(tempfile.mkdtemp(prefix="taxpack-"))
+    try:
+        (pd / "report" / "R2").mkdir(parents=True)
+        last = {"run_id": "R1"}
+        check("pack: no impact.json, no baseline blocks", not pack.carries_baseline(pd, "R2", last))
+        for level, want in (("revise", True), ("full", False), ("none", False)):
+            (pd / "report" / "R2" / "impact.json").write_text(json.dumps({"level": level}), encoding="utf-8")
+            check("pack: impact level %s %s the baseline blocks" % (level, "carries" if want else "does not carry"), pack.carries_baseline(pd, "R2", last) is want)
+        check("pack: no baseline edition, nothing carried", not pack.carries_baseline(pd, "R2", None) and not pack.carries_baseline(pd, "R2", {"run_id": "R2"}))
+    finally:
+        shutil.rmtree(pd, True)
 
     flags = orch.agent_flags("analysis")
     servers = json.loads(Path(flags[flags.index("--mcp-config") + 1]).read_text(encoding="utf-8"))["mcpServers"]

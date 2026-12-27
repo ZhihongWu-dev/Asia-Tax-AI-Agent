@@ -22,11 +22,11 @@ One case, mixing real files and simulated documents, for running the end-to-end 
 
 ## What the rule layer should give
 
-With the facts complete (`facts.json`) the two predicates bo and ppt are still unknown:
+With the facts complete (`facts.json`) three discretion predicates are still unknown: bo, parent_bo (the beneficial-owner safe harbour through the parent) and ppt:
 
 | Cell | Result |
 |---|---|
-| cn\|company\|outbound_wht\|hk | range [5, 10], pending group `(cn-hk.outbound_wht.cap_5, {bo})`; cap_10 equals the statutory 10%, so it is not asked |
+| cn\|company\|outbound_wht\|hk | range [5, 10], pending group `(cn-hk.outbound_wht.cap_5, {DISCRETION:bo, DISCRETION:parent_bo})`; cap_10 equals the statutory 10%, so it is not asked |
 | cn\|company\|anti_abuse\|hk | ppt pending; flipping it moves the floor from 5 to 10, so it is recorded |
 | hk\|company\|inbound\|cn | 0: under FSIE received in Hong Kong but the participation exemption is met (70% ≥ 5%, 82 months ≥ 12, Mainland rate 25% ≥ 15, profits taxed); the economic substance route answers no, the main purpose rule answers no |
 | hk\|company\|final\|* | of no practical effect on this dividend (included at 0); the two-tier rate is pending because the year's assessable profits are unknown |

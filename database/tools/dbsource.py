@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Where the layers above read the library from: the folder database/ or the shared remote, directly (数据库规范.md §4.5).
+"""Where the layers above read the library from: the folder database/ or the shared remote, directly (database_spec.en.md §4.5).
 
 The setting tax_db (environment first, then the .env at the project root) chooses: `supabase` reads the tables from the
 remote's Postgres and superseded.csv from its bucket; anything else, or no setting, leaves the readers on the folder. A --db argument spelled `supabase` chooses the remote for that one process. The collector's tools

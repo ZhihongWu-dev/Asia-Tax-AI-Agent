@@ -3,7 +3,8 @@ retrieval service (tax-read), so they never disagree (agent/case_mcp_spec.md §3
 
 Since 2026-11-12 it is an allowlist: an agent reads what is listed for it (and, where the node is known, for its node: the two
 review lanes differ), and nothing else. A file a new feature adds is unreadable until it is listed here. The node comes from
-the TAX_NODE environment variable, which the Codex server wrapper sets from its --node argument."""
+the TAX_NODE environment variable, which the Codex server wrapper sets from its --node argument and the orchestrator puts into
+the environment of a claude session; TAX_CASE, set by the orchestrator likewise, binds a session to one case."""
 import json
 import os
 import re
@@ -56,13 +57,23 @@ def packs_of(agent, node):
             "review": {"review_intake.md", "review_draft.md", "legal_draft.md"}}.get(agent, set())
 
 
+def other_case(case_id):
+    """Why a session bound to one case (TAX_CASE) may not read `case_id`, or None."""
+    bound = os.environ.get("TAX_CASE", "").strip()
+    return "this session works on case %s only" % bound if bound and case_id != bound else None
+
+
 def denied(agent, rel, cases_root, node=None):
     """Why `agent` may not read cases/<rel> (a path relative to the cases root, '/'-separated), or None when it may."""
     if agent not in AGENTS:
         return None
     parts = [p for p in str(rel).replace("\\", "/").split("/") if p not in ("", ".")]
-    if len(parts) <= 1:
-        return None                                            # the cases root or a case folder: a listing shows only what may be read
+    if not parts:
+        return None                                            # the cases root: a listing shows only what may be read
+    if (why := other_case(parts[0])):
+        return why
+    if len(parts) == 1:
+        return None                                            # a case folder
     case_id, p = parts[0], parts[1:]
     node = node_of(agent, node)
     cur_round, cur_run = current_round(cases_root, case_id)

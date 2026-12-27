@@ -1,0 +1,19 @@
+--- a/database/tools/pull.py
++++ b/database/tools/pull.py
+@@ -252,11 +252,14 @@
+         rv = rm[p]["sha256"] if p in rm else None
+         if lv == rv:
+             continue
+-        if is_generated(p) or lv == bm.get(p) or lv is None or "tools" in take:
++        if is_generated(p) or lv == bm.get(p) or lv is None:
+             if rv is not None:
+                 writes.append(p)
+-        elif rv == bm.get(p) or "tools" in keep:
++        elif rv == bm.get(p) or "tools" in keep:              # changed here only, or kept on purpose
+             tool_kept.append(p)
++        elif "tools" in take:                                  # changed on both sides: --take settles it
++            if rv is not None:
++                writes.append(p)
+         else:
+             tool_conf.append(p)
+     if tool_conf:

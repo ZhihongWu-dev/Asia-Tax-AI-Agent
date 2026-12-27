@@ -15,9 +15,11 @@ python export/export.py [--out export/out] [--as-of YYYY-MM-DD]
 | `summary.csv` | the same, one row per jurisdiction and concept |
 | `treaties.csv` / `.json` | the dividend article of each treaty pair: reduced rate, holding thresholds, other rate, with citations |
 | `mapping.csv` | the mapping used |
-| `manifest.json` | when, for which date, from which commit of the tables (and whether they had uncommitted changes), row counts, sha256 of every file |
+| `manifest.json` | when, for which date, from which commit of the tables (and whether they had uncommitted changes), row counts, sha256 of every file the run wrote |
 
-`export/out/` is generated and not kept in git; run the command when a copy is needed.
+`export/out/` is generated and not kept in git; run the command when a copy is needed. A rerun into the same folder deletes the
+files the previous manifest listed and this run did not write (a jurisdiction or table no longer there), and only names that lie
+inside the folder; other files in the folder are left alone and not listed. `python export/test_export.py` checks this on the local tables.
 
 ## The mapping
 

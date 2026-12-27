@@ -1,0 +1,12 @@
+--- a/database/tools/owner.py
++++ b/database/tools/owner.py
+@@ -58,9 +58,6 @@
+ 
+     def rows(self, table, rows, groups):
+         return [r for r in rows if self.of(table, r) in groups]
+-
+-    def groups(self, table, rows):
+-        return {self.of(table, r) for r in rows} - {""}
+ 
+ 
+ def fingerprint(rows):

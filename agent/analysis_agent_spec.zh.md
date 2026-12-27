@@ -6,7 +6,7 @@
 
 **语言**：AI 写进文件的一切自写文字用英文：代码、注释、工具说明、prompt、底稿、核对单、交接、bug 报告、日志、产物字段。原件、条文、引文和客户原话保持原文，不翻译。给客户看的文字（报告）默认英文，handoff 要求别的语言时照办。核对单结论用英文标记：交接包 `RUNNABLE` / `REVISE`，草稿 `DELIVERABLE` / `REVISE`。
 
-**轮的定义**见前台规范开头：一轮一个 run_id；修订 N.k 不换 run_id；上下文和底稿不跨轮。分析 Agent 第 N 轮不读旧轮的 `report/` 和旧 run 的产物，上一轮与本轮的差别只从 handoff.md 和 diff.json 读（修订版从程序复制过来的自己上一版的块出发，见 §3）。
+**轮的定义**见前台规范开头：一轮一个 run_id；修订 N.k 不换 run_id；上下文和底稿不跨轮。分析 Agent 第 N 轮不读旧轮的 `report/` 和旧 run 的产物（修订版时白名单放行上一交付版的 `briefing.md`、`briefing.sources.json` 和 `briefing.polished.md`，`agent/tools/access.py`），上一轮与本轮的差别只从 handoff.md 和 diff.json 读（修订版从程序复制过来的自己上一版的块出发，见 §3）。
 
 ## 1. 定位
 
@@ -38,7 +38,7 @@
 
 **附录 A 卡片**：框架"Points of Appendix A"里每个 key 一张卡，顺序不限（程序按框架顺序编号，所以各部分说的"附录 A 第 n 项"一致）。`answer` 是报告采用的答案；`provision` 用引用标记写出条文；`for` 和 `against` 是案卷里的事实，每条 `{fact, source}` 带它来自的单据或记录，逐条对照条文（`against` 为空会被报出：案卷里确实没有不利事实时，写一条说明）；`routes` 用于一个有利答案有几条路径可达时，按事实强弱排列，最强的作主论证；`confirm_by` 和 `how`。被否定时多出的税由程序补上（`denied.<key>`）。`notes` 写未决事实和数字未计入的项目。
 
-**模板和程序的事不写进 prompt（2026-11-12）**：模板或程序定下的东西不告诉 Agent，词数上限除外。排版步骤从草稿生成客户副本（`agent/tools/report_form.py`）：顶部标题和日期，首页摘要及其流程图，第 1 部分末尾的集团选择表，第 4 部分之后的变动，第 5 部分标题后的税负表和"各数字依赖什么"表，附录 A 标题后的假设表和末尾的事实缺口，附录 B 由引用标记和出处生成，引用标记印成显示文字，不出现带案卷号或 run_id 的行；之后由 `render_pdf`（仅程序）排版。
+**模板和程序的事不写进 prompt（2026-11-12）**：模板或程序定下的东西不告诉 Agent，词数上限除外。排版步骤从草稿生成客户副本（`agent/tools/report_form.py`）：顶部标题和日期，首页摘要及建议之后的流程图，第 1 部分末尾的集团选择表，第 4 部分之后的变动，第 5 部分标题后的税负表和"各数字依赖什么"表，附录 A 标题后的假设表和末尾的事实缺口，附录 B 由引用标记和出处生成，引用标记印成显示文字，不出现带案卷号或 run_id 的行；之后由 `render_pdf`（仅程序）排版。
 
 **词数上限（2026-11-12；2026-11-25 起只管 Agent 的部分）**：第 1、7 部分和附录 A 各有词数上限，基数加每项额度（附录 A 按假设个数，第 7 部分按骨架步骤数），写在 Agent 读不到的 `agent/tools/report_limits.json`，由框架告知。引用标记、数字标记、引号里的引文、表格和标题不计；一个中日韩字符算半个词。`report_check`（带 part，或 target=draft）在某部分超限时报 "Part N: X words, limit Y. Cut it."。第 7 部分的上限还按骨架步骤分到每一步（2026-11-25：框架里的预算行和 `frame/skeleton.json` 的 `words`，一步完成几个骨架步骤就合计几份），`write_block` 写计划时返回每一步按印出样子计的词数（`words`），超限时点名超出份额的步骤。
 
@@ -53,7 +53,7 @@
 | 1. 策略 | Agent（`strategy`） | 按固定顺序总结：客户要什么，包括方案取决于的集团自身选择（客户没表态的两种都写）；本笔怎么付；以后各笔怎么付、先做什么；值多少（每笔相对基线的节省、一次性成本、几笔回本）；靠什么成立、集团做什么让它更稳。集团选择表由程序加 |
 | 2. 现状 | 程序 | 现在的结构、本笔的税、问题在哪 |
 | 3. 备选结构 | 程序 | 比较的结构及其税、是否重组、一次性成本和回本；被搁置的路线；产物有 `relocation.json` 时，加上迁移付款公司业务的研究，按每 100 税前利润比较，并列出迁出成本（摘要里也有一句） |
-| 4. 最优结构 | 程序 | 方案为什么建在排第一的结构上、靠什么成立、要求集团做什么，以及从现状到推荐结构的变动 |
+| 4. 最优方案（Optimal Plan） | 程序 | 方案为什么建在排第一的结构上、靠什么成立、要求集团做什么，以及从现状到推荐结构的变动 |
 | 5. 税负对比 | 程序 | 税负表和"各数字依赖什么"表 |
 | 6. 适用条件 | 程序 | 方案依赖的减免、条文和条件、期限；判断类条件写"见附录 A 第 n 项" |
 | 7. 实施 | Agent（`plan`） | 带日期的计划：每步的日期或时间窗、谁办、在哪里办、文件、怎么办、为什么排在这里；第一步在付款前把判断点交给能回答的人，并说明税务机关的非正式答复不具约束力；申请减免时说明申报时点的选择及各自后果；保住优惠可用的顺序；方案里本身构成某判断点不利因素的步骤放到窗口之外，或说明它对该点的代价；集团能改变的不利事实变成付款前加固该点的步骤。不预先写判断点被否定后的方案 |
@@ -68,7 +68,7 @@
 
 ## 4. 工具和权限
 
-全部开放：读优化层产物和 `evaluate`，规则层 `judgment_points` / `requirements` / `options` / `what_if` / `trace` / `rule_tool`（reference_params）/ `eval_cell` / `eval_transfer`，库的条文和参数查询，`fx.py`，上网，读 PDF 和图片。案卷的文件、PDF 和图片用宿主的 Read / Glob / Grep 读（Codex 上用 tax-files 服务），只在 `agent/tools/access.py` 白名单允许分析读的范围内；查询和计算走 MCP（`tax-read`、`tax-db`、`tax-rule`、`tax-opt-calc`）；写案卷走 `tax-case` 的本身份工具：`write_block`、`edit_block`、`notes_append`、`bug_append`、`to_collect_append`（见 `case_mcp_spec.md`）。上网用宿主自带的搜索和抓取。它只写自己的块、底稿 `cases/<case_id>/notes/analysis/round-N/` 和 `cases/<case_id>/bugs/analysis.md`。
+全部开放：读优化层产物和 `evaluate`，规则层 `judgment_points` / `requirements` / `options` / `what_if` / `trace` / `rule_tool`（reference_params）/ `eval_cell` / `eval_transfer`，库的条文和参数查询，`fx.py`，上网，读 PDF 和图片。案卷的文件、PDF 和图片用宿主的 Read / Glob / Grep 读（Codex 上用 tax-files 服务），只在 `agent/tools/access.py` 白名单允许分析读的范围内；查询和计算走 MCP（`tax-read`、`tax-rule`、`tax-opt-calc`；库经 `tax-read` 读）；写案卷走 `tax-case` 的本身份工具：`write_block`、`edit_block`、`notes_append`、`bug_append`、`to_collect_append`（见 `case_mcp_spec.md`）。上网用宿主自带的搜索和抓取。它只写自己的块、底稿 `cases/<case_id>/notes/analysis/round-N/` 和 `cases/<case_id>/bugs/analysis.md`。
 
 ## 4a. 底稿（四本笔记）
 

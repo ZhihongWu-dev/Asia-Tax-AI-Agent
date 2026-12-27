@@ -3,7 +3,8 @@
 
   python optimization/tools/test_mcp_server.py [--work <temp products root>]
 
-Runs the example case into a temporary products root, so it takes a minute. No network: fx is only tested for its
+Runs the example case into a temporary products root, so it takes a minute. Without --work the root is a new folder
+taxopt-mcptest-* in the system's temporary folder, removed at the end; a --work folder is emptied first and kept. No network: fx is only tested for its
 `invalid` answer without a date.
 """
 import argparse
@@ -13,6 +14,7 @@ import json
 import re
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -21,7 +23,6 @@ from mcp_server import build_server  # noqa: E402
 import optimize as op  # noqa: E402
 
 PROJECT = HERE.parents[1]
-DEFAULT_WORK = Path(r"C:/Users/L8770/AppData/Local/Temp/claude/c--Coding-Projects-TUM-project-study-self/7d2d869a-7976-44b2-8fc2-389dd64ca44a/scratchpad/optmcp")
 
 
 async def call(server, name, args):
@@ -32,9 +33,9 @@ async def call(server, name, args):
 def main():
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
-    ap.add_argument("--work", default=str(DEFAULT_WORK))
+    ap.add_argument("--work", help="products root to use and keep (default: a temporary folder, removed at the end)")
     a = ap.parse_args()
-    work = Path(a.work)
+    work = Path(a.work) if a.work else Path(tempfile.mkdtemp(prefix="taxopt-mcptest-"))
     if work.exists():
         shutil.rmtree(work)
     (work / "CASE-T" / "intake").mkdir(parents=True)
@@ -119,6 +120,28 @@ def main():
         check("ranking tool after evaluate matches file", r.get("ranking") == after)
         r = await call(reader, "evaluate", {"products": products, "path": "cn:company"})
         check("evaluate with one node -> invalid", r.get("error") == "invalid")
+        # a requested move that is not on the graph's edge: the candidate carries only the moves evaluated (defect 70);
+        # the example's holding is 70%, so holding_pct(50) fails its precondition and holding_pct(100) holds
+        pair = ";".join(c0["path"][:2])
+        r = await call(reader, "evaluate", {"products": products, "path": pair, "moves": ["holding_pct(50)"]})
+        cand = r.get("cand", {})
+        check("evaluate: a move not applied is not in moves, and is named with its reason",
+              cand.get("moves") == [] and cand.get("moves_requested") == ["holding_pct(50)"]
+              and [x["moves"] for x in cand.get("moves_not_applied", [])] == [["holding_pct(50)"]]
+              and "precondition" in cand["moves_not_applied"][0]["reason"], cand)
+        r = await call(reader, "evaluate", {"products": products, "path": pair, "moves": ["holding_pct(100)"]})
+        cand = r.get("cand", {})
+        check("evaluate: a move on the graph's edge is applied", cand.get("moves") == ["holding_pct(100)"] and cand.get("moves_not_applied") == [], cand)
+        # moves in another order than move.csv's find the same edge; a repeated move and an argument outside the domain are named (AU2 R-3)
+        two = next((e["moves"] for e in op.jload(work / products / "graph.json")["edges"]
+                    if [e["tail"], e["head"]] == c0["path"][:2] and len(e["moves"]) >= 2), None)
+        r = await call(reader, "evaluate", {"products": products, "path": pair, "moves": list(reversed(two or []))})
+        cand = r.get("cand", {})
+        check("evaluate: moves given out of move.csv order are applied", two and cand.get("moves") == two and cand.get("moves_not_applied") == [], [two, cand.get("moves"), cand.get("moves_not_applied")])
+        for moves, word in ((["holding_pct(80)"], "domain"), (["holding_pct(100)", "holding_pct(100)"], "more than once")):
+            r = await call(reader, "evaluate", {"products": products, "path": pair, "moves": moves})
+            na = r.get("cand", {}).get("moves_not_applied") or [{}]
+            check("evaluate: %s is not applied, reason names it (%s)" % (moves, word), word in (na[0].get("reason") or ""), na)
         # product_check, fx, forbidden / not_found
         r = await call(reader, "product_check", {"products": products})
         check("product_check passes", r.get("passed") is True, r.get("failures"))
@@ -131,7 +154,11 @@ def main():
         r = await call(front, "diff", {"products": products, "against": products})
         check("diff of a run against itself is empty", r.get("rank_moves") == [] and r.get("interval_changes") == [] and (work / products / "diff.json").exists(), r)
 
-    asyncio.run(go())
+    try:
+        asyncio.run(go())
+    finally:
+        if not a.work:
+            shutil.rmtree(work, ignore_errors=True)
     print("tax-opt checks: %s" % ("PASSED" if not fails else "%d failed" % len(fails)))
     return 1 if fails else 0
 

@@ -73,7 +73,7 @@
 
 ## 4. 工具与权限
 
-与分析 Agent 相同（全部开放）。工具分三路：读案卷的文件、PDF、图片用宿主自带的 Read / Glob / Grep，只能读 `agent/tools/access.py` 白名单按节点给复核列的（2026-11-12：案卷目录以外一律不读；交接包那一路读交接包，草稿那一路和法律论证那一路读本 run 的产物和报告文件、各自的核对单、底稿和预取包，分析的底稿要等自己这一路的核对单写出后才能读）；查询与计算经 MCP——`tax-db`、`tax-rule`、`tax-opt`（优化层的 run 和 diff 只在前台挂的 `tax-opt-front` 里有）；写案卷经本身份的 `tax-case`（见 `case_mcp_spec.zh.md`）。联网用宿主自带的搜索与抓取。隔离靠子 Agent 定义的工具白名单与路径权限规则，不靠自觉。跨服务同名工具提到时带服务名（规则层的 requirements、优化层的 diff）。只写 `review_intake.md`、`review.md`、`review_legal.md`、自己的底稿目录 `cases/<case_id>/notes/review/round-N/` 和 `cases/<case_id>/bugs/review.md`。
+与分析 Agent 相同（全部开放）。工具分三路：读案卷的文件、PDF、图片用宿主自带的 Read / Glob / Grep，只能读 `agent/tools/access.py` 白名单按节点给复核列的（2026-11-12：案卷目录以外一律不读；交接包那一路读交接包（它通常在本轮还没有 run 时运行，这时白名单找不到本轮的产物和报告；run 之后交接包又改了、它再核时（`case_server.status`：`intake`），白名单按 run 而不按路查，会像对报告阶段那一路一样让它读本轮的产物和报告），草稿那一路和法律论证那一路读本 run 的产物和报告文件、各自的核对单、底稿和预取包，分析的底稿要等自己这一路的核对单写出后才能读）；查询与计算经 MCP——`tax-read-review`、`tax-rule`、`tax-opt-calc`（只有 `evaluate` 和 `fx`；优化层的 run 和 diff 只在前台挂的 `tax-opt-front` 里有）；写案卷经本身份的 `tax-case`（见 `case_mcp_spec.zh.md`）。联网用宿主自带的搜索与抓取。隔离靠子 Agent 定义的工具白名单与路径权限规则，不靠自觉。跨服务同名工具提到时带服务名（规则层的 requirements、优化层的 diff）。只写 `review_intake.md`、`review.md`、`review_legal.md`、自己的底稿目录 `cases/<case_id>/notes/review/round-N/` 和 `cases/<case_id>/bugs/review.md`。
 
 ## 4a. 底稿（三本，三段共用）
 
@@ -85,7 +85,7 @@
 | `recalc.md` | 重算底稿：每跳税、每个差额从产物和 `trace` 自己从头算的步骤和中间量，不抄报告的数 | 边算边记 |
 | `checks.md` | 核对标注：核了什么、过没过、为什么过 | 每核一条记一条；核对单是它的筛选结果。存疑不留在这里，进核对单作 `存疑` 条目 |
 
-隔离：出核对单之前不读分析 Agent 的底稿（`notes/analysis/`）和前台的底稿（`notes/front/`）；出完可以读，只用于判断对方是否已自己发现同一问题，不改核对单的结论。
+隔离：出核对单之前不读分析 Agent 的底稿（`notes/analysis/`）；前台的底稿（`notes/front/`）始终不读（白名单不放行）。出完核对单可以读本轮分析的底稿，只用于判断对方是否已自己发现同一问题，不改核对单的结论。
 
 ## 5. 流程
 

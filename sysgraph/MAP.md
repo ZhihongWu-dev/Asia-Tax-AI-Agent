@@ -5,7 +5,7 @@ counted by that build from the working tree. How to ask the graph and how to kee
 (Chinese: `sysgraph/sysgraph_spec.zh.md`). Gates, coverage and the defects the graph shows: `STATUS.md`.
 
 ```
-nodes=5503 edges=25511 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=75e8c8810e71b3be
+nodes=5542 edges=25796 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=855fe0cd2010f704
 ```
 
 ## Blocks and their sources
@@ -19,31 +19,31 @@ extracts counts here too).
 | block | name | folders | file nodes | curated nodes | curated edges |
 |---|---|---|---|---|---|
 | T | graph tools | `sysgraph/` | 65 | 12 | 285 |
-| L | library and export | `database/` `export/` `.cache/` | 60 | 130 | 888 |
-| R | rule, optimization, validation | `rule/` `optimization/` `validation/` | 50 | 124 | 942 |
-| A | agents and orchestration | `agent/` `.claude/` `.codex/` `.mcp.json` `cases/` | 68 | 236 | 1902 |
-| W | web apps and project level | `apps/` `case_end2end/` `case_end2end_jp/` `ui/` `*` | 87 | 158 | 1052 |
+| L | library and export | `database/` `export/` `.cache/` | 61 | 131 | 891 |
+| R | rule, optimization, validation | `rule/` `optimization/` `validation/` | 52 | 126 | 958 |
+| A | agents and orchestration | `agent/` `.claude/` `.codex/` `.mcp.json` `cases/` | 68 | 237 | 1907 |
+| W | web apps and project level | `apps/` `case_end2end/` `case_end2end_jp/` `ui/` `*` | 91 | 159 | 1079 |
 
 ## Node kinds and edge types in use
 
 What each kind and type means: `sysgraph/schema/node_kinds.csv`, `edge_types.csv`, `dims.csv`.
 
-- nodes by kind: agent 3, api 32, block 5, cmd 89, conv 121, dec 6, dir 53, env 37, ext 24, file 330, flow 8, jur 11, lawdec 106, lawdoc 319, mcp 12, mcptool 77, param 991, pat 133, pred 11, repo 1, req 60, rule 453, sec 682, set 6, slot 9, sym 1784, table 46, var 94
+- nodes by kind: agent 3, api 32, block 5, cmd 93, conv 121, dec 6, dir 54, env 38, ext 24, file 337, flow 8, jur 11, lawdec 106, lawdoc 319, mcp 12, mcptool 77, param 991, pat 133, pred 11, repo 1, req 60, rule 453, sec 683, set 6, slot 9, sym 1809, table 46, var 94
 
 Edges by dimension and type:
 
-- D1 structure: contains 5061
-- D2 code: calls 4014, exposes 280, imports 328, invokes 32
-- D3 data: configures 81, generates 117, reads 1085, serves 4, writes 472
-- D4 governance: decides 36, documents 303, governs 411, implements 184, mirrors 364, realised_by 152, refers_to 2439, specifies 580, supersedes 2, translates 17
-- D5 verification: checks 157, expects 21, tests 628
+- D1 structure: contains 5095
+- D2 code: calls 4087, exposes 284, imports 336, invokes 34
+- D3 data: configures 81, generates 118, reads 1093, serves 4, writes 479
+- D4 governance: decides 36, documents 323, governs 415, implements 196, mirrors 359, realised_by 152, refers_to 2543, specifies 580, supersedes 2, translates 17
+- D5 verification: checks 158, expects 21, tests 635
 - D6 runtime: calls_api 57, depends_on 45, flows_to 12, handled_by 41, offers 123, prompted_by 23, runs 21, served_by 22, uses 24
 - D7 law content: cites 1743, in_jur 2198, in_slot 1444, interpreted_by 289, overrides 7, stored_as 656, uses_param 630, uses_pred 213, uses_var 680
-- D8 history: cochanges 515
+- D8 history: cochanges 520
 
 ## Entry points
 
-Commands (`cmd`): 89; by block: A 28, L 18, R 27, T 10, W 6. `query.py brief <file>` names a file's commands.
+Commands (`cmd`): 93; by block: A 28, L 19, R 29, T 10, W 7. `query.py brief <file>` names a file's commands.
 
 HTTP endpoints (`api`) and the code that handles each (32):
 

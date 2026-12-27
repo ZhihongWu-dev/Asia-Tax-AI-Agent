@@ -8,14 +8,14 @@
 
 两件事：跑优化（`run`、`evaluate`）和按候选、分支切片读产物。切片读的理由是上下文——分析 Agent 常驻上下文只装产物的 JSON，按 cand_id / branch_id 取比整文件读省得多；分析和复核读产物优先用这里的切片工具，不用案卷服务整文件读。
 
-`run` 是唯一新建产物的工具，`diff` 是前台重跑后的事，两者只在 `--role front` 的进程里注册；`evaluate` 往已有产物目录新增 `x-` 候选，三个身份都开。
+`run` 是唯一新建产物的工具，`diff` 是前台重跑后的事，两者只在 `--role front` 的进程里注册；`evaluate` 往已有产物目录新增 `x-` 候选，三个身份都开（经 `tax-opt-front` 与 `tax-opt-calc`，§4）。
 
 ## 2. 工具
 
 | 工具 | 参数 → 返回 | 读写 |
 |---|---|---|
-| `run` | case_id, input（facts.json 路径，相对 `cases/` 根）→ 服务生成 run_id（日期 + 输入哈希前 8 位），写 `cases/<case_id>/intake/products/<run_id>/`，目录已存在则 `conflict`；返回 run_id、ranking 前三行、open_items 里 changes_rank 为真的条数 | 新建；只在 `--role front` 注册；只能写在 `--products-root` 之下；run 不联网：汇率来自输入里的 `fx`（内嵌对象，或相对服务工作目录的文件路径），run 只把它抄成 fx.json；前台先用 `fx` 工具取汇率再写进 facts.json |
-| `evaluate` | products, path（`jur:subject;…`）, moves[] → 该路径的 hops / tax / deltas，cand_id `x-<n>` 写进同一产物目录 | 新增；`x-` 候选不进排序（ranking 排除该前缀）、不改已有文件；每次进日志，复核据此知道报告里哪些数来自事后补算 |
+| `run` | case_id, input（`optimization_layer_spec.md` §8 的输入文件路径，相对 `cases/` 根；编排器写成 `<case_id>/intake/run_input.json`）→ 服务生成 run_id（UTC 日期 + 输入文件字节连同 optimize.py、`rule/rule.csv`、`database/param.csv`（在线读库时为远端 param 摘要）的 SHA-256 前 8 位，代码或法律一变 run_id 就变），写 `cases/<case_id>/intake/products/<run_id>/`，目录已存在则 `conflict`；返回 run_id、ranking 前三行、open_items 里 changes_rank 为真的条数 | 新建；只在 `--role front` 注册；只能写在 `--products-root` 之下；run 不联网：汇率来自输入里的 `fx`（内嵌对象，或相对服务工作目录的文件路径），run 只把它抄成 fx.json；前台先用 `fx` 工具取汇率再写进 facts.json |
+| `evaluate` | products, path（`jur:subject;…`）, moves[] → 候选（`moves` 为实际评价的动作，另有 `moves_requested` 与 `moves_not_applied`，见层规范 §4.10）及该路径的 hops / tax / deltas，cand_id `x-<n>` 写进同一产物目录 | 写：带上 `x-` 候选重写该目录的产物（`optimize.py` 的 `evaluate` 调 `products`：paths.json、tax.json、ranking.json、deltas.json 等）；`x-` 候选列进 ranking.json 但不给名次，已排名的行不变；每次进日志，复核据此知道报告里哪些数来自事后补算 |
 | `requirements` | products, cand_id → requirements/<cand_id>.json | 读 |
 | `diff` | products, against → 写 `<products>/diff.json` 并返回 | 写进较新的产物目录；前台重跑后调 |
 | `version` | products? → 不给 products 回本层版本（规则层 + 数据库版本），给了回该产物的 version.json | 读 |
@@ -30,13 +30,13 @@
 | `hops` | products, cand_id → hops/<id>.json；产物里 hops 按分支编号存（`c0.b0.json`），参数接受候选或分支编号，即文件名 | 读 |
 | `penalty` | products, jur → penalty/<jur>.json | 读 |
 | `product_check` | products → check.py `--products` 的结果 | 读 |
-| `validate_input` | input（facts.json 路径）→ 只构造 `Optimizer(inp)` 不跑：合法返回实体、终点、日期摘要，不合法返回 `invalid` 与原因 | 读；案卷服务的 `intake_check` 调它 |
+| `validate_input` | input（输入文件路径）→ 只构造 `Optimizer(inp)` 不跑：合法返回实体、终点、日期摘要，不合法返回 `invalid` 与原因 | 读；案卷服务的 `intake_check` 自己做同样的检查（进程内构造 `Optimizer`，`agent/tools/case_server.py`） |
 
 `products` 一律是相对 `cases/` 根的产物目录路径；服务拒绝根以外的路径。
 
 ## 3. 约定（四个服务一致）
 
-- Python `mcp` 包的 FastMCP，stdio 传输；直接 import 本层函数，不起子进程。
+- Python `mcp` 包的 `MCPServer`（`mcp.server.mcpserver`），stdio 传输；直接 import 本层函数，不起子进程。
 - `--root`（optimization/）、`--rule`、`--db`、`--products-root`（cases/）在服务配置里定死，Agent 不传。
 - `date` 不给默认值（`fx`），缺就报 `invalid`。
 - 每个返回带 `version`（优化层构建号，含它依赖的规则层与数据库版本），供报告的 sources.json 引用。
@@ -46,18 +46,18 @@
 
 ## 4. 身份与权限
 
-| 工具 | `--role front`（进程 `tax-opt-front`） | `--role reader`（进程 `tax-opt`，分析与复核共用） |
+| 工具 | `--role front`（进程 `tax-opt-front`） | `--role reader`（进程 `tax-opt`，不挂给任何 Agent；`tax-opt-calc` 只注册其中的 `evaluate` 与 `fx`） |
 |---|---|---|
 | `run`、`diff` | 注册 | 不注册 |
 | `evaluate` | 注册 | 注册 |
 | 其余读 | 注册 | 注册 |
 
-两个进程写在 `.mcp.json`，前台的子 Agent 白名单挂 `tax-opt-front`，分析和复核挂 `tax-opt`；分析、复核的 deny 里另加 `Bash(*optimize.py run*)` 作第二道保险（案卷规范 §7）。
+进程写在 `.mcp.json`：`tax-opt-front`、`tax-opt`，以及第三个 `tax-opt-calc`——以 `--role reader` 加 `--only evaluate,fx` 启动，只注册这两个工具（`agent/retrieval_spec.md` §5.3：读取工具移到了 `tax-read`）。前台的子 Agent 白名单挂 `tax-opt-front`，分析和复核挂 `tax-opt-calc`；`tax-opt` 不挂给任何 Agent（供人自己的会话和 `agent/tools/mcp_call.py` 使用）。分析和复核没有 Bash，因此不需要 deny 列表（案卷规范 §7）。
 
 ## 5. 实现
 
 - 文件 `optimization/tools/mcp_server.py`；依赖 `mcp` 和本层已有模块（optimize.py 的 `Optimizer`、`diff`；fx.py 的 `fetch`；check.py 的产物检查）。
-- 启动参数：`--root optimization --rule rule --db database --products-root cases --role front|reader`。
+- 启动参数：`--root optimization --rule rule --db database --products-root cases --role front|reader [--only <tool,tool>]`。
 - `.mcp.json` 片段（前台）：
 
 ```json
@@ -75,4 +75,4 @@
 
 ## 7. 不做
 
-不改产物已有文件（`evaluate` 只新增、`diff` 只写 diff.json）；不做汇率以外的联网；不缓存；不把切片结果再加工成报告用的表；不暴露 build / check 以外的内部函数。
+除此之外不改产物文件：`evaluate` 带上 `x-` 候选重写其目录的产物，`diff` 只写 diff.json；不做汇率以外的联网；不缓存；不把切片结果再加工成报告用的表；不暴露 build / check 以外的内部函数。

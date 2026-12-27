@@ -46,7 +46,7 @@ Conclusion: the slowness comes from not finding and from reading too much, not f
 
 ```text
 A Index layer (program; each material at its own moment)
-   law        at the end of database/tools/build.py          → database/index/ (index.sqlite + vec.npy)
+   law        agent/tools/law_index.py, on first use by tax-read → database/index/ (law.sqlite; vec.npy with --dense)
    products   after the optimizer run, called by the orchestrator → cases/<case>/intake/products/<run_id>/index/
    case file  on put_document / write_intake                  → cases/<case>/intake/index/
 B Retrieval service (MCP, mounted per identity: tax-read-front / -analysis / -review)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Construction checks of tax-db (database/数据库MCP规范.md §6). Calls the tools in-process through MCPServer.call_tool.
+"""Construction checks of tax-db (database/database_mcp_spec.en.md §6). Calls the tools in-process through MCPServer.call_tool.
 
   python database/tools/test_mcp_server.py [--root database]
 """

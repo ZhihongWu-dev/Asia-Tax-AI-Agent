@@ -115,8 +115,8 @@ cases/<case_id>/
 |---|---|
 | `round_current` | case_id → 账本当前条目加推出的状态（§2 表）和 `return_to` |
 | `review_status` | case_id, which ∈ {intake, draft, legal_draft} → 对应核对单的总判断、退回去向与写入时间；不存在返回 `none`（`final` / `legal_final` 读 2026-11-06 之前案卷的核对单） |
-| `intake_check` | case_id → 列表：facts.json 能被优化层读入（调 `tax-opt` 的 `validate_input`）；最近一次预跑的 brief.conduct 显示会改变方案的集团选择，在 constraints.json 里有记录（true、false，或客户说不上来时 "unknown"；2026-11-12）；declared_to_payee 为 true 时有 declared_on，日期不晚于 instructed_on，declared_on 也只随它出现（2026-12-18：将来才宣派的记 this_payment_to_payee）；不带 answers，有 instructed_on，past_payments 是顶层列表且每行有 date、payee_share；写了 destinations；payer、payee、entities、destinations 的地区都在规则层范围内（有规则，且六个股息槽位在 `rule/STATUS.md` 里没有覆盖缺口：缺一格优化层就不把它放进搜索）；payer、payee、payment、entities 的事实键都是规则层变量；收款方的上层（parent_jur）在 entities 里；constraints.json 只有 consider、exclude、allow_restructure、payback_max、allowed_subjects 和客户自己的行为条件（receive_at_destination、this_payment_can_wait、declared_to_payee、declared_on、this_payment_to_payee）；answers.json 的键都是谓词；sources 覆盖 facts 每个键且每条有 doc + page + quote，且不引用已移出案卷（`intake/withdrawn/`）的单据；answers 的 yes / no / unknown_asked 都有原话且原话在 dialogue.md 里；confirmed_by_client 为真的有 confirmed_note；推出的状态是否 intake_ok |
-| `report_check` | case_id, run_id, target ∈ {auto, draft, polished}（auto = 有客户版 `briefing.polished.md` 就核客户版）→ 列表：抬头日期等于 instructed_on；past_payments 的可退金额和对不上的数字在报告里（有 readings 时每种口径的基数和可退金额）；brief 的 must_state 里的每个数字在报告里（优化层规范 §4.7a）；客户版正文没有优化层用语、没有超过 55 词的句子；报告头、一到七节、附录 A / B 都在；无系统标识；出处表每条有 where、ref 存在（产物路径可打开；cite_id 用 `tax-db` 的 `clause` 查）；核客户版时额外报：`number_drift`（客户版里草稿没有的数字）、`claims_changed`、`where_unlocated`、口语标签、案号或 run_id 留在成稿里、PDF 过期或正文不在 5 到 10 页之间；`numbers_omitted` 和 `sources_cut` 只列出被删内容，不算问题 |
+| `intake_check` | case_id → 列表：facts.json 能被优化层读入（先按作者能照改的话查形状，再在进程内建 `optimize.Optimizer(facts)`，与 `tax-opt` 的 `validate_input` 同一检验）；最近一次预跑的 brief.conduct 显示会改变方案的集团选择，在 constraints.json 里有记录（true、false，或客户说不上来时 "unknown"；2026-11-12）；declared_to_payee 为 true 时有 declared_on，日期不晚于 instructed_on，declared_on 也只随它出现（2026-12-18：将来才宣派的记 this_payment_to_payee）；不带 answers，有 instructed_on，past_payments 是顶层列表且每行有 date、payee_share；写了 destinations；payer、payee、entities、destinations 的地区都在规则层范围内（有规则，且六个股息槽位在 `rule/STATUS.md` 里没有覆盖缺口：缺一格优化层就不把它放进搜索）；payer、payee、payment、entities 的事实键都是规则层变量；收款方的上层（parent_jur）在 entities 里；constraints.json 只有 consider、exclude、allow_restructure、payback_max、allowed_subjects 和客户自己的行为条件（receive_at_destination、this_payment_can_wait、declared_to_payee、declared_on、this_payment_to_payee）；answers.json 的键都是谓词；sources 覆盖 facts 每个键且每条有 doc + page + quote，且不引用已移出案卷（`intake/withdrawn/`）的单据；answers 的 yes / no / unknown_asked 都有原话且原话在 dialogue.md 里；confirmed_by_client 为真的有 confirmed_note；推出的状态是否 intake_ok |
+| `report_check` | case_id, run_id, target ∈ {auto, draft, polished}（auto = 有客户版 `briefing.polished.md` 就核客户版）→ 列表：抬头日期等于 instructed_on；past_payments 的可退金额和对不上的数字在报告里（有 readings 时每种口径的基数和可退金额）；brief 的 must_state 里的每个数字在报告里（优化层规范 §4.7a）；客户版正文没有优化层用语、没有超过 55 词的句子；报告头、一到七节、附录 A / B 都在；无系统标识；出处表每条有 where、ref 存在（产物路径可打开；cite_id 在 tax-db 的库 `database/tools/mcp_server.Library` 里查，进程内加载）；核客户版时额外报：`number_drift`（客户版里草稿没有的数字）、`claims_changed`、`where_unlocated`、口语标签、案号或 run_id 留在成稿里、PDF 过期或正文不在 5 到 10 页之间；`numbers_omitted` 和 `sources_cut` 只列出被删内容，不算问题 |
 
 自检只报不改，结果是列表，Agent 自己决定怎么办；复核仍按自己的规范逐条核，不以自检通过为准。两个自检是服务里唯一调用另两个服务的地方（import 它们的读函数，不经 MCP）。
 
@@ -134,12 +134,14 @@ cases/<case_id>/
 4. 写 handoff 以外的交接包文件后标 `intake_dirty = true`；`round_set_run` 要求推出的状态为 intake_ok，否则 `conflict`。这是"可跑才能 run"的机器保证。
 5. `write_report` 的 run_id 必须是当前轮登记的；`write_review(draft / legal_draft)` 的 run_id 同。
 
-读的隔离（分析不读旧轮、复核出单前不读分析底稿、谁都不读别人的底稿）由宿主权限规则承担，见 §3。
+读的隔离（分析不读旧轮、复核出单前不读分析底稿、谁都不读别人的底稿）由读白名单 `agent/tools/access.py` 承担（见下面 2026-11-12 的改动；它取代 §3 的读表）。
 
 ## 7. 身份绑定与配置
 
-- `.mcp.json` 是项目级的总表；编排器和前台入口只给每个 Agent 连自己的服务（`make_agents.py` 生成的 `.claude/mcp/<name>.json`，配 `--strict-mcp-config`），隔离靠这份清单和子 Agent 定义的工具白名单：前台挂 `tax-case-front`、`tax-db`、`tax-rule`、`tax-opt-front`；分析挂 `tax-case-analysis`、`tax-db`、`tax-rule`、`tax-opt`；复核挂 `tax-case-review`、`tax-db`、`tax-rule`、`tax-opt`。三者都挂 Read、Glob、Grep，前台、分析、复核另挂 WebSearch、WebFetch；Bash 只给前台（放单据、起 run 之外基本用不到），且分析、复核的 deny 里加 `Bash(*optimize.py run*)` 作第二道保险。
+- `.mcp.json` 是项目级的总表；编排器和前台入口只给每个 Agent 连自己的服务（`make_agents.py` 生成的 `.claude/mcp/<name>.json`，配 `--strict-mcp-config`），隔离靠这份清单和子 Agent 定义的工具白名单：前台挂 `tax-case-front`、`tax-read-front`、`tax-rule`、`tax-opt-front`；分析挂 `tax-case-analysis`、`tax-read-analysis`、`tax-rule`、`tax-opt-calc`；复核挂 `tax-case-review`、`tax-read-review`、`tax-rule`、`tax-opt-calc`（`make_agents.SERVERS`；Codex 路径另加 `tax-files`）。`tax-db` 和 `tax-opt`（优化器的全部读取）不给任何 Agent：它们供人在本项目里自己的 Claude Code 会话和 `agent/tools/mcp_call.py` 用。三者都挂 Read、Glob、Grep，另挂 WebSearch、WebFetch；Bash 只给前台（放单据、起 run 之外基本用不到）；分析和复核没有 Bash，不需要 deny 清单。
 - 跨服务同名工具（`requirements`、`version`、`diff`）宿主会按服务名加前缀，不冲突；Agent 规范提到时写"规则层的 requirements"、"优化层的 diff"。
+
+`.mcp.json` 的节选（文件里还有三个 `tax-read-<身份>` 服务和 `tax-opt-calc`）：
 
 ```json
 {
@@ -159,7 +161,7 @@ cases/<case_id>/
 - 文件 `agent/tools/case_server.py`，依赖只有 `mcp` 和标准库；自检 import `optimization/tools/optimize.py` 与 `database/tools/mcp_server.py` 的读函数。
 - 三个子 Agent 定义由 `agent/tools/make_agents.py` 从三份 Agent 规范的 ```text prompt 块生成到 `.claude/agents/<front|analysis|review>.md`（frontmatter：name、description、tools 白名单、model: inherit；复核的 body 含三段 prompt，由编排器的任务说明指定用哪段）。它同时生成 `.claude/agents.json`，供无头调用的 `--agents` 使用。改了规范就重跑它，不手改生成文件。
 - 钩子在 `.claude/settings.json`：PreToolUse（matcher `Read|Grep|Glob|Edit|Write|MultiEdit|NotebookEdit` → guard_hook.py）和 PostToolUse（matcher 空 → log_hook.py），exec 形式，命令是 `tax` 环境解释器的绝对路径，脚本路径用 `${CLAUDE_PROJECT_DIR}`。
-- 测试（构建的一部分，不是测试批）：`agent/tools/test_case_server.py` 起三个身份对一个临时 case 跑一遍写权限表（每格一个断言）、追加文件的前缀检查、状态推导的六种情形、"可跑才能 run"的 conflict、末句校验的 invalid；`log_hook.py` 用一段伪造的钩子输入测 case_id 与 agent 的推断；`guard_hook.py` 对一棵合成的 case 树跑 21 种读写情形（见构建记录）。
+- 测试（构建的一部分，不是测试批）：`agent/tools/test_case_server.py` 起三个身份对一个临时 case 跑一遍写权限表（每格一个断言）、追加文件的前缀检查、状态推导的六种情形、"可跑才能 run"的 conflict、末句校验的 invalid；`log_hook.py` 用一段伪造的钩子输入测 case_id 与 agent 的推断；`guard_hook.py` 在一棵合成的 case 树上跑：对含被拒文件的目录搜索、在自己底稿目录里搜索、一次允许的读、`TAX_CASE` 下读别的案卷（2026-12-27 起；构建记录里的 21 种情形已不在文件里）。
 
 **构建记录（2026-11-01）**：case_server、log_hook、guard_hook、make_agents、`.mcp.json`、`.claude/settings.json`、三个子 Agent 定义都已建；test_case_server 52 项、守卫 21 项通过；三个身份的 stdio 握手实测通过。状态推导的一处修正：intake_ok 看 `review_intake_written` 严格晚于 `last_intake_write`（微秒级时间戳），复核写入后 intake_dirty 清零。
 

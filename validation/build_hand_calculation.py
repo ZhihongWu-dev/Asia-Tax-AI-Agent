@@ -5,7 +5,8 @@
 
 Every client fact and every legal value is an input cell (blue) with its source and, for the law, the verbatim text;
 every step is an Excel formula, so changing a fact or a rate recomputes the sheet. The program's figures are read from
-validation/program_results.json (where they came from is recorded there); the hand calculation never reads them.
+validation/program_results.json (where they came from is recorded there; written by validation/program_results.py); the
+hand calculation never reads them.
 The workbook needs a recalculation after it is written (Excel does it on opening; LibreOffice headless for checks)."""
 import json
 import math
@@ -294,7 +295,7 @@ def cn_reloc(wb):
     s.row("C2", "Enterprise income tax on it", "={C1}*{L1}", "CNY")
     s.row("C3", "Residual assets for the shareholder", "=({F3}-{F5}-{C2}-{F6})*{F9}", "CNY", basis="Value less costs, the liquidation tax and the debts")
     s.row("C4", "Dividend part", "=MIN({C3},{F9}*({F7}+{C1}-{C2}))", "CNY", "amt",
-          "L4: accumulated profits read as including the liquidation income after its tax (the library's decision D-cn-11 reads it the same way)")
+          "L4: accumulated profits read as including the liquidation income after its tax (the rule layer's decision D-cn-11 in rule/decision.csv reads it the same way)")
     s.row("C5", "Individual income tax on the dividend part", "={C4}*{L6}", "CNY")
     s.row("C6", "Gain part", "=MAX(0,{C3}-{C4}-{F8})", "CNY", basis="L5")
     s.row("C7", "Individual income tax on the gain part", "={C6}*{L6}", "CNY")

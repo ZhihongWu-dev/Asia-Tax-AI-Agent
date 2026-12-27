@@ -31,7 +31,7 @@ os.environ["LANGSMITH_TRACING"] = "false"              # set before langgraph is
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
-from case_server import Case, closing_answers, draft_files  # noqa: E402
+from case_server import CONDUCT, CONSTRAINT_KEYS, Case, closing_answers, draft_files  # noqa: E402
 import impact as impact_mod  # noqa: E402
 import report_form  # noqa: E402
 import sections as sections_mod  # noqa: E402
@@ -152,11 +152,18 @@ def claude_bin():
     return str(installed[-1])
 
 
-def claude_env(agent):
+SESSION_KEYS = ("ANTHROPIC_BASE_URL", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_MODEL", "ANTHROPIC_SMALL_FAST_MODEL",
+                "ENABLE_TOOL_SEARCH", "CLAUDE_AGENT_NAME", "MCP_SERVER_CONNECTION_BATCH_SIZE", "TAX_NODE", "TAX_CASE")
+# the keys claude_env sets for one session; the Codex path copies exactly these (orchestrate_codex.install, defect 29)
+
+
+def claude_env(agent, node="", case_id=""):
+    """The process environment of one claude session. TAX_NODE and TAX_CASE reach its hooks and MCP servers, so the read
+    allowlist (access.py) knows the review lane and the one case the session works on, as on the Codex path (defects 26, 33)."""
     env = dict(os.environ)
     env.update({"ANTHROPIC_BASE_URL": BASE_URL, "ANTHROPIC_AUTH_TOKEN": qwen_key(), "ANTHROPIC_MODEL": MODELS[agent],
                 "ANTHROPIC_SMALL_FAST_MODEL": FAST_MODEL, "ENABLE_TOOL_SEARCH": "false", "CLAUDE_AGENT_NAME": agent,
-                "MCP_SERVER_CONNECTION_BATCH_SIZE": "8", "LANGSMITH_TRACING": "false"})
+                "MCP_SERVER_CONNECTION_BATCH_SIZE": "8", "LANGSMITH_TRACING": "false", "TAX_NODE": node, "TAX_CASE": case_id})
     env.pop("ANTHROPIC_API_KEY", None)
     return env
 
@@ -280,7 +287,7 @@ def call_agent(agent, task, case_id, label):
         out, err = stem.with_suffix(".jsonl"), stem.with_suffix(".err")
         cmd = ([claude_bin(), "-p", prompt] + extra + agent_flags(agent) + STREAM_FLAGS +
                ["--max-turns", str(MAX_TURNS[agent]), "--allowedTools", ",".join(TOOLS[agent])])
-        code, timed_out = run_process(cmd, claude_env(agent), out, err, NODE_TIMEOUT)
+        code, timed_out = run_process(cmd, claude_env(agent, label, case_id), out, err, NODE_TIMEOUT)
         scrub(out)
         scrub(err)
         payload = parse_output(out.read_text(encoding="utf-8", errors="replace"))
@@ -508,11 +515,6 @@ def earlier_runs(case_id):
     return [r["run_id"] for r in ledger["rounds"] if r.get("run_id") and r["round"] != ledger["current"]]
 
 
-CONSTRAINT_KEYS = ("exclude", "consider", "allow_restructure", "payback_max", "allowed_subjects",
-                   "receive_at_destination", "this_payment_can_wait", "declared_to_payee",     # the client's own conduct (2026-11-12)
-                   "this_payment_to_payee", "declared_on")                                        # 2026-12-18
-
-
 def fx_table(case_id, facts):
     """The exchange rates of the payment day (optimization/tools/fx.py), so that a one-off cost or an amount in another
     currency can be converted. Fetched once per case, currency and day and kept in intake/fx.json; None when nothing could
@@ -556,7 +558,7 @@ def run_input(case_id):
     own = facts.get("constraints") if isinstance(facts.get("constraints"), dict) else {}
     merged = {k: v for k, v in cons.items() if k in CONSTRAINT_KEYS} | own        # the client's constraints reach the optimizer
     merged = {k: v for k, v in merged.items() if v is not None}    # null = not stated: the optimizer's default applies (2026-11-12, exclude: null broke the run)
-    merged = {k: v for k, v in merged.items() if k not in CONSTRAINT_KEYS[5:9] or isinstance(v, bool)}   # "unknown" = asked, not stated
+    merged = {k: v for k, v in merged.items() if k not in CONDUCT or isinstance(v, bool)}   # "unknown" = asked, not stated
     if merged:
         facts["constraints"] = merged
     if not facts.get("fx"):
@@ -1039,7 +1041,7 @@ def main():
         return 0
     if a.command == "front":
         cmd = [claude_bin()] + agent_flags("front") + (["Work on case %s." % a.case_id] if a.case_id else [])
-        return subprocess.call(cmd, cwd=str(PROJECT), env=claude_env("front"))
+        return subprocess.call(cmd, cwd=str(PROJECT), env=claude_env("front", "front", a.case_id))
     if not a.case_id:
         ap.error("%s needs a case_id" % a.command)
     if a.command == "clear":

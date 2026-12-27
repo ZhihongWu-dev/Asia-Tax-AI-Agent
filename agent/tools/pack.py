@@ -49,6 +49,16 @@ def loads(card):
         return {}
 
 
+def carries_baseline(cd, run, last):
+    """Whether this run's panel starts from the last edition's agent blocks: only a revised edition (impact level revise).
+    A full run starts with no blocks. After a REWRITE: full fallback (orchestrate.py) the blocks copied for the revision stay
+    in the folder; the analysis is sent back to write the briefing in full, and write_block replaces each block it writes
+    (panel.write_block). Nothing forces it to rewrite all three (defect 55)."""
+    ip = cd / "report" / run / "impact.json"
+    level = json.loads(ip.read_text(encoding="utf-8")).get("level") if ip.exists() else None
+    return level == "revise" and bool(last and last.get("run_id")) and last["run_id"] != run
+
+
 def build(reader, case_id, node):
     """Write the pack of `node` for the current run of `case_id`; returns (path, [ids])."""
     rnd, run = reader.current(case_id)
@@ -100,7 +110,7 @@ def build(reader, case_id, node):
                 last = impact.baseline(case_id)
                 secm.build_frame(case_id, run, (last or {}).get("run_id"))
                 import panel                                 # 2026-11-25: the program's parts show in the panel before the agent writes
-                if last and last.get("run_id") and last["run_id"] != run:
+                if carries_baseline(cd, run, last):
                     panel.copy_baseline(case_id, run, last["run_id"])
                 panel.build(case_id, run)
                 frame = (cd / "report" / run / "frame" / "frame.md").read_text(encoding="utf-8")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Construction checks of tax-case (agent/case_mcp_spec.md §7): four identities against one temporary case.
+"""Construction checks of tax-case (agent/case_mcp_spec.md §7): three identities against one temporary case, and the guard hook.
 
   python agent/tools/test_case_server.py [--root <temp cases root>]
 """
@@ -309,7 +309,7 @@ def main():
     check("log_hook never fails", p.returncode == 0)
 
     # the checks read an English report as well as a Chinese one
-    english = ("# Advice\n\n## 1. Strategy\n**In a sentence:** go direct.\n\n## 2. Current State\nx\n\n## 3. Alternatives\nx\n\n## 4. Optimal\nx\n\n"
+    english = ("# Advice\n\n## 1. Strategy\n**In a sentence:** go direct.\n\n## 2. Current State\nx\n\n## 3. Alternatives\nx\n\n## 4. Optimal Plan\nx\n\n"
                "## 5. Tax Comparison\nx\n\n## 6. Requirements\nx\n\n## 7. Implementation\nThe treaty text is not on file.\n\n## Appendix A Points to confirm\n\n## Appendix B Sources\n")
     C2 = "CASE-EN"
 
@@ -398,6 +398,34 @@ def main():
     cp = doc_parse.cache_path(docs / "resolution.docx", docs / "parsed")
     cp.write_text(json.dumps({"parser": "2", "status": "unreadable", "pages": []}), encoding="utf-8")
     check("an old result for a Word file is parsed again", doc_parse.cached(docs / "resolution.docx", docs / "parsed") is None)
+
+    # the guard hook (Claude Code path): a folder search is refused when the folder holds a file the allowlist refuses (defect 54),
+    # and a session bound to a case by TAX_CASE reads no other case (defects 26, 33)
+    G = "CASE-G"
+    for rel in ("notes/front/round-1/reading.md", "notes/analysis/round-1/law.md", "intake/facts.json"):
+        (root / G / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / G / rel).write_text("x\n", encoding="utf-8")
+    (root / G / "rounds.json").write_text(json.dumps({"current": 1, "rounds": [{"round": 1}]}), encoding="utf-8")
+
+    def guard(tool, path, env=None):
+        hook = {"agent_type": "front", "cwd": str(root.parent), "tool_name": tool, "tool_input": {"path": path, "file_path": path}}
+        p = subprocess.run([PY, str(HERE / "guard_hook.py")], input=json.dumps(hook), capture_output=True, text=True, encoding="utf-8",
+                           env={**os.environ, **(env or {})})
+        return json.loads(p.stdout)["hookSpecificOutput"]["permissionDecisionReason"] if p.stdout.strip() else None
+
+    why = guard("Grep", "cases/%s/notes" % G)
+    check("guard: a search over a folder holding another agent's notebook is refused", why and "notes/analysis" in why, why)
+    check("guard: a search inside the agent's own notebook folder passes", guard("Grep", "cases/%s/notes/front/round-1" % G) is None)
+    check("guard: a Read of an allowed file passes", guard("Read", "cases/%s/intake/facts.json" % G, {"TAX_CASE": G}) is None)
+    why = guard("Read", "cases/CASE-OTHER/intake/facts.json", {"TAX_CASE": G})
+    check("guard: a session bound to one case reads no other case", why and "works on case %s" % G in why, why)
+    import access  # noqa: E402
+    os.environ["TAX_CASE"] = G
+    try:
+        bound = access.denied("review", "CASE-OTHER", root)
+    finally:
+        os.environ.pop("TAX_CASE", None)
+    check("access: TAX_CASE binds the allowlist to one case", bound and G in bound and access.denied("review", "CASE-OTHER", root) is None, bound)
 
     print("tax-case checks: %s  (root %s)" % ("PASSED" if not fails else "%d failed" % len(fails), root))
     return 1 if fails else 0

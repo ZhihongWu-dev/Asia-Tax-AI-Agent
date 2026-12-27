@@ -66,9 +66,7 @@ def counted_words(text):
     t = BLOCK.sub(" ", CITE.sub(" ", re.sub(r"\{\{fig:[^{}]+\}\}", " ", t)))
     t = QUOTE.sub(" ", t)
     prose = " ".join(l for l in t.splitlines() if not l.lstrip().startswith(("|", "#")))
-    latin = len(re.findall(r"[A-Za-z0-9][\w'’.,%/\-]*", prose))
-    cjk = len(re.findall(r"[一-鿿]", prose))
-    return latin + cjk // 2
+    return W.count(prose)
 
 
 def limits():

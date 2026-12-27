@@ -1,0 +1,146 @@
+--- a/database/tools/build.py
++++ b/database/tools/build.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python
+-"""Build of the minimal library (database/数据库规范.md): raw files -> text -> clauses, checks, sqlite, STATUS.md.
++"""Build of the minimal library (database/database_spec.en.md): raw files -> text -> clauses, checks, sqlite, STATUS.md.
+ 
+ Conda env "tax" (Python 3.11); packages in database/requirements.txt.   python database/tools/build.py [--root DIR]
+ 
+@@ -9,7 +9,7 @@
+   text/<doc_id>.txt, files.csv, clause.csv, database.sqlite, STATUS.md
+ Exit code 0 when the checks find no error, 1 otherwise; gaps are reported, not counted as errors.
+ --jur <code> checks one jurisdiction on its own rows and writes nothing: PASSED (exit 0) on zero errors and zero gaps
+-(数据库规范.md §5).
++(database_spec.en.md §5).
+ 
+ doc / rtf / xls / ppt are converted with LibreOffice (headless) in a temporary folder.
+ """
+@@ -68,7 +68,7 @@
+ CATEGORIES = ("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "page_treaties", "page_rates", "page_deadlines")   # §2
+ COVERED_CATEGORIES = tuple(c for c in CATEGORIES if c != "11")   # 11 = interpretive sources: optional, never a parameter source
+ LEGAL_CATEGORIES = ("1", "2", "3", "4", "9")       # an absence record of these must cite the clause that sets the scope of the tax
+-UNITS = ("%", "days", "months", "years", "count", "bool", "text")   # plus the currency codes of jurisdiction.csv (数据库规范.md §4.4)
++UNITS = ("%", "days", "months", "years", "count", "bool", "text")   # plus the currency codes of jurisdiction.csv (database_spec.en.md §4.4)
+ NUMERIC_UNITS = ("%", "days", "months", "years", "count")
+ # 2026-11-20 (§3): what a treaty document of a pair is, the state of a pair, a treaty list's entries, the planning list
+ TREATY_PARTS = ("original", "protocol", "notes", "minutes", "mli_synth", "consolidated", "ca_agreement", "record", "summary")
+@@ -1730,7 +1730,7 @@
+              "text": text}], "whole"
+ 
+ 
+-# ---------------------------------------------------------------- checks (数据库规范.md §5)
++# ---------------------------------------------------------------- checks (database_spec.en.md §5)
+ def split_list(s):
+     return [x.strip() for x in re.split(r"[;,\s]+", s or "") if x.strip()]
+ 
+--- a/database/tools/clause_diff.py
++++ b/database/tools/clause_diff.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python
+-"""Check what a change to the tools did to the clauses (数据库规范.md §4.9).
++"""Check what a change to the tools did to the clauses (database_spec.en.md §4.9).
+ 
+   python database/tools/clause_diff.py --save     # before the change: keep the current clause ids and texts
+   python database/tools/build.py                  # after the change: rebuild
+--- a/database/tools/fetch.py
++++ b/database/tools/fetch.py
+@@ -9,7 +9,7 @@
+   law.go.kr: write OC=<OC> in --url; the id comes from LAW_GO_KR_OC (environment or .env) and doc.csv keeps <OC>.
+   add --root DIR to work on another library folder (tests).
+ 
+-One call = 1 attempt + 2 retries. The file goes to raw/<jur>/<id>.<ext>; the row (数据库规范.md §3, doc) goes to doc.csv,
++One call = 1 attempt + 2 retries. The file goes to raw/<jur>/<id>.<ext>; the row (database_spec.en.md §3, doc) goes to doc.csv,
+ with the retrieval facts in note. An id already in doc.csv is skipped; --force replaces its row and file.
+ Exit code 0 on success, 2 on failure.
+ """
+@@ -179,7 +179,7 @@
+             except RuntimeError as e:
+                 if attempt == tries:
+                     raise RuntimeError("part %d of %d of the page (SeriesId %s): %s after %d tries; HTTP 202 is the site's "
+-                                       "AWS WAF challenge: retry later, or download in a browser (数据库规范.md 4.7)"
++                                       "AWS WAF challenge: retry later, or download in a browser (database_spec.en.md 4.7)"
+                                        % (k + 1, len(ids), sid.decode(), e, tries))
+                 print("part %d/%d: %s, waiting %d s" % (k + 1, len(ids), e, cooldown), file=sys.stderr, flush=True)
+                 time.sleep(cooldown)
+@@ -371,7 +371,7 @@
+             oc = secret("LAW_GO_KR_OC")
+             if not oc:
+                 print(json.dumps({"failed": args.id, "reason": "the url needs the OC id of law.go.kr: set LAW_GO_KR_OC in the "
+-                                  "environment or in .env (数据库规范.md 4.7)"}, ensure_ascii=False))
++                                  "environment or in .env (database_spec.en.md 4.7)"}, ensure_ascii=False))
+                 return 2
+             url = url.replace("<OC>", oc)
+         content, ctype, final_url = get(url, args.insecure, args.min_bytes)
+--- a/database/tools/ocr.py
++++ b/database/tools/ocr.py
+@@ -1,4 +1,4 @@
+-"""OCR for originals without a text layer (数据库规范.md §4.1 step 9): Qwen3-VL through agent/tools/doc_parse.py, one pass per
++"""OCR for originals without a text layer (database_spec.en.md §4.1 step 9): Qwen3-VL through agent/tools/doc_parse.py, one pass per
+ page, greedy decoding, so the same page gives the same text. No Baidu components.
+ 
+   python database/tools/ocr.py <doc_id> [<doc_id> ...]
+--- a/database/tools/recite.py
++++ b/database/tools/recite.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python
+-"""Repoint citations by their quotes after the slicing changed or a merge (数据库规范.md §4.3, §4.5). Needs a built
++"""Repoint citations by their quotes after the slicing changed or a merge (database_spec.en.md §4.3, §4.5). Needs a built
+ clause.csv. Values, units, dates and the wording of the law are never touched.
+ 
+   python database/tools/recite.py --jur ae,id [--ids] [--report <csv>] [--dry-run]
+--- a/database/viewer/server.py
++++ b/database/viewer/server.py
+@@ -6,7 +6,7 @@
+   python database/viewer/server.py [--port 8770]      then open http://127.0.0.1:8770
+ 
+ Edges: one per treaty.csv row (a treaty, or a recorded "no treaty"); one-way edges for list parameters of one
+-jurisdiction that name another by its code, such as cn.cfc.cfc_whitelist_jp (数据库规范.md §4.4).
++jurisdiction that name another by its code, such as cn.cfc.cfc_whitelist_jp (database_spec.en.md §4.4).
+ """
+ import argparse
+ import csv
+--- a/database/database_spec.en.md
++++ b/database/database_spec.en.md
+@@ -477,7 +477,7 @@
+ 
+ ### 4.10 MCP server `tax-db`
+ 
+-See `database/数据库MCP规范.md` (English copy `database/database_mcp_spec.en.md`; 2026-11-01, minimal set, read-only; maintained by the collectors under 4.9).
++See `database/database_mcp_spec.en.md` (Chinese translation `database/数据库MCP规范.md`; 2026-11-01, minimal set, read-only; maintained by the collectors under 4.9).
+ 
+ ## 5. Acceptance (by collectors, per jurisdiction)
+ 
+@@ -604,8 +604,8 @@
+ - build.py: income in `TABLES` for param and decision; new constants `INCOMES` and the switch-on list; deduction and pe in `SLOTS`; 12, 13, 14 in `CATEGORIES`; checks on the values of income, on income agreeing with the start of the name and on valid slot and income combinations; `coverage_slots` counts the cells of 6.5; an "extension cells" table in STATUS.md.
+ - upload.py: the tables are created from `TABLES`, so the new columns come along; before uploading, the remote meta is read (§4.5).
+ - fetch.py: `--category` accepts 12, 13, 14.
+-- MCP server `tax-db`: an income filter on param, params_for and absent; `数据库MCP规范.md` and its English copy change with it.
+-- Task sheet (`采集任务单.md` and its English copy): example rows for the new slots and categories.
++- MCP server `tax-db`: an income filter on param, params_for and absent; `database_mcp_spec.en.md` and its Chinese translation change with it.
++- Task sheet (`collection_task_sheet.en.md` and its Chinese translation): example rows for the new slots and categories.
+ - The rule and optimization layers are outside this specification; when they start using the new income types, they widen under their own specifications.
+ 
+ ### 6.8 Order of work
+--- a/database/数据库规范.md
++++ b/database/数据库规范.md
+@@ -476,7 +476,7 @@
+ 
+ ### 4.10 MCP 服务 `tax-db`
+ 
+-见 `database/数据库MCP规范.md`（2026-11-01，最小集，只读；采集方按 4.9 维护）。
++见 `database/database_mcp_spec.en.md`（中文译本 `database/数据库MCP规范.md`；2026-11-01，最小集，只读；采集方按 4.9 维护）。
+ 
+ ## 5. 验收（采集方，按地区）
+ 
+@@ -603,8 +603,8 @@
+ - build.py：`TABLES` 的 param、decision 加 income；新增常量 `INCOMES` 和开启清单；`SLOTS` 加 deduction、pe；`CATEGORIES` 加 12、13、14；检查 income 的取值、income 与 name 开头是否一致、槽位与所得类型的组合是否合法；`coverage_slots` 按 6.5 数格子；STATUS.md 加"扩张格子"表。
+ - upload.py：建表随 `TABLES` 自动带上新列；上传前读远端 meta（第 4.5 节）。
+ - fetch.py：`--category` 接受 12、13、14。
+-- MCP 服务 `tax-db`：param、params_for、absent 加 income 过滤，`数据库MCP规范.md` 及英文副本同步改。
+-- 任务单（`采集任务单.md` 及英文副本）：补新槽位、新类别的示例行。
++- MCP 服务 `tax-db`：param、params_for、absent 加 income 过滤，`database_mcp_spec.en.md` 及中文译本同步改。
++- 任务单（`collection_task_sheet.en.md` 及中文译本）：补新槽位、新类别的示例行。
+ - 规则层和优化层不归本规范管；它们开始用新的所得类型时，按各自的规范另行扩展。
+ 
+ ### 6.8 工作顺序
