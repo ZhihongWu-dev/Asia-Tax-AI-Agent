@@ -1,12 +1,12 @@
 # Block R: `rule/`, `optimization/`, `validation/`
-Builder R, round 2, after the audit fixes (2026-12-25, HEAD `6231c76`). This folder holds 51 file roles, 124 nodes, 945 edges and 16
+Builder R, maintenance of 2026-12-27 (unused parts removed, uncommitted). This folder holds 50 file roles, 124 nodes, 940 edges and 12
 dismissals (rows of its JSONL files). `python sysgraph/tools/build.py --check --block R --candidates --stale` then: every column 0.
 
 ## What it is
 - **`rule/`** is the law as data, read-only for every caller. Five authored tables: `rule.csv` 453 rows, `variable.csv` 94, `predicate.csv` 11,
   `decision.csv` 205, `rule_test.csv` 1368 (`csv.DictReader`). `tools/common.py`: the vocabulary and `Library` (six library tables, from the folder
   or the remote through `database/tools/dbsource.py`); `eval.py` the evaluator (`RuleSet`, `eval_cell`, `eval_flow`, `eval_transfer`); `query.py`,
-  `rule_tool.py`, `trace.py` the other read-only functions; `build.py` checks, runs the golden tests, generates `rule.sqlite`, `STATUS.md`.
+  `rule_tool.py`, `trace.py` the other read-only functions; `build.py` checks, runs the golden tests, generates `STATUS.md`.
 - **`optimization/`**: `tools/optimize.py` (`Optimizer`) enumerates structures and evaluates every hop through `rule/tools/eval.py`; `relocate.py`
   is the relocation study that `Optimizer.run` calls; `fx.py` fetches exchange rates (five `ext` nodes); `check.py` checks a products directory and
   runs `optimization_test.csv` (12 rows) and `counterfactual_test.csv` (33); no spec or test covers `savings_map.py` and `lever_audit.py`.
@@ -19,8 +19,8 @@ dismissals (rows of its JSONL files). `python sysgraph/tools/build.py --check --
 
 ## Stores
 - Authored: the five rule tables, `move.csv` (6 rows), the two test tables, 13 example files, `rule/library_gaps.md` (a memo to L). Generated
-  and in git: `rule/rule.sqlite` and `rule/STATUS.md` (by `rule/tools/build.py`), `validation/hand_calculation.xlsx`. `rule/STATUS.md` is read
-  by block A's `agent/tools/case_server.py::rule_jurisdictions`; no code reads `rule.sqlite` (`git grep` over the tracked files, 2026-12-25).
+  and in git: `rule/STATUS.md` (by `rule/tools/build.py`), `validation/hand_calculation.xlsx`. `rule/STATUS.md` is read by block A's
+  `agent/tools/case_server.py::rule_jurisdictions`. `rule.sqlite`, which no code read, was dropped on 2026-12-27 (`cleanup/REGISTER.md`).
 - Runtime: 32 `pat` nodes, 31 by `optimize.py`: `pat:cases/<case>/intake/products/<run>/`, its 19 files, five families `<folder>/<id>.json`,
   `relocation.json`, `diff.json`, sub-runs `conduct/<name>/`, `relocation/<id>/`; the same layout at `optimization/products/test-<id>/` and
   `…/<case>/`, plus `optimization/products/<case>/fx.json` by `fx.py` (S119). A pattern names a place (S120): case patterns for case runs (MCP
@@ -28,9 +28,9 @@ dismissals (rows of its JSONL files). `python sysgraph/tools/build.py --check --
   file nodes there (the folder edge's note names the files). A CSV is its `file:` node (S27), with `table:` and `tests` (S3: 426 rules) under it.
 
 ## Where the data edges sit, and the charter's paths on this turf (charter §7; rulings S52, S55, S78 to S82)
-- 223 `reads`, 122 `writes`. Own access: 100, 38. Loaded content: 79 `reads` of rows taken by attribute of a `Library`, `RuleSet` or `Optimizer`
-  (24 also call or build it); `Optimizer.moves`, `fx`, `favourable` serve 2 or 3 of 91 methods: no class edge (S99). Class: 23 (constructor loads),
-  6 on the remote; 12 at `cmd`/file nodes; 3 build a reader's path. `writes`: 4 build a folder's path; clause 3: 77 with `through`, 2 on `--out`; 1 cmd.
+- 222 `reads`, 120 `writes`. Own access: 99, 37. Loaded content: 79 `reads` of rows taken by attribute of a `Library`, `RuleSet` or `Optimizer`
+  (24 also call or build it); `Optimizer.moves`, `fx`, `favourable` serve 2 or 3 of 89 methods: no class edge (S99). Class: 23 (constructor loads),
+  6 on the remote; 12 at `cmd`/file nodes; 3 build a reader's path. `writes`: 4 build a folder's path; clause 3: 76 with `through`, 2 on `--out`; 1 cmd.
 - Path 4, folder mode: `database/param.csv` → `Context.eval` (loaded content) → `eval_cell` → `eval_flow` → `Optimizer.eval_hop` → `candidate_hops`
   → `Optimizer.products` → a product file. Ask `--carry`: returned rows reach the caller, `calls` flows only downwards.
 - Paths 4 and 7, remote mode: `ext:supabase` → `Library`, `RuleSet`, `RuleTool`, `Tracer`, `Query`, `Optimizer` (class edges with the attribute
@@ -38,7 +38,7 @@ dismissals (rows of its JSONL files). `python sysgraph/tools/build.py --check --
   `write_status`; `savings_map.py::standard_input`) are reached only round the folder's tables.
 - Path 2: `…/intake/facts.json` → `orchestrate.run_input` (A) → `…/intake/run_input.json` → `State.run` → a product file: 2 steps with `--carry`
   (it hands the input down, S79); `--flow` through `Optimizer.run` → `Optimizer.products`; `optimize.py run` is not on it. Rule tables →
-  `rule/tools/build.py::main` → `rule.sqlite`, `STATUS.md`: either flag. 56 edges carry `dynamic=yes` (one `imports`, 55 `calls`).
+  `rule/tools/build.py::main` → `STATUS.md`: either flag. 56 edges carry `dynamic=yes` (one `imports`, 55 `calls`).
 - On the case products folder as a whole (S78, S84): the `generates`, `State.run` (names it), `Optimizer.run` (clears, fills it); both `evaluate`
   rewrite files of an existing one (edges there: 16, 13). `build_graph`, `path_weight`, `exposure` fill `Optimizer.hops_store`: no `writes`, `calls`.
 
@@ -56,5 +56,5 @@ dismissals (rows of its JSONL files). `python sysgraph/tools/build.py --check --
   `--work` root of `optimization/tools/test_mcp_server.py` (by default a temporary folder outside the checkout, lines 24, 35).
 - Governing no single thing, so no section edge: `rule_layer_spec` §0 (the layer as a whole), §1 and §8 (overview and index of §2 to §10), §9
   (simplified examples, not copies of `rule.csv`); `optimization_layer_spec` §4.9 (size estimates). The MCP specs' §1, §3, §7 (rule §4) specify the server.
-- 16 dismissals: 3 candidates the MCP tests give to be refused, 9 product reads where no file node is (3 `check.py`, 6 MCP-test work root), 4 dead
-  methods. Not opened: `rule.sqlite`, the workbook, `cases/`. Unverified: the origin of `fx_case001.json` and `program_results.json`. Schema proposals: none.
+- 12 dismissals: 3 candidates the MCP tests give to be refused, 9 product reads where no file node is (3 `check.py`, 6 MCP-test work root).
+  Not opened: the workbook, `cases/`. Unverified: the origin of `fx_case001.json` and `program_results.json`. Schema proposals: none.

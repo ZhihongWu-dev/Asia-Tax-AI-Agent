@@ -1,5 +1,4 @@
 """Generate Codex role instructions from the same English specifications as Claude."""
-from pathlib import Path
 from make_agents import PROJECT, SPECS, SAVE_TOOLS, SAVING, prompt_of
 
 BRIDGE = """You run in the native Codex CLI as the {role} case agent.

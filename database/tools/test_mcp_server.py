@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mcp_server import build_server, read_csv  # noqa: E402
+from mcp_server import build_server  # noqa: E402
 
 csv.field_size_limit(10 ** 9)
 

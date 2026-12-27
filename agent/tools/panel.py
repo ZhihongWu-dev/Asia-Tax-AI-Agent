@@ -377,7 +377,6 @@ class Parts:
         self.figs = S.jload(self.fd / "figures.json")
         self.names = S.jload(self.fd / "names.json")
         self.brief = S.jload(self.pd / "brief.json")
-        self.inp = S.jload(self.pd / "input.json") if (self.pd / "input.json").exists() else {}
         self.used = set()
 
     def f(self, fid):
@@ -975,7 +974,7 @@ def build(case_id, run_id, facts=None):
     exist (before that the case has no draft). Returns {draft, panel, missing}."""
     if not is_panel_run(case_id, run_id):
         return {"error": "not_found", "detail": "run %s has no frame with a figures table" % run_id}
-    rd, fd = rd_of(case_id, run_id), S.frame_dir(case_id, run_id)
+    rd = rd_of(case_id, run_id)
     facts = facts if facts is not None else (S.jload(S.CASES / case_id / "intake" / "facts.json") if (S.CASES / case_id / "intake" / "facts.json").exists() else {})
     parts = Parts(case_id, run_id)
     labels = clause_labels()

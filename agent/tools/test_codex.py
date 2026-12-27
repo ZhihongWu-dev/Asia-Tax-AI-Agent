@@ -1,5 +1,4 @@
 """Credential, routing, role isolation and native stdio integration checks; no model calls."""
-import asyncio
 from contextlib import AsyncExitStack
 import json
 import os

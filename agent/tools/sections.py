@@ -72,17 +72,6 @@ def point_words(key):
     return "%s (%s)" % (POINT.get(pred, pred.replace("_", " ")), JUR.get(jur, jur.upper()))
 
 
-def scenario_words(sid):
-    if sid == "all_favourable":
-        return "every point favourable"
-    if sid == "all_unfavourable":
-        return "every point against the group"
-    m = re.match(r"against:([^:]+):(.+)$", sid)
-    if m:
-        return "%s answered against the group, for the %s" % (point_words(m.group(1)), node_words(m.group(2)))
-    return sid
-
-
 # ------------------------------------------------------------ paths
 def report_dir(case_id, run_id):
     return CASES / case_id / "report" / run_id

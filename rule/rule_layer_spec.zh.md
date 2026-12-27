@@ -30,14 +30,14 @@ database/（jurisdiction、doc、clause、param、treaty、decision）
    解析 condition，校验引用、效果与槽位、类型、生效期（第 7 节）
    用参考求值器跑 rule_test，全部通过才算构建成功
    覆盖检查：地区 × 主体 × 槽位每格有规则，或数据库里有该格的缺项记录
-   写 rule.sqlite（五张表 + 生成列 requires、predicates）、STATUS.md
+   写 STATUS.md
    ▼
 只读函数集（第 5 节）：定位、求值、反向与差分、回溯、字段字典
 ```
 
 ## 2. 表
 
-csv 只有作者填的列；构建生成的列只进 `rule.sqlite`。作者填的文字用英文，引文保持原文。
+csv 只有作者填的列；规则的派生列 requires、predicates 在加载规则层时由条件算出，不存盘。作者填的文字用英文，引文保持原文。
 
 ### 2.1 rule
 
@@ -253,7 +253,7 @@ rate → surtax（×(1 + p/100)）→ cap（取最小）→ share（× p/100）�
 |---|---|
 | CLI | `rule/tools/eval.py`、`trace.py`、`rule_tool.py`、`query.py`、`build.py`（第 10 节） |
 | MCP | `rule/tools/mcp_server.py`（`rule_mcp_spec.zh.md`） |
-| 产物 | `rule.sqlite`（五张表 + 生成列）、`STATUS.md` |
+| 产物 | `STATUS.md`（构建报告） |
 
 事实怎么来、谓词怎么答、结果怎么用，都不在本规范里。规则层对输入的唯一要求是合法：未知变量名、不合法的 slot_key、不是三值之一的答案，直接报错，不猜。
 
@@ -291,7 +291,7 @@ cn-hk.anti_abuse.ppt        cn|all|anti_abuse|hk        payee_resident = true an
 - `python rule/tools/rule_tool.py --slot <slot_key> [--date] | --rule <rule_id> | --variable <名> | --predicate <键> [--brief] [--json]`。
 - `python rule/tools/query.py judgment_points | requirements | options | what_if | gap | variables | predicates | version | cells_for_flow …`（参数同 eval；`what_if` 加 `--set 'k=v'`、`--answer-set 'k=v'`；`requirements` 用 `--slot [--effect]` 或 `--rule`）。
 - `schedule` 规则的 requires 自动含 `other_taxable_income`、`amount_payee_ccy`；penalty 槽位的金标 expect 写该条规则自己的数（`interest 0.05 T`），因为格的值是字典。
-- 产物：`rule.sqlite`（五张表 + requires、predicates；列表列存 JSON 数组）、`STATUS.md`（计数、错误、金标结果、覆盖空格、无测试的规则）。
+- 产物：`STATUS.md`（计数、错误、金标结果、覆盖空格、无测试的规则）。求值器读 csv；`rule.sqlite` 是五张表的副本，没有任何代码读它，2026-12-27 起不再生成。
 - 代码：`tools/common.py`、`tools/build.py`、`tools/eval.py`、`tools/trace.py`、`tools/rule_tool.py`、`tools/query.py`；Python 3.11，只用标准库。
 - 交付 = `rule/` 整个文件夹。
 

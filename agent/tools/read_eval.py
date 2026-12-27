@@ -133,7 +133,6 @@ def case_sets(reader, case_id):
     con, e = reader.casefile(case_id)
     if e:
         raise SystemExit(e)
-    docs = {r["key"]: r["key"] for r in con.execute("SELECT key FROM record WHERE type = 'document'")}
     pages = {r["key"] for r in con.execute("SELECT key FROM record WHERE type = 'page'")}
     rows = []
     for r in con.execute("SELECT full FROM record WHERE type = 'source'"):

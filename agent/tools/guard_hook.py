@@ -11,7 +11,6 @@ Anything else passes silently (exit 0, no output). Never raises.
 """
 import json
 import os
-import re
 import sys
 from pathlib import Path
 

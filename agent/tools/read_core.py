@@ -3,11 +3,9 @@ cite_check over the law library, a run's products and a case file. Program only:
 encoder and the reranker only order candidates, and no score is returned. Text and values come back verbatim."""
 import csv
 import json
-import os
 import re
 import sqlite3
 import sys
-import time
 from datetime import datetime, timezone
 from pathlib import Path
 

@@ -38,7 +38,7 @@ DB = ROOT / "database"
 sys.path.insert(0, str(RULE / "tools"))
 import eval as ev  # noqa: E402
 from common import read_csv, split_list  # noqa: E402
-from query import Query, cells_for_flow  # noqa: E402
+from query import Query  # noqa: E402
 from common import leaves as _leaves  # noqa: E402
 sys.path.insert(1, str(HERE))
 import relocate  # noqa: E402
@@ -854,7 +854,6 @@ class Optimizer:
         edges_out = {}
         for e in graph["edges"]:
             edges_out.setdefault(e["tail"], []).append(e)
-        edge_by_id = {e["edge_id"]: e for e in graph["edges"]}
         L0 = {"label_id": "L0", "node": self.source, "w": {"floor": 0.0, "ceiling": 0.0}, "needs": [], "hops": 0,
               "restructure": 0, "moves": 0, "transfers": [], "new": 0, "pred_label": None, "edge": None}
         labels = {self.source: [L0]}
@@ -1037,14 +1036,6 @@ class Optimizer:
                     v["restructure"] = self.restructure_of(v, graph)
                     out.append(v)
         return out
-
-    def inserts(self, chain):
-        """A new entity between the source and the as-is payee, or a new holder of the as-is payee = a transfer."""
-        if len(chain) < 2:
-            return False
-        if chain[1] != self.payee_node:
-            return True
-        return False
 
     # ------------------------------------------------------------ hops of a candidate, fork (§4.6)
     def holder_change(self, chain):
@@ -1409,7 +1400,6 @@ class Optimizer:
             pb = per_branch.get(c["branch_id"]) or {}
             return {"cand_id": cid, "branch_id": c["branch_id"], "amount": c["amount"], "per_100": c["per_100"], "restructure": by_c[cid]["restructure"],
                     "one_off_total": (self.one_off_all.get(cid) or {}).get("total"), "payback_payments": pb.get("payback_payments")}
-        firsts = {r["first"] for r in scen["scenarios"] if r["first"]}
         for o in open_items:
             if o["kind"] == "tax" and o["need"] == "DISCRETION":
                 r = rows.get("against:%s:%s" % (o["key"], o.get("about")))
@@ -1500,11 +1490,6 @@ class Optimizer:
         return out
 
     # ------------------------------------------------------------ the short version (§5)
-    def role_label(self, n):
-        """A company as the client knows it: the payer, the payee, or a known entity, with its jurisdiction."""
-        role = "the payer" if n == self.source else "the payee" if n == self.payee_node else "the known entity" if n in self.entities else "a new entity"
-        return "%s (%s)" % (role, self.node_label(n))
-
     def client_name(self, n):
         """A company or person as the client calls it: the name the facts give, else its role and jurisdiction."""
         f, _ = self.entity_facts(n, [])

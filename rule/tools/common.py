@@ -23,14 +23,12 @@ TABLES = {
     "decision": ["id", "statement", "cite_id", "quote"],
     "rule_test": ["test_id", "slot_key", "date", "facts", "answers", "expect", "source"],
 }
-GENERATED = {"rule": ["requires", "predicates"]}          # sqlite only
 
 SUBJECTS = ("company", "individual", "all")              # same values as param.subject in the library
 SLOTS = ("outbound_wht", "inbound", "final", "residence", "cfc", "anti_abuse", "penalty", "restructure", "exit")
 VAR_KINDS = ("client_fact", "structure", "derived")
 VAR_TYPES = ("bool", "number", "date", "text", "enum")
 AUTHORITATIVE_DOC_TYPES = ("law", "regulation", "treaty")
-NUMBER_UNITS = ("%", "days", "months", "years", "count")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}$")
 
 # effect -> (slots it may appear in, whether it takes a parameter, direction)
@@ -368,15 +366,6 @@ class Library:
             self._con = sqlite3.connect(str(path))
         row = self._con.execute("SELECT text FROM clause WHERE cite_id = ?", (cite_id,)).fetchone()
         return row[0] if row else None
-
-    def clause_label(self, cite_id):
-        if self.remote:
-            c = self.remote.clause(cite_id)
-            return c["label"] if c else ""
-        if self._con is not None:
-            row = self._con.execute("SELECT label FROM clause WHERE cite_id = ?", (cite_id,)).fetchone()
-            return row[0] if row else ""
-        return ""
 
     def treaty(self, a, b):
         """Treaty row of a pair with a registered text, else None (a 'no treaty' row has no doc_id)."""

@@ -31,7 +31,7 @@ os.environ["LANGSMITH_TRACING"] = "false"              # set before langgraph is
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
-from case_server import Case, closing_answers, draft_files, report_files  # noqa: E402
+from case_server import Case, closing_answers, draft_files  # noqa: E402
 import impact as impact_mod  # noqa: E402
 import report_form  # noqa: E402
 import sections as sections_mod  # noqa: E402

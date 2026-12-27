@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import EFFECTS, Library, leaves, parse_slot_key, read_csv, split_list  # noqa: E402
+from common import EFFECTS, leaves, parse_slot_key, read_csv, split_list  # noqa: E402
 import eval as ev  # noqa: E402
 from rule_tool import RuleTool  # noqa: E402
 

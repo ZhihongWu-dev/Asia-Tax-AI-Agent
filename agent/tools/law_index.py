@@ -14,7 +14,6 @@ their title), rule_cites / param_cites / decision_cites, co_cited (clauses one r
 """
 import csv
 import hashlib
-import json
 import re
 import sqlite3
 import sys

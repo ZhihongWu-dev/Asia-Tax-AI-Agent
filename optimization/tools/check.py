@@ -9,7 +9,6 @@ limit by depth-first search, takes the non-dominated set at the destinations and
 import argparse
 import io
 import json
-import math
 import sys
 from pathlib import Path
 
@@ -174,15 +173,6 @@ class Checker:
                 for b in bucket:
                     if a is not b and op.dominates_label(dict(a, node=n), dict(b, node=n), reach, lim["max_hops"]):
                         self.fail("4: label %s dominates %s in the same bucket" % (a["label_id"], b["label_id"]))
-
-    @staticmethod
-    def chain(L, allab):
-        out = []
-        M = L
-        while M:
-            out.append(M["label_id"])
-            M = allab.get(M["pred_label"]) if M["pred_label"] else None
-        return out
 
     # 5 ----------------------------------------------------------
     def tax_rank(self):

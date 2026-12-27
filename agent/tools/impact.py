@@ -133,7 +133,7 @@ def relied_on(products, cand_sig):
 
 # ------------------------------------------------------------ the preview card
 def card(case_id, products, answers):
-    """update.json: what the client learns after a feedback, computed from the products alone (§9.3, §9.4)."""
+    """The preview card: what the client learns after a feedback, computed from the products alone (§9.3, §9.4). Returned, not stored."""
     products = Path(products)
     table, sig, lab = scenario_table(products), signatures(products), labels(products)
     lab_sig = {sig[c]: l for c, l in lab.items() if c in sig}
@@ -171,7 +171,6 @@ def card(case_id, products, answers):
            "baseline_first_now": ({**pack(base_first, fav), "unfavourable": worst.get("amounts", {}).get(base_first),
                                    "name_in_last_report": base_names.get(base_first)} if base_first else None),
            "pending": open_points, "triggers": triggers, "preliminary": True}
-    (products / "update.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     return out
 
 

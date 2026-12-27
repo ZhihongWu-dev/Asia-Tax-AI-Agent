@@ -68,7 +68,3 @@ Cells jurisdiction | subject | slot with neither a rule nor an absence record in
 ## Conditioned rules without a T, F and U test
 
 None.
-
-## sqlite
-
-`rule.sqlite`: tables rule, variable, predicate, decision, rule_test; on rule the generated columns requires and predicates, and the list columns cite_ids, decision_ids, overrides, as JSON arrays (`SELECT rule_id FROM rule, json_each(rule.requires) WHERE json_each.value = 'holding_pct'`).

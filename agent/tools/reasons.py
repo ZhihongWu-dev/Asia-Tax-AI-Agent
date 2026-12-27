@@ -203,16 +203,6 @@ def changed_lines(old_text, new_text):
     return keep
 
 
-def unchanged_from(base_text, new_text):
-    """Line numbers of new_text whose sentences all appear verbatim in base_text (for the final check: what polish did not touch)."""
-    base = squeeze(base_text)
-    same = set()
-    for no, line in enumerate(new_text.splitlines(), 1):
-        if line.strip() and squeeze(line) in base:
-            same.add(no)
-    return same
-
-
 def build(case_id, run_id, target="draft", lines=None, cases_root=None, reader=None):
     import read_core
     r = reader or read_core.Reader("review", cases_root=cases_root or PROJECT / "cases", log=False)

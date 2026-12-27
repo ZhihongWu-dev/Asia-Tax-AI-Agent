@@ -13,7 +13,7 @@ import io
 import json
 import sys
 from contextlib import redirect_stdout
-from datetime import date as _date, datetime, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent

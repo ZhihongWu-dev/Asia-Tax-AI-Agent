@@ -17,7 +17,7 @@ Impact: **result** can change a figure or what the report says; **flow** a step 
 | 6 | L | confirmed | doc | spec says FastMCP, code imports `MCPServer` | de |
 | 7 | L | confirmed | doc | spec 480/607/608 and nine tool docstrings name the Chinese files | de |
 | 8 | L | partly | flow | `exec` of bucket `owner.py` and repo-root rewrite confirmed; "23 files" not verified | de |
-| 9 | L | confirmed | hygiene | duplicated constants across five tools, unused `read_csv`, no tests for xfa_text/export/viewer (export has a README) | de |
+| 9 | L | confirmed | hygiene | **Partly cleaned 2026-12-27** (the unused `read_csv` import removed, `process/cleanup/REGISTER.md` U10); the duplicated constants and the missing tests stay open. duplicated constants across five tools, unused `read_csv`, no tests for xfa_text/export/viewer (export has a README) | de |
 | 10 | L | not confirmed | hygiene | no `__pycache__` under `database/tools/` now | de |
 | 11 | W | confirmed | doc | README lists 13 of 21 routes and writes `{id}` for `{case_id}` | de |
 | 12 | W | confirmed | doc | `site_url` read by nothing, `render.yaml` absent; `bot_api_key` documented only in fx.py | de |
@@ -26,7 +26,7 @@ Impact: **result** can change a figure or what the report says; **flow** a step 
 | 15 | W | confirmed | hygiene | no apps/api test, UI check is the build, logo-mark x2, THIRD_PARTY_NOTICES, .node-version unreferenced | de |
 | 16 | W | confirmed | doc | AGENTS.md law-content rule omits optimization/*.csv and export/mapping.csv | de |
 | 17 | R | partly | flow | `pass` and `and False` placeholder confirmed; §7 items 1/8/9 partly checked, not "never mentioned" | de |
-| 18 | R | confirmed | flow | a failed rule build still overwrites rule.sqlite and STATUS.md | supervisor |
+| 18 | R | confirmed | flow | **By design, closed 2026-12-27**: `STATUS.md` is the build report and is meant to record a failed build (spec §10, commit ce5aa74); `rule.sqlite` had no reader and was removed instead (`process/cleanup/REGISTER.md` U1). a failed rule build still overwrites rule.sqlite and STATUS.md | supervisor |
 | 19 | R | confirmed | hygiene | default `--work` is a past session's scratch path | de |
 | 20 | R | confirmed | doc | run switches, `version`, test columns, run_id, "only adds", FastMCP, `tax-opt-calc` all disagree | de |
 | 21 | R | confirmed | doc | two requirements shapes, unnamed `input.json`, spec's `card` subcommand lives in `agent/tools/impact.py` | de |
@@ -41,10 +41,10 @@ Impact: **result** can change a figure or what the report says; **flow** a step 
 | 30 | supervisor | confirmed | scope | site_url and the cloud README section: cloud deployment is out of maintenance | supervisor |
 | 31 | A | confirmed | flow | **Fixed 2026-12-26** (`process/maintenance/2026-12-26-defects-23-31.md`). draft checklist, blocks/, edges/, front pack under report/ all refused by access.py | de |
 | 32 | A | confirmed | flow | **Fixed 2026-12-26** (`process/maintenance/2026-12-26-defects-27-32.md`). read_index.JUR lacks ae; the cause was wider: the two regexes of `plain` held literal backspace characters (0x08) for `\b`, so no jurisdiction or predicate code was ever verbalised | de |
-| 33 | A | partly | flow | update.json unread, --preview unused, reader unbound on Claude; MCP key removal is not redundant; "18 files" unclear | de |
+| 33 | A | partly | flow | **update.json removed 2026-12-27** (REGISTER U2); `--preview` kept as a manual option for people (REGISTER, Kept); the rest stays open. update.json unread, --preview unused, reader unbound on Claude; MCP key removal is not redundant; "18 files" unclear | de |
 | 34 | A | confirmed | doc | stale README/spec lines and polish branches in code | de |
 | 35 | R | partly | doc | intake_check and run input confirmed; constraint keys mostly named in spec §3 line 119 | de |
-| 36 | R | partly | flow | fallback 12 (= library value), unchecked CLI fact names, unused `NUMBER_UNITS`, D-cn-11 wording confirmed; the "four files" not settled | de |
+| 36 | R | partly | flow | **`NUMBER_UNITS` removed 2026-12-27** (REGISTER U8); the rest stays open. fallback 12 (= library value), unchecked CLI fact names, unused `NUMBER_UNITS`, D-cn-11 wording confirmed; the "four files" not settled | de |
 | 37 | L | confirmed | flow | interrupted first pull cannot resume; `parse_csv` copies differ; literal 18; `groups` uncalled | de |
 | 38 | L | partly | doc | 5 of 6 example rows short; treaty_list 731 rows; viewer 9 categories; old spec names | de |
 | 39 | L | confirmed | doc | kit and task sheet say upload without asking; repo AGENTS.md says only when asked | de |
@@ -54,10 +54,10 @@ Impact: **result** can change a figure or what the report says; **flow** a step 
 | 43 | W | confirmed | doc | README `{bo}` vs expected `DISCRETION:bo, DISCRETION:parent_bo` | de |
 | 44 | W | partly | hygiene | numbering outside lock confirmed; host excludes concurrent runs, only a narrow relay window, no overwrite | de |
 | 45 | W | confirmed | hygiene | "archived" guards; nothing moves log/runs files except deleting a case | de |
-| 46 | L | confirmed | hygiene | `Owners.groups` dead; dsn line and connect repeated three times (reconnects deliberate) | de |
-| 47 | R | confirmed | hygiene | four methods nothing calls | supervisor |
+| 46 | L | confirmed | hygiene | **Candidate 2026-12-27**: `Owners.groups` sits in a kit file outside git and waits for an approved kit upload (REGISTER, Candidates). `Owners.groups` dead; dsn line and connect repeated three times (reconnects deliberate) | de |
+| 47 | R | confirmed | hygiene | **Fixed 2026-12-27**: the four methods removed (REGISTER U6-U8). four methods nothing calls | supervisor |
 | 48 | R | confirmed | hygiene | baseline and savings_map fill `hops_store` that is never written | de |
-| 49 | A | confirmed | hygiene | unchanged_from, scenario_words unused; panel.inp unused | de |
+| 49 | A | confirmed | hygiene | **Fixed 2026-12-27**: removed (REGISTER U3-U5). unchanged_from, scenario_words unused; panel.inp unused | de |
 | 50 | A | confirmed | hygiene | constraint keys in five places, [5:9] by position; two cn2int | de |
 | 51 | A | confirmed | doc | card-note rewrites, figure check source, guard_hook vs access.py, intake_changes.md, polish rows | de |
 | 52 | A | confirmed | hygiene | --preview unused; dialogue.md read twice in one expression | de |

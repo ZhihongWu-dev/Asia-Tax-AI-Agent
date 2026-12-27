@@ -32,14 +32,14 @@ Build: python rule/tools/build.py
    parse condition; validate references, effects against slots, types, effective periods (section 7)
    run rule_test with the reference evaluator; the build succeeds only if all pass
    coverage check: every cell of jurisdiction × subject × slot has a rule, or the library has an absence record for that cell
-   write rule.sqlite (five tables + generated columns requires, predicates), STATUS.md
+   write STATUS.md
    ▼
 Read-only function set (section 5): locate, evaluation, reverse and differential, trace, field dictionary
 ```
 
 ## 2. Tables
 
-The csv files contain only the author-filled columns; build-generated columns go only into `rule.sqlite`. Text written by the author is in English; quotations stay in the original.
+The csv files contain only the author-filled columns; a rule's derived requires and predicates are computed from its condition when the layer is loaded and are not stored. Text written by the author is in English; quotations stay in the original.
 
 ### 2.1 rule
 
@@ -255,7 +255,7 @@ Any of the following at build time is an error:
 |---|---|
 | CLI | `rule/tools/eval.py`, `trace.py`, `rule_tool.py`, `query.py`, `build.py` (section 10) |
 | MCP | `rule/tools/mcp_server.py` (`rule_mcp_spec.md`) |
-| Products | `rule.sqlite` (five tables + generated columns), `STATUS.md` |
+| Products | `STATUS.md` (the build report) |
 
 How facts are obtained, how predicates are answered and how results are used are all outside this specification. The rule layer's only requirement on inputs is validity: an unknown variable name, an invalid slot_key, an answer that is not one of the three values — these are errors, not guesses.
 
@@ -293,7 +293,7 @@ Thailand–Vietnam treaty (`th|all|outbound_wht|vn`): `payee_resident = true and
 - `python rule/tools/rule_tool.py --slot <slot_key> [--date] | --rule <rule_id> | --variable <name> | --predicate <key> [--brief] [--json]`.
 - `python rule/tools/query.py judgment_points | requirements | options | what_if | gap | variables | predicates | version | cells_for_flow …` (same parameters as eval; `what_if` adds `--set 'k=v'`, `--answer-set 'k=v'`; `requirements` uses `--slot [--effect]` or `--rule`).
 - The requires of `schedule` rules automatically include `other_taxable_income`, `amount_payee_ccy`; the golden-test expect for the penalty slot writes the rule's own number (`interest 0.05 T`), because the cell value is a dictionary.
-- Products: `rule.sqlite` (five tables + requires, predicates; list columns stored as JSON arrays), `STATUS.md` (counts, errors, golden test results, empty coverage cells, rules without tests).
+- Products: `STATUS.md` (counts, errors, golden test results, empty coverage cells, rules without tests). The evaluator reads the csv files; `rule.sqlite`, a copy of the five tables that no code read, was dropped on 2026-12-27.
 - Code: `tools/common.py`, `tools/build.py`, `tools/eval.py`, `tools/trace.py`, `tools/rule_tool.py`, `tools/query.py`; Python 3.11, standard library only.
 - Delivery = the whole `rule/` folder.
 

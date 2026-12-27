@@ -1,27 +1,25 @@
 #!/usr/bin/env python
 """Build of the rule layer (rule/rule_layer_spec.md §7, §10): parses every condition, checks the five authored
 tables against each other and against the library in database/, runs rule_test.csv with the reference evaluator,
-reports the slot coverage, writes rule.sqlite and STATUS.md.
+reports the slot coverage, writes STATUS.md.
 
 Python 3.11, standard library only.   python rule/tools/build.py [--root DIR] [--db DIR]
 Run database/tools/build.py first: this build reads database/jurisdiction.csv, doc.csv, param.csv, treaty.csv,
 decision.csv and clause.csv.
 
 Authored (in rule/): rule.csv variable.csv predicate.csv decision.csv rule_test.csv   (authored columns only)
-Generated: rule.sqlite (the five tables + requires / predicates on rule), STATUS.md
+Generated: STATUS.md (rule.sqlite was dropped on 2026-12-27: no code read it)
 Exit code 0 when no check fails, 1 otherwise. Coverage gaps are reported, not counted as errors.
 """
 import argparse
 import io
-import json
 import re
-import sqlite3
 import sys
 from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (AUTHORITATIVE_DOC_TYPES, DATE, EFFECTS, GENERATED, SCHEDULE_INPUTS, Library, SLOTS, SUBJECTS, TABLES,  # noqa: E402
+from common import (AUTHORITATIVE_DOC_TYPES, DATE, EFFECTS, SCHEDULE_INPUTS, Library, SLOTS, SUBJECTS, TABLES,  # noqa: E402
                     VAR_KINDS, VAR_TYPES, WILDCARDS, CondError, leaves, listed_prefixes, param_type,
                     parse_condition, parse_effect, parse_slot_key, read_csv, read_header, split_list, write_csv)
 import eval as ev  # noqa: E402
@@ -376,30 +374,6 @@ def coverage(by_id, lib):
 
 
 # ---------------------------------------------------------------- outputs
-def write_sqlite(root, tables):
-    db = root / "rule.sqlite"
-    if db.exists():
-        db.unlink()
-    con = sqlite3.connect(str(db))
-    for name, cols in TABLES.items():
-        allcols = cols + GENERATED.get(name, [])
-        con.execute("CREATE TABLE %s (%s)" % (name, ", ".join('"%s" TEXT' % c for c in allcols)))
-        data = []
-        for r in tables[name]:
-            vals = []
-            for c in allcols:
-                v = r.get(c, "")
-                if name == "rule" and c in ("requires", "predicates", "cite_ids", "decision_ids", "overrides"):
-                    v = json.dumps(split_list(v), ensure_ascii=False)       # JSON arrays: json_each() finds rules by variable
-                vals.append(str(v if v is not None else ""))
-            data.append(vals)
-        con.executemany("INSERT INTO %s VALUES (%s)" % (name, ",".join("?" * len(allcols))), data)
-    con.execute("CREATE INDEX ix_rule_slot_key ON rule(slot_key)")
-    con.execute("CREATE INDEX ix_test_rule ON rule_test(test_id)")
-    con.commit()
-    con.close()
-
-
 def write_status(root, tables, errors, gaps, untested, test_failures, lib):
     rules = tables["rule"]
     per_jur = Counter(r["slot_key"].split("|")[0] for r in rules if r.get("slot_key"))
@@ -419,9 +393,6 @@ def write_status(root, tables, errors, gaps, untested, test_failures, lib):
     L += ["", "## Coverage", "", "Cells jurisdiction | subject | slot with neither a rule nor an absence record in database/decision.csv:", ""]
     L += ["- " + g for g in gaps] or ["None."]
     L += ["", "## Conditioned rules without a T, F and U test", ""] + (["- " + x for x in untested] or ["None."])
-    L += ["", "## sqlite", "", "`rule.sqlite`: tables rule, variable, predicate, decision, rule_test; on rule the generated "
-          "columns requires and predicates, and the list columns cite_ids, decision_ids, overrides, as JSON arrays "
-          "(`SELECT rule_id FROM rule, json_each(rule.requires) WHERE json_each.value = 'holding_pct'`)."]
     (root / "STATUS.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
@@ -484,7 +455,6 @@ def main():
     errors += ["rule %s has no complete golden test set" % x for x in untested]
     gaps = coverage(by_id, lib)
 
-    write_sqlite(root, tables)
     write_status(root, tables, errors, gaps, untested, test_failures, lib)
     print("rules=%d variables=%d predicates=%d decisions=%d tests=%d failed=%s errors=%d coverage_gaps=%d" % (
         len(tables["rule"]), len(tables["variable"]), len(tables["predicate"]), len(tables["decision"]),

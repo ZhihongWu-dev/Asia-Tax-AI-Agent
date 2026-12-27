@@ -31,13 +31,12 @@
 {"path": "rule/library_gaps.md", "role": "doc", "generated": false, "note": "Open items for the collectors of database/: what the library still lacks or holds doubtfully, as seen from the rule layer (updated 2026-11-11)"}
 {"path": "rule/predicate.csv", "role": "table", "generated": false, "note": "Authored: the judgment points (predicates) with their factor clauses and factor variables"}
 {"path": "rule/rule.csv", "role": "table", "generated": false, "note": "Authored law content: the rules (cell key, condition, effect, citations, decisions)"}
-{"path": "rule/rule.sqlite", "role": "table", "generated": true, "note": "Written by rule/tools/build.py (write_sqlite): the five tables plus the generated columns requires and predicates; no code in the repository reads it (git grep, 2026-12-25)"}
 {"path": "rule/rule_layer_spec.md", "role": "spec", "generated": false, "note": "Specification of the rule layer; English master since 2026-11-25"}
 {"path": "rule/rule_layer_spec.zh.md", "role": "spec_translation", "generated": false, "note": "Chinese translation of rule/rule_layer_spec.md"}
 {"path": "rule/rule_mcp_spec.md", "role": "spec", "generated": false, "note": "Specification of the MCP service tax-rule; English master since 2026-11-25"}
 {"path": "rule/rule_mcp_spec.zh.md", "role": "spec_translation", "generated": false, "note": "Chinese translation of rule/rule_mcp_spec.md"}
 {"path": "rule/rule_test.csv", "role": "table", "generated": false, "note": "Authored golden tests of the rules: one cell evaluation per row with the expected effect, value and status"}
-{"path": "rule/tools/build.py", "role": "code", "generated": false, "note": "Build of the rule layer: checks the five authored tables against each other and against the library, runs rule_test.csv through the evaluator, writes rule.sqlite and STATUS.md"}
+{"path": "rule/tools/build.py", "role": "code", "generated": false, "note": "Build of the rule layer: checks the five authored tables against each other and against the library, runs rule_test.csv through the evaluator, writes STATUS.md"}
 {"path": "rule/tools/common.py", "role": "code", "generated": false, "note": "Shared by the rule tools: table and effect vocabulary, CSV helpers, the condition parser, the Library reader of database/ (through database/tools/dbsource.py); imported, not run"}
 {"path": "rule/tools/eval.py", "role": "code", "generated": false, "note": "Reference evaluator: three-valued conditions, one cell, a dividend flow, a share transfer; run_test evaluates one golden test"}
 {"path": "rule/tools/mcp_server.py", "role": "code", "generated": false, "note": "MCP server module of tax-rule: 14 read-only tools over query.py, eval.py, trace.py and rule_tool.py"}

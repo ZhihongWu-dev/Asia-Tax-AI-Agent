@@ -1,7 +1,7 @@
 # Block A: `agent/`, `.claude/`, `.codex/`, `.mcp.json`, the case folder `cases/`
 
-Builder A, round 1, after step 4a of phase 4 (rulings to S126), 2026-12-25, HEAD `6231c76`. Rows of the files here: 73 file roles, 243
-nodes, 1,973 edges, 95 dismissals. Last `build.py --check --block A --candidates`: errors 0, warnings 0, open candidates 0, unverified 0. No
+Builder A, round 1, after step 4a of phase 4 (rulings to S126), 2026-12-25, HEAD `6231c76`. Rows of the files here: 73 file roles, 242
+nodes, 1,969 edges, 93 dismissals. Last `build.py --check --block A --candidates`: errors 0, warnings 0, open candidates 0, unverified 0. No
 `sets.jsonl`, no `local_files.jsonl` (no untracked system file). Every check: `process/round-1/convert/A.md`, `A-2b.md`, `A-2b-close.md`.
 
 ## What it is
@@ -23,12 +23,12 @@ nodes, 1,973 edges, 95 dismissals. Last `build.py --check --block A --candidates
 ## Entry points and stores
 - 29 `cmd`; 14 `mcp` (the 13 servers of `.mcp.json`, `served_by` with arguments, and `tax-files`); 37 `mcptool` of this block's three
   modules; 140 `offers` (80 to them, 48 to R's tools, 12 to L's). A hook or server named in a configuration is `invokes` with `via`.
-- 79 `pat` (26 generated, one generator each; 13 tracked files are generated too): `cases/<case>/…`, `cases/_log/`,
+- 78 `pat` (25 generated, one generator each; 13 tracked files are generated too): `cases/<case>/…`, `cases/_log/`,
   `.codex/runtime/<case>/…`, `database/index/`, one per kind of file, from the code and `agent/case_mcp_spec.md` (`cases/`, `.codex/runtime/`
-  never opened). A run's products are R's patterns; two of mine lie inside R's folder. Four are the `<file>.prev` copies, one per folder (S102).
+  never opened). A run's products are R's patterns; one of mine lies inside R's folder (the records index; the preview card's update.json is no longer written, 2026-12-27). Four are the `<file>.prev` copies, one per folder (S102).
 - 24 `env` (names from the code; `.env`, `key.md` never opened), 11 `ext`, 37 `conv` with 107 `governs` and 33 `checks`. Dismissed: 69
   file names that are no data file (23 compared by `access.py`, 32 under the tests' temporary roots, 14 others), 3 keys, 2 stale
-  paths, 12 `nocaller` (10 test methods the unittest runner calls; `reasons.unchanged_from`, `sections.scenario_words`: dead).
+  paths, 10 `nocaller` (the test methods the unittest runner calls; the two dead functions `reasons.unchanged_from` and `sections.scenario_words` were removed on 2026-12-27).
 
 ## How these sources are written
 - **Agents and keys**: 54 `reads` from an agent to a file the allowlist admits and a prompt or task names (S33). `writes` from the

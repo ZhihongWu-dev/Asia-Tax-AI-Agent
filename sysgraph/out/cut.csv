@@ -525,7 +525,7 @@ sec:agent/orchestration_cli_spec.md#9.12 --specifies--> file:apps/api/server.py,
 sec:agent/orchestration_cli_spec.md#9.12 --specifies--> file:optimization/tools/optimize.py,2fcdcf994f40,A,A,R,R,confirmed,R: confirm
 sec:agent/orchestration_cli_spec.md#9.12a --specifies--> sym:apps/api/server.py::send_message,7575a2ac9d33,A,A,W,W,confirmed,W: confirm
 sec:agent/orchestration_cli_spec.md#9.13 --mirrors--> sec:goals.en.md#4.2,71414c4d38b8,A,A,W,W,confirmed,W: confirm
-sec:agent/orchestration_cli_spec.md#9.3 --specifies--> sym:apps/api/server.py::card_turn,724ef9358aa9,A,A,W,W,confirmed,W: confirm
+sec:agent/orchestration_cli_spec.md#9.3 --specifies--> sym:apps/api/server.py::card_turn,9fd10b28ffa1,A,A,W,W,confirmed,W: confirm
 sec:agent/orchestration_cli_spec.md#9.4 --specifies--> sym:apps/api/server.py::card_turn,71185f63a823,A,A,W,W,confirmed,W: confirm
 sec:agent/orchestration_cli_spec.md#9.8 --specifies--> sym:apps/api/server.py::relay,f77ba4f6ce36,A,A,W,W,confirmed,W: confirm
 sec:agent/orchestration_cli_spec.md#9.8 --specifies--> sym:apps/api/server.py::settle,24a8a0cfbc20,A,A,W,W,confirmed,W: confirm
@@ -611,7 +611,6 @@ sym:agent/tools/orchestrate.py::optimizer_run --uses--> mcptool:optimization/too
 sym:agent/tools/orchestrate.py::preview --uses--> mcptool:optimization/tools/mcp_server.py::run,e4f63b1ad37e,A,A,R,R,confirmed,R: confirm
 sym:agent/tools/orchestrate.py::qwen_key --reads--> file:.env,4f104a48bc3f,A,A,W,W,confirmed,W: confirm
 sym:agent/tools/panel.py::Parts --reads--> pat:cases/<case>/intake/products/<run>/brief.json,f4dd6fa45dd8,A,A,R,R,confirmed,R: confirm
-sym:agent/tools/panel.py::Parts.__init__ --reads--> pat:cases/<case>/intake/products/<run>/input.json,e3f0801990d3,A,A,R,R,confirmed,R: confirm
 sym:agent/tools/panel.py::Parts.relocation --reads--> pat:cases/<case>/intake/products/<run>/relocation.json,b34c5d269201,A,A,R,R,confirmed,R: confirm
 sym:agent/tools/panel.py::Parts.relocation_line --reads--> pat:cases/<case>/intake/products/<run>/relocation.json,20326fe74476,A,A,R,R,confirmed,R: confirm
 sym:agent/tools/panel.py::Parts.requirements --reads--> pat:cases/<case>/intake/products/<run>/hops/<id>.json,f3bc8b60bf5d,A,A,R,R,confirmed,R: confirm
@@ -847,7 +846,6 @@ sym:rule/tools/common.py::Library --reads--> file:database/treaty.csv,2340056d86
 sym:rule/tools/common.py::Library.__init__ --calls--> sym:database/tools/dbsource.py::Remote.rows,73f9de1a9c6a,R,R,L,L,confirmed,L: confirm
 sym:rule/tools/common.py::Library.clause --reads--> file:database/clause.csv,e0b478eba606,R,R,L,L,confirmed,L: confirm
 sym:rule/tools/common.py::Library.clause --reads--> file:database/database.sqlite,299b8f6fe08b,R,R,L,L,confirmed,L: confirm
-sym:rule/tools/common.py::Library.clause_label --reads--> file:database/database.sqlite,c0dda4478777,R,R,L,L,confirmed,L: confirm
 sym:rule/tools/eval.py::Context.eval --reads--> file:database/param.csv,131cd122c366,R,R,L,L,confirmed,L: confirm
 sym:rule/tools/eval.py::RuleSet --reads--> ext:supabase,a45e0554feeb,R,R,L+W,L|W,confirmed,"L|W: confirm, confirm"
 sym:rule/tools/eval.py::RuleSet.pvalue --reads--> file:database/param.csv,a3eb7eca45de,R,R,L,L,confirmed,L: confirm

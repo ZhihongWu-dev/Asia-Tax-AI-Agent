@@ -214,7 +214,7 @@ Principles:
 |---|---|
 | Feedback | A client message on which the front agent changed facts, answers or constraints |
 | Preview | One optimization run on the current intake package, without registering a run_id; products in `intake/preview/<run_id>/`; only judgment points answered against the client are treated as closed |
-| Preview card | `intake/preview/<run_id>/update.json`: a summary of the change, computed by the program from the preview products and the baseline products (§9.3) |
+| Preview card | A summary of the change, computed by the program from the preview products and the baseline products and handed to the host; not stored as a file (§9.3) |
 | Baseline edition | The last delivered report: its run_id, draft, sources table, polished report and products. A case's first report has no baseline |
 | Revised edition | A new edition made by revising the baseline: only the affected parts are rewritten, the rest is carried over |
 | Full rewrite | Written from scratch: today's flow |
@@ -231,7 +231,7 @@ review_intake (light / full) ── run ── impact ──┬── none   : s
                                                └── full   : today's flow
 ```
 
-**Preview card** (`update.json`, from a new optimization-layer subcommand `card --products <preview> --against <baseline products> --answers <answers.json>`; JSON only, no prose):
+**Preview card** (`card` in `agent/tools/impact.py`, from the preview products, the baseline products and the answers; returned to the host, not stored; JSON only, no prose):
 
 | Field | Meaning |
 |---|---|
@@ -243,7 +243,7 @@ review_intake (light / full) ── run ── impact ──┬── none   : s
 | `triggers` | True or false for each condition of §9.4, with the reason |
 | `time_only` | Figures that changed only because the as-of date moved, such as interest; not shown to the client |
 
-The front agent relays the card in its own words; the host checks the figures against `update.json`, as it checks the delivery note. A preview card has passed the program checks only, not a review, so the front agent must say it is preliminary and that the report is the formal conclusion.
+The front agent relays the card in its own words; the host checks the figures against the card, as it checks the delivery note. A preview card has passed the program checks only, not a review, so the front agent must say it is preliminary and that the report is the formal conclusion.
 
 ### 9.4 Conditions for a formal report
 
