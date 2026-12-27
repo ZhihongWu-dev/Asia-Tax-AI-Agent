@@ -20,6 +20,7 @@ and the agents write and review a report, which the program typesets. The projec
 | `case_end2end/` | One fictitious end-to-end case with its documents and expected results |
 | `validation/` | The Excel hand calculation: four cases recomputed with formulas from the law and set against the program's figures (`hand_calculation.xlsx`, built by `python validation/build_hand_calculation.py` from `program_results.json`) |
 | `cases/` | Runtime case files with client documents. Git-ignored; never commit them |
+| `archive/` | Removed parts kept for history, one folder each with a README (the polish stage's spec, removed 2026-11-06); nothing in the system reads it |
 | `sysgraph/` | The system graph: every file, symbol, spec section, artefact, service and rule of this repository and how they relate (who generates, specifies, tests, reads, calls, governs). Start at `sysgraph/MAP.md`; ask it with `python sysgraph/tools/query.py brief|impact|path <node>` (e.g. what to run after changing a file). Spec: `sysgraph/sysgraph_spec.md`; record of its construction: `sysgraph/process/` |
 | `.mcp.json`, `.claude/`, `.codex/` | MCP servers and generated agent definitions (`agent/tools/make_agents.py` regenerates `.claude/agents` and `.claude/mcp`, then `agent/tools/make_codex.py` regenerates `.codex/agents`) |
 

@@ -82,3 +82,6 @@
 {"path": "ui/备忘.md", "role": "memo", "generated": false, "note": "design notes for the UI layer of 2026-10-31; 'not a spec' by its own words"}
 {"path": "临时方向.md", "role": "memo", "generated": false, "note": "the current working direction: the supervisor's points of 2026-11-19, their state, the agreed steps"}
 {"path": "目标.md", "role": "spec_translation", "generated": false, "note": "Chinese translation of goals.en.md"}
+{"path": "archive/polish-stage-2026-11-06/README.md", "role": "doc", "generated": false, "note": "the archive folder's README: what the removed polish stage was, what replaced it, what stayed on purpose (briefing.polished.md as the client copy, old-case reading); nothing in the system reads the folder (2026-12-27)"}
+{"path": "archive/polish-stage-2026-11-06/polish_agent_spec.md", "role": "doc", "generated": false, "note": "the specification of the polish agent, removed 2026-11-06, moved here from agent/ on 2026-12-27 and kept for the history (archive README); it governs nothing now, so it has no specifies edges and the spec conventions of AGENTS.md (which name agent/, rule/, optimization/) do not bind it"}
+{"path": "archive/polish-stage-2026-11-06/polish_agent_spec.zh.md", "role": "doc", "generated": false, "note": "the Chinese translation of the archived polish specification, kept with it for the history (2026-12-27); not maintained"}

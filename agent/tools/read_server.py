@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """tax-read: the retrieval service over the law library, a run's products and a case file (agent/retrieval_spec.md §10).
 
-  python agent/tools/read_server.py --root cases --db database --rule rule --agent front|analysis|review|polish
+  python agent/tools/read_server.py --root cases --db database --rule rule --agent front|analysis|review
 
 One process per identity: the identity decides what may be read (agent/tools/access.py, shared with the guard hook), and
 the process lives as long as one agent session, which is the scope of the session de-duplication. Returns are verbatim and

@@ -46,7 +46,7 @@ python agent/tools/orchestrate_codex.py run CASE-CODEX-001 --harness codex
 python agent/tools/orchestrate_codex.py run CASE-CODEX-001 --node analysis=codex:gpt-6-luna --node review=codex:gpt-6-luna
 
 # Default GPT, with one particular review node on Qwen.
-python agent/tools/orchestrate_codex.py run CASE-CODEX-001 --harness codex --node review_final=claude:qwen3.8-flash
+python agent/tools/orchestrate_codex.py run CASE-CODEX-001 --harness codex --node review_draft=claude:qwen3.8-flash
 
 # One front turn, or a bounded diagnostic task without advancing the graph.
 python agent/tools/orchestrate_codex.py front CASE-CODEX-001 --harness codex --task "Hello."
@@ -85,8 +85,8 @@ per thread and do not mutate the shared model dictionary.
   `access.py` policy. Case links and traversal are resolved before access checks.
   Library and product retrieval remain in the existing retrieval service.
 - Shell, built-in image reading, built-in delegation, apps, plugins and bundled
-  skills are disabled for case sessions. Images use the controlled file server;
-  polish has no image tool. All writes go through that role's existing case MCP.
+  skills are disabled for case sessions. Images use the controlled file server.
+  All writes go through that role's existing case MCP.
   Known role-server tools are approved explicitly for unattended use; unknown
   tools are not granted by a wildcard. Every required MCP must initialize.
 - These are CLI/tool boundaries, not separate Windows accounts or containers.

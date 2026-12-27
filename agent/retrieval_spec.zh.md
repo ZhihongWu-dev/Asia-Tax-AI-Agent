@@ -1,6 +1,6 @@
 # 阅读与检索规范（RAG）
 
-2026-11-03。agent 层的第五份规范，和前台、分析、润色、复核四份 agent 规范并列。本文是英文版 `agent/retrieval_spec.md` 的中文译本；自 2026-11-25 起以英文版为准，改英文版时同步更新本译本。AI 自写的一切（代码、注释、工具说明、索引字段、评测记录）用英文；条文、产物数值、客户原话保持原文，不翻译、不改写。
+2026-11-03。agent 层的第五份规范，和前台、分析、复核的 agent 规范并列（2026-11-06 起没有润色环节）。本文是英文版 `agent/retrieval_spec.md` 的中文译本；自 2026-11-25 起以英文版为准，改英文版时同步更新本译本。AI 自写的一切（代码、注释、工具说明、索引字段、评测记录）用英文；条文、产物数值、客户原话保持原文，不翻译、不改写。
 
 §15 是用户 2026-11-03 的决定；实现顺序见 §13。
 
@@ -28,7 +28,7 @@
 3. **不返回分数。** 返回名次、命中通道、有效期和语言，不返回相似度或重排分值，避免分数流进报告（`目标.md` §4.1 第 1 条禁止评分）。
 4. **联网内容不进索引。** 索引只覆盖库、产物、案卷。agent 联网查到的东西照旧只能进报告并标层级（§4.3 第 9 条）。
 5. **能力只加不减。** 新工具是增加；宿主的 Read / Glob / Grep 保留，守卫规则不变（§4.3 第 11 条）。让 Glob 变得没必要，而不是禁止它。
-6. **出处一体。** 每个返回片段有稳定编号，编号就是出处表的 `ref`；交付前程序核对草稿里的每个数字和引文都出现在被引片段里。编号是内部标识，客户文字里不得出现（§4.4 第 14 条），润色负责去掉，`report_check` 的泄漏模式要加上编号格式。
+6. **出处一体。** 每个返回片段有稳定编号，编号就是出处表的 `ref`；交付前程序核对草稿里的每个数字和引文都出现在被引片段里。编号是内部标识，客户文字里不得出现（§4.4 第 14 条），排版步骤生成的客户版不带编号，`report_check` 的泄漏模式要加上编号格式。
 7. **按材料选方法。** 三类材料的性质不同，不用一套向量检索去套。方法的采用以本项目的评测为准，不以论文的数字为准（§12）。
 8. **时效。** 法条按交易日期取当时有效的文本；日期早于库内覆盖时明确答"未覆盖"，不拿现行文本代答（I 轮 I20 的结论，归档的 `official/` 知识层已有实现）。
 
@@ -47,7 +47,7 @@ A 索引层（程序，各材料在各自的时机建）
    法规库   database/tools/build.py 末尾 → database/index/（index.sqlite + vec.npy）
    产物     优化器 run 结束后，编排器调用  → cases/<案卷>/intake/products/<run_id>/index/
    案卷     put_document / write_intake 时   → cases/<案卷>/intake/index/
-B 检索服务（MCP，按身份挂载：tax-read-front / -analysis / -review / -polish）
+B 检索服务（MCP，按身份挂载：tax-read-front / -analysis / -review）
    map · search · get · expand · ground · pack
 C 预取包（程序，节点开始时生成，任务文本直接给路径和文件清单）
 D 出处贯通（编号 = ref；report_check 核对数字和引文都在被引片段里）
@@ -122,7 +122,6 @@ E 评测（金标准、指标、消融、端到端；只按指示跑）
 |---|---|
 | 分析、复核 | tax-read、tax-rule、tax-case；tax-opt 只注册 `evaluate`（按需对一个结构求值）和 `fx`（汇率），其余读取工具不注册；不挂 tax-db |
 | 前台 | tax-read、tax-rule、tax-opt-front（要跑优化器）、tax-case；不挂 tax-db |
-| 润色 | 不变 |
 
 tax-read 必须覆盖被去掉的每个读取工具的全部用法：
 
@@ -139,7 +138,7 @@ tax-read 必须覆盖被去掉的每个读取工具的全部用法：
 
 ### 6.1 事实、出处、对话、笔记
 
-- 记录：facts.json 的每个键（值、单位、出处条）；sources.json 的每条（key、doc、page、quote）；dialogue.md 的每一段（#n，逐字）；answers.json 的每个判断点（值、引文）；notes.md 的每条；constraints、to_collect 的每条；本轮报告出处表（briefing.sources.json，有润色稿时连同 polished 的）的每一行（2026-11-11，kind `report_sources`，类型 `report_source`）。编号 `<案卷>:fact:<key>`、`:source:<n>`、`:dialogue:<n>`、`:report_source:<draft|polished>:<行 id>` 等。
+- 记录：facts.json 的每个键（值、单位、出处条）；sources.json 的每条（key、doc、page、quote）；dialogue.md 的每一段（#n，逐字）；answers.json 的每个判断点（值、引文）；notes.md 的每条；constraints、to_collect 的每条；本轮报告出处表（briefing.sources.json，有客户版时连同它的 `briefing.polished.sources.json`）的每一行（2026-11-11，kind `report_sources`，类型 `report_source`）。编号 `<案卷>:fact:<key>`、`:source:<n>`、`:dialogue:<n>`、`:report_source:<draft|polished>:<行 id>` 等。
 - 检索走字段 + BM25。对话段和引文逐字返回。
 
 ### 6.2 单据
@@ -174,14 +173,13 @@ tax-read 必须覆盖被去掉的每个读取工具的全部用法：
 | 节点 | 内容 |
 |---|---|
 | analysis | 案情摘要（实体、持股、金额、日期，来自 facts.json）；handoff.md 全文；结构名字和五张表（现 `sections.py` 的 frame）；判断点及两种答案下的第一名；第一名结构的每一跳、适用规则和 cite_ids；这些 cite_ids 对应条文的单元原文（每条截到单元上限）；待补事项；文件清单 |
-| review_draft / review_final | 同上的摘要部分，加本轮草稿里所有数字的出处核对结果（§10 `cite_check`） |
+| review_draft | 同上的摘要部分，加本轮草稿里所有数字的出处核对结果（§10 `cite_check`） |
 | review_intake | 事实键清单、出处清单、单据解析状态（哪些页有文本层、哪些是 OCR）、变更差异 |
 | front | 已上传单据的解析摘要（每份：页数、是否扫描、识别到的表格数）、事实键清单 |
-| polish | 不发包；只读草稿和出处表 |
 
 ## 10. 工具接口
 
-服务名 `tax-read-<身份>`，四个身份各一个进程，和 tax-case-<身份> 一样绑定身份与路径权限；权限规则与 `guard_hook.py` 共用一个模块（`agent/tools/access.py`），不再两处维护：不读别的 agent 的笔记、不读早先 run 的产物和报告（改版例外按编排规范 §9）、不读 log/。2026-11-12 起这个模块是白名单（每个身份、复核再按节点，只能读列出的），也过滤结果：search、list、get 只在记录来源的文件（记录的 `file` 字段）可读时才返回这条记录；map 不再列出 `bugs/`。
+服务名 `tax-read-<身份>`，每个身份一个进程，和 tax-case-<身份> 一样绑定身份与路径权限；权限规则与 `guard_hook.py` 共用一个模块（`agent/tools/access.py`），不再两处维护：不读别的 agent 的笔记、不读早先 run 的产物和报告（改版例外按编排规范 §9）、不读 log/。2026-11-12 起这个模块是白名单（每个身份、复核再按节点，只能读列出的），也过滤结果：search、list、get 只在记录来源的文件（记录的 `file` 字段）可读时才返回这条记录；map 不再列出 `bugs/`。
 
 | 工具 | 参数 → 返回 |
 |---|---|
@@ -198,12 +196,11 @@ tax-read 必须覆盖被去掉的每个读取工具的全部用法：
 
 `search` 的 scope 为 all 时，结果按材料分组返回（法规、产物、案卷各取前几条，各自在本材料内排序），不合成一个排名：三种材料的排序没有共同的尺度，2026-11-03 试过让重排模型给并集统一排序，对产物和案卷不公平（例如问 HSBC 到账，排第一的是一条协定条款）。要某一种材料的更多结果，用该 scope 单独查。
 
-## 11. 与四个 agent 的衔接
+## 11. 与三个 agent 的衔接
 
 - **分析**：先读预取包，缺什么再 `search`；条文从结构的依据记录引用，规则层已经核对过对应关系，只有逐字引用时才再取原文；任务里列出本轮底稿已有的条目，只追加不通读；规则层的 requirements 默认返回摘要；一次 `search` 多个问题；出处表的 ref 写编号；不用 Glob 找路径，用 `map`。提示词相应改写，去掉"先读 brief.json 的各节"一类会导致整份读入的指令。
 - **复核**：核数字先跑 `cite_check`，只对它报出的未覆盖数字和不匹配引文逐条看；引文用 `ground`。
 - **前台**：单据上传后看 `map` 的解析状态；抽取事实时可用 `search(scope=case)` 在单据页和单元格里找；引文落地用 `ground`。多模态阅读页面图像照旧可用。
-- **润色**：不变。
 - **report_check**：加 `cite_check`；泄漏模式加编号格式（`\d{8}-[0-9a-f]{8}:\w+:`、`:unit:`、`#\w+` 形式的 cite_id 已在模式里）。
 - **编排器**：run 结束后建产物索引；节点开始前生成预取包；任务文本内联文件清单。
 
@@ -256,7 +253,7 @@ tax-read 必须覆盖被去掉的每个读取工具的全部用法：
 | §4.3 第 8 条 | 前三层是铲子，agent 是唯一作者 | 检索服务只切、找、取、核，不写、不判断；服务内不调用模型 |
 | §4.3 第 9 条 | 每个数能回到规则层输出再回到条文；LLM 不算税；同样输入同样产物；联网内容不进产物 | 产物记录原值复制；法条逐字；索引不收联网内容；索引确定性，记引擎哈希与模型名 |
 | §4.3 第 11 条 | 能力全开，只约束交付物 | 工具只加不减；Read / Glob 保留；守卫不变；预算可用 cursor 取全 |
-| §4.4 第 14 条 | 客户文字无系统标识 | 编号是内部 ref；润色去掉；report_check 泄漏模式加编号格式 |
+| §4.4 第 14 条 | 客户文字无系统标识 | 编号是内部 ref；排版步骤生成的客户版不带编号；report_check 泄漏模式加编号格式 |
 | §4.5 | 规范中文、英文副本；AI 自写用英文 | 本文件 + `retrieval_spec.md`；索引字段、口述、评测记录英文；原文不翻译 |
 | §5 不做 | 替客户核实单据真伪 | 单据只解析和索引，矛盾照旧只列不判 |
 | 数据库规范 | 库只收官方原文 | 索引是库上的派生层，`header` 取自原文结构；模型写的说明默认关（§15） |
@@ -289,8 +286,8 @@ tax-read 必须覆盖被去掉的每个读取工具的全部用法：
 | 检索服务 | `agent/tools/read_core.py`、`read_server.py` | 工具 map / search / list / get / expand / ground / pack / cite_check；法规查询预热后约 1 秒；真实的分析 agent 会话里 4 轮 32 秒完成 map、search、list |
 | 预取包 | `agent/tools/pack.py` | 吸收 `sections.py` 的 frame（结构名字与五张表） |
 | 评测 | `agent/tools/read_eval.py` → `agent/retrieval_eval.md`、`agent/retrieval_settings.json` | 2026-11-03 跑完（各法规集 120 条抽样，开发 / 测试各半）。测试集上 nDCG@10 / R@10 的平均变化：稠密 +0.226 / +0.242（跨语言集从 0 到 0.87）、语言均衡 +0.016 / +0.071、图扩展 +0.007 / +0.033，均开；法规重排 −0.004 / −0.021 且每查询多约 1.2 秒，关（参数集上 0.153 → 0.252，但 10 条的口径集掉得多；按事先定的等权规则不采纳，未事后改规则）；产物重排 +0.108 / +0.294、案卷重排 +0.046 / 0，开 |
-| 挂载 | `.mcp.json`、`agent/tools/make_agents.py` | 分析、复核：tax-case、tax-read、tax-rule、tax-opt-calc（只有 evaluate、fx）；前台：tax-case、tax-read、tax-rule、tax-opt-front；润色不变 |
-| 编排 | `agent/tools/orchestrate.py` | run 后建产物索引；intake 复核前 OCR；review_intake、analysis、review_draft、review_final 开始前发包并在任务里写包路径和文件清单 |
+| 挂载 | `.mcp.json`、`agent/tools/make_agents.py` | 分析、复核：tax-case、tax-read、tax-rule、tax-opt-calc（只有 evaluate、fx）；前台：tax-case、tax-read、tax-rule、tax-opt-front |
+| 编排 | `agent/tools/orchestrate.py` | run 后建产物索引；intake 复核前 OCR；review_intake、analysis、review_draft 开始前发包并在任务里写包路径和文件清单 |
 | 交付检查 | `agent/tools/case_server.py` report_check | 草稿接 cite_check：ref 解析不了、正文数字没有任何出处行写着，都是问题；在旧草稿上试：真实数字全部覆盖，故意加的两个假数字被抓出；泄漏模式加了记录编号格式 |
 
 ## 17. 文献依据

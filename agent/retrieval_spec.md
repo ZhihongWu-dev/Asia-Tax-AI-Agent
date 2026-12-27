@@ -2,7 +2,7 @@
 
 This English version is the master (since 2026-11-25); `agent/retrieval_spec.zh.md` is its Chinese translation, updated with it.
 
-2026-11-03. The fifth specification of the agent layer, beside the four agent specifications (front, analysis, polish, review). Everything the AI writes itself (code, comments, tool descriptions, index fields, evaluation records) is in English; provisions, product values and the client's words stay verbatim, untranslated and unparaphrased.
+2026-11-03. The fifth specification of the agent layer, beside the agent specifications (front, analysis, review; no polish stage since 2026-11-06). Everything the AI writes itself (code, comments, tool descriptions, index fields, evaluation records) is in English; provisions, product values and the client's words stay verbatim, untranslated and unparaphrased.
 
 §15 records the user's decisions of 2026-11-03; the build order is in §13.
 
@@ -30,7 +30,7 @@ Conclusion: the slowness comes from not finding and from reading too much, not f
 3. **No scores.** Returns carry rank, the channels that found the hit, validity and language, never a similarity or reranker score, so that no score can leak into the report (`目标.md` §4.1 item 1 forbids scoring).
 4. **Nothing from the web is indexed.** The index covers the library, the products and the case file. What an agent finds online still goes only into the report, with its tier stated (§4.3 item 9).
 5. **Abilities are added, never removed.** The new tools are additions; the host's Read / Glob / Grep stay, the guard rules stay (§4.3 item 11). Make Glob unnecessary rather than forbidden.
-6. **Provenance is one thing.** Every returned fragment has a stable id, and the id is the `ref` of the sources table; before delivery the program checks that every figure and citation in the draft occurs in the fragments it cites. Ids are internal and never appear in client text (§4.4 item 14): polish removes them, and `report_check`'s leak patterns gain the id formats.
+6. **Provenance is one thing.** Every returned fragment has a stable id, and the id is the `ref` of the sources table; before delivery the program checks that every figure and citation in the draft occurs in the fragments it cites. Ids are internal and never appear in client text (§4.4 item 14): the render step's client copy leaves them out, and `report_check`'s leak patterns gain the id formats.
 7. **Method by material.** The three kinds of material differ in nature; one vector search does not fit all. A method is adopted on this project's evaluation, not on a paper's numbers (§12).
 8. **Time.** A provision is taken as in force on the transaction date; a date before the library's coverage is answered "not covered", never with today's text (finding I20 of round I, already implemented in the archived `official/` knowledge layer).
 
@@ -49,7 +49,7 @@ A Index layer (program; each material at its own moment)
    law        at the end of database/tools/build.py          → database/index/ (index.sqlite + vec.npy)
    products   after the optimizer run, called by the orchestrator → cases/<case>/intake/products/<run_id>/index/
    case file  on put_document / write_intake                  → cases/<case>/intake/index/
-B Retrieval service (MCP, mounted per identity: tax-read-front / -analysis / -review / -polish)
+B Retrieval service (MCP, mounted per identity: tax-read-front / -analysis / -review)
    map · search · get · expand · ground · pack
 C Prefetch pack (program; made when a node starts; the task text gives its path and the file inventory inline)
 D Provenance (id = ref; report_check verifies figures and citations against the cited fragments)
@@ -124,7 +124,6 @@ Decided by the user on 2026-11-03: the mounts are slimmed together with the retr
 |---|---|
 | Analysis, review | tax-read, tax-rule, tax-case; tax-opt registers only `evaluate` (evaluate one structure on demand) and `fx` (exchange rates), none of its readers; no tax-db |
 | Front | tax-read, tax-rule, tax-opt-front (it runs the optimizer), tax-case; no tax-db |
-| Polish | unchanged |
 
 tax-read must cover every use of each reader removed:
 
@@ -141,7 +140,7 @@ tax-read must cover every use of each reader removed:
 
 ### 6.1 Facts, sources, dialogue, notes
 
-- Records: every key of facts.json (value, unit, source row); every row of sources.json (key, doc, page, quote); every paragraph of dialogue.md (#n, verbatim); every judgment point of answers.json (value, quote); every entry of notes.md; every entry of constraints and to_collect; every row of the current round's report provenance table (briefing.sources.json, and the polished one when there is one; 2026-11-11, kind `report_sources`, type `report_source`). Ids `<case>:fact:<key>`, `:source:<n>`, `:dialogue:<n>`, `:report_source:<draft|polished>:<row id>` and so on.
+- Records: every key of facts.json (value, unit, source row); every row of sources.json (key, doc, page, quote); every paragraph of dialogue.md (#n, verbatim); every judgment point of answers.json (value, quote); every entry of notes.md; every entry of constraints and to_collect; every row of the current round's report provenance table (briefing.sources.json, and the client copy's `briefing.polished.sources.json` when there is one; 2026-11-11, kind `report_sources`, type `report_source`). Ids `<case>:fact:<key>`, `:source:<n>`, `:dialogue:<n>`, `:report_source:<draft|polished>:<row id>` and so on.
 - Retrieval by fields + BM25. Dialogue paragraphs and quotes are returned verbatim.
 
 ### 6.2 Documents
@@ -176,10 +175,9 @@ Generated by the program when the orchestrator starts a node, written to `cases/
 | Node | Contents |
 |---|---|
 | analysis | Case digest (entities, holdings, amount, dates, from facts.json); handoff.md in full; structure names and the five tables (the frame of today's `sections.py`); judgment points with the first structure under either answer; every hop of the first structure with its rules and cite_ids; the unit text of those cited provisions (each cut at the unit cap); open items; file inventory |
-| review_draft / review_final | The digest part of the above, plus the provenance check of every figure in this round's draft (§10 `cite_check`) |
+| review_draft | The digest part of the above, plus the provenance check of every figure in this round's draft (§10 `cite_check`) |
 | review_intake | List of fact keys, list of sources, parsing status of the documents (which pages have a text layer, which are OCR), the change diff |
 | front | Parsing digest of the uploaded documents (each: pages, scanned or not, tables found), list of fact keys |
-| polish | No pack; reads only the draft and the sources table |
 
 ## 10. Tool interface
 
@@ -200,12 +198,11 @@ Conventions: text and quote in returns are verbatim; no scores; every call is lo
 
 With scope all, `search` returns its hits grouped by material (the first few of the law, the products and the case file, each ranked within its material), not merged into one ranking: the three rankings have no common scale, and having the reranker order their union, tried on 2026-11-03, was unfair to the products and the case file (asked about the HSBC credit, it put a treaty article first). For more of one material, search that scope alone.
 
-## 11. Integration with the four agents
+## 11. Integration with the three agents
 
 - **Analysis**: read the pack first and `search` for what is missing; cite provisions from the structure's basis record, whose match to the products the rule layer has already checked, and fetch a clause again only to quote it; the task lists what the round's notebooks already hold, which are appended to, not reread whole; the rule layer's requirements returns a summary by default; several questions per `search`; sources-table refs are ids; `map` instead of Glob for paths. The prompt is revised accordingly, removing instructions such as "start from the sections of brief.json" that lead to whole-file reads.
 - **Review**: run `cite_check` first and look only at the uncovered figures and mismatched citations it reports; quotes through `ground`.
 - **Front**: after an upload, check parsing status in `map`; when extracting facts, `search(scope=case)` over document pages and cells; ground quotes with `ground`. Multimodal reading of page images stays available.
-- **Polish**: unchanged.
 - **report_check**: adds `cite_check`; leak patterns gain the id formats (`\d{8}-[0-9a-f]{8}:\w+:`, `:unit:`; cite_ids of the form `#\w+` are already covered).
 - **Orchestrator**: builds the products index after a run; generates the pack before a node starts; inlines the inventory in the task text.
 
@@ -258,7 +255,7 @@ Every component has its own switch: header context, dense channel, language bala
 | §4.3 item 8 | The first three layers are shovels; the agent is the only author | The service only slices, finds, fetches and checks; it writes and judges nothing; no model call inside the service |
 | §4.3 item 9 | Every figure traces to a rule-layer output and a provision; the LLM does no tax arithmetic; same input, same product; nothing from the web in products | Product records copy values; provisions verbatim; the index holds nothing from the web; the index is deterministic and records engine hash and model name |
 | §4.3 item 11 | Abilities fully open, only deliverables constrained | Tools are added, none removed; Read / Glob stay; the guard is unchanged; the budget can be exhausted with cursor |
-| §4.4 item 14 | No system identifiers in client text | Ids are internal refs; polish removes them; report_check's leak patterns gain the id formats |
+| §4.4 item 14 | No system identifiers in client text | Ids are internal refs; the render step's client copy leaves them out; report_check's leak patterns gain the id formats |
 | §4.5 | Specs in Chinese with an English copy; the AI's own text in English | This file + `retrieval_spec.md`; index fields, verbalisations and evaluation records in English; originals untranslated |
 | §5 Not done | Verifying the authenticity of the client's documents | Documents are only parsed and indexed; conflicts are listed, not judged, as before |
 | Database spec | The library holds only official texts | The index is a derived layer over the library; `header` comes from the original's structure; model-written explanations are off by default (§15) |
@@ -291,8 +288,8 @@ No conflict found. Two boundaries for the user to confirm are §15 items 2 and 3
 | Retrieval service | `agent/tools/read_core.py`, `read_server.py` | Tools map / search / list / get / expand / ground / pack / cite_check; a law query takes about 1 s once warm; a real analysis-agent session did map, search and list in 4 turns and 32 s |
 | Prefetch pack | `agent/tools/pack.py` | Absorbs the frame of `sections.py` (structure names and the five tables) |
 | Evaluation | `agent/tools/read_eval.py` → `agent/retrieval_eval.md`, `agent/retrieval_settings.json` | Run on 2026-11-03 (120 sampled per law set, half development, half test). Mean change of nDCG@10 / R@10 on the test split: dense +0.226 / +0.242 (the cross-language set from 0 to 0.87), language balance +0.016 / +0.071, graph expansion +0.007 / +0.033, all on; law reranking −0.004 / −0.021 and about 1.2 s more per query, off (0.153 → 0.252 on the params set, but the 10-item decisions set fell a lot; not adopted under the equal-weight rule fixed beforehand, and the rule was not changed afterwards); products reranking +0.108 / +0.294 and case-file reranking +0.046 / 0, on |
-| Mounts | `.mcp.json`, `agent/tools/make_agents.py` | Analysis, review: tax-case, tax-read, tax-rule, tax-opt-calc (evaluate and fx only); front: tax-case, tax-read, tax-rule, tax-opt-front; polish unchanged |
-| Orchestration | `agent/tools/orchestrate.py` | Builds the products index after a run; OCR before the intake review; before review_intake, analysis, review_draft and review_final it writes the pack and names the pack and the file list in the task |
+| Mounts | `.mcp.json`, `agent/tools/make_agents.py` | Analysis, review: tax-case, tax-read, tax-rule, tax-opt-calc (evaluate and fx only); front: tax-case, tax-read, tax-rule, tax-opt-front |
+| Orchestration | `agent/tools/orchestrate.py` | Builds the products index after a run; OCR before the intake review; before review_intake, analysis and review_draft it writes the pack and names the pack and the file list in the task |
 | Delivery check | `agent/tools/case_server.py` report_check | The draft goes through cite_check: an unresolvable ref and a body figure no source row states are problems; tried on an old draft: every real figure covered, the two false figures planted were caught; leak patterns gained the record id formats |
 
 ## 17. Literature

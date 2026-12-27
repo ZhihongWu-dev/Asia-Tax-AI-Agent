@@ -72,16 +72,6 @@
         "analysis"
       ]
     },
-    "tax-case-polish": {
-      "command": "C:/Coding/Anaconda/envs/tax/python.exe",
-      "args": [
-        "agent/tools/case_server.py",
-        "--root",
-        "cases",
-        "--agent",
-        "polish"
-      ]
-    },
     "tax-case-review": {
       "command": "C:/Coding/Anaconda/envs/tax/python.exe",
       "args": [
@@ -132,20 +122,6 @@
         "rule",
         "--agent",
         "review"
-      ]
-    },
-    "tax-read-polish": {
-      "command": "C:/Coding/Anaconda/envs/tax/python.exe",
-      "args": [
-        "agent/tools/read_server.py",
-        "--root",
-        "cases",
-        "--db",
-        "database",
-        "--rule",
-        "rule",
-        "--agent",
-        "polish"
       ]
     },
     "tax-opt-calc": {

@@ -1,34 +1,33 @@
 # Block A: `agent/`, `.claude/`, `.codex/`, `.mcp.json`, the case folder `cases/`
 
-Builder A, round 1, after step 4a of phase 4 (rulings to S126), 2026-12-25, HEAD `6231c76`. Rows of the files here: 73 file roles, 242
-nodes, 1,969 edges, 93 dismissals. Last `build.py --check --block A --candidates`: errors 0, warnings 0, open candidates 0, unverified 0. No
+Builder A, round 1, after step 4a of phase 4 (rulings to S126), 2026-12-25, HEAD `6231c76`. Rows of the files here: 71 file roles, 237
+nodes, 1,913 edges, 90 dismissals (2026-12-27, after the polish leftovers went). Last `build.py --check --block A --candidates`: errors 0, warnings 0, open candidates 0, unverified 0. No
 `sets.jsonl`, no `local_files.jsonl` (no untracked system file). Every check: `process/round-1/convert/A.md`, `A-2b.md`, `A-2b-close.md`.
 
 ## What it is
 - **Three agents** (`front`, `analysis`, `review`; polish was removed on 2026-11-06). A prompt is the ```text block of the agent's spec
   (`prompted_by`) plus texts in code. `make_agents.py` writes `.claude/agents/*.md`, `.claude/agents.json`, `.claude/mcp/*.json`,
   `make_codex.py` writes `.codex/agents/*.md` (10 tracked files). `make_agents.SERVERS` gives each agent four servers on both
-  executors and Codex adds `tax-files`; `tax-db`, `tax-opt`, `tax-case-polish`, `tax-read-polish` of `.mcp.json` reach no agent.
+  executors and Codex adds `tax-files`; `tax-db`, `tax-opt` of `.mcp.json` reach no agent (the polish servers were removed on 2026-12-27).
 - **One flow, two executors.** `orchestrate.py::build_graph`: six LangGraph nodes (dispatch, review_intake, run, analysis,
   review_draft, render) and the legal lane inside review_draft, 12 `flows_to` with conditions, `exposes` from the function behind
   each node. No front node: the web host (block W) starts the front agent itself, then `orchestrate_codex.py run` (or
   `orchestrate.py run`); `flow:orchestrate_codex.front` is the terminal's loop of `orchestrate_codex.py front`. Line 63 of
   `orchestrate_codex.py` replaces `claude_env`, `call_agent`, `log_row` at run time; `agent/harness.json` chooses the CLI per node.
-- **Case server** `case_server.py`: 25 tools by identity (`offers`: front 15, analysis 13, review 7, polish 9), the only write path
+- **Case server** `case_server.py`: 22 tools by identity (`offers`: front 15, analysis 13, review 7); `render_pdf` is no tool, the render node calls the method, the only write path
   into a case. `access.py` is the read allowlist of `guard_hook.py`, `codex_files.py` (so of `codex_hook.py`), `read_core.py`, `read_index.py`.
 - **Retrieval** `read_server.py`: 8 tools over `read_core.py`; indexes by `law_index.py`, `read_index.py`, `doc_parse.py`; `pack.py`.
 - **Report**: products (block R) → `sections.py` frame and `pack.py` pack → the analysis agent's blocks → `panel.py` builds
   `briefing.md` → review → `report_form.py` client copy → `render_pdf.py` (xelatex) → `briefing.pdf`.
 
 ## Entry points and stores
-- 29 `cmd`; 14 `mcp` (the 13 servers of `.mcp.json`, `served_by` with arguments, and `tax-files`); 37 `mcptool` of this block's three
-  modules; 140 `offers` (80 to them, 48 to R's tools, 12 to L's). A hook or server named in a configuration is `invokes` with `via`.
+- 29 `cmd`; 12 `mcp` (the 11 servers of `.mcp.json`, `served_by` with arguments, and `tax-files`); 34 `mcptool` of this block's three
+  modules; 123 `offers` (63 to them, 48 to R's tools, 12 to L's). A hook or server named in a configuration is `invokes` with `via`.
 - 78 `pat` (25 generated, one generator each; 13 tracked files are generated too): `cases/<case>/…`, `cases/_log/`,
   `.codex/runtime/<case>/…`, `database/index/`, one per kind of file, from the code and `agent/case_mcp_spec.md` (`cases/`, `.codex/runtime/`
   never opened). A run's products are R's patterns; one of mine lies inside R's folder (the records index; the preview card's update.json is no longer written, 2026-12-27). Four are the `<file>.prev` copies, one per folder (S102).
-- 24 `env` (names from the code; `.env`, `key.md` never opened), 11 `ext`, 37 `conv` with 107 `governs` and 33 `checks`. Dismissed: 69
-  file names that are no data file (23 compared by `access.py`, 32 under the tests' temporary roots, 14 others), 3 keys, 2 stale
-  paths, 10 `nocaller` (the test methods the unittest runner calls; the two dead functions `reasons.unchanged_from` and `sections.scenario_words` were removed on 2026-12-27).
+- 25 `env` (names from the code; `.env`, `key.md` never opened), 11 `ext`, 37 `conv` with 104 `governs` and 33 `checks`. Dismissed: 75
+  file names that are no data file (22 compared by `access.py`, 37 in the tests, 16 others), 3 keys, 2 citations of an archived note, 10 `nocaller` (the test methods the unittest runner calls; the two dead functions `reasons.unchanged_from` and `sections.scenario_words` were removed on 2026-12-27).
 
 ## How these sources are written
 - **Agents and keys**: 54 `reads` from an agent to a file the allowlist admits and a prompt or task names (S33). `writes` from the

@@ -77,8 +77,6 @@ class Files:
         return {"hits": hits}
 
     def read_image(self, path: str):
-        if self.role == "polish":
-            raise PermissionError("polish reads the render_pdf layout report")
         p = self.path(path)
         if p.suffix.lower() not in (".png", ".jpg", ".jpeg"):
             raise PermissionError("only case image pages may be read here")
@@ -91,6 +89,5 @@ def build_server(role, case_id):
     files = Files(role, case_id)
     server = MCPServer("tax-files")
     for name in ("read_file", "list_files", "search", "read_image"):
-        if name != "read_image" or role != "polish":
-            server.add_tool(getattr(files, name), name=name)
+        server.add_tool(getattr(files, name), name=name)
     return server

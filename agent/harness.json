@@ -15,9 +15,6 @@
   "analysis": {"model": "qwen3.8-max", "reasoning": "high"},
   "review_intake": {"reasoning": "high"},
   "review_draft": {"reasoning": "high"},
-  "review_final": {"reasoning": "high"},
-  "review_legal": {"model": "qwen3.8-max", "reasoning": "xhigh"},
-  "review_final_legal": {"reasoning": "xhigh"},
-  "polish": {"reasoning": "medium"}
+  "review_legal": {"model": "qwen3.8-max", "reasoning": "xhigh"}
  }
 }

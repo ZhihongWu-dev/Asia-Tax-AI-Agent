@@ -1,8 +1,8 @@
 #!/usr/bin/env python
-"""PreToolUse hook: the read-side isolation of the four case agents (agent/case_mcp_spec.md §3, §6).
+"""PreToolUse hook: the read-side isolation of the three case agents (agent/case_mcp_spec.md §3, §6).
 
-Only acts when the hook input carries agent_type front / analysis / polish / review (i.e. the call happens inside one of
-the four agents' `claude --agent` sessions). Denies, with a reason:
+Only acts when the hook input carries agent_type front / analysis / review (i.e. the call happens inside one of
+the three agents' `claude --agent` sessions). Denies, with a reason:
   - any Edit / Write under cases/ (writes go through the tax-case server);
   - Read / Grep / Glob of anything in a case folder that access.py does not list for the agent (an allowlist since 2026-11-12);
   - Read / Grep / Glob outside cases/ (code, configuration and specifications are not the agents' to read);
@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import access  # noqa: E402
 
-AGENTS = ("front", "analysis", "polish", "review")
+AGENTS = ("front", "analysis", "review")
 WRITE_TOOLS = ("Edit", "Write", "MultiEdit", "NotebookEdit")
 READ_TOOLS = ("Read", "Grep", "Glob")
 OUTSIDE = "read the case's files (cases/<case_id>/...); the library and the products are read through tax-read"
@@ -59,8 +59,6 @@ def main():
             return 0
         if tool not in READ_TOOLS:
             return 0
-        if agent == "polish" and tool == "Read" and str(raw).lower().endswith((".pdf", ".png", ".jpg", ".jpeg")):
-            return deny("polish works from the render_pdf layout report; its model cannot take images or PDFs")
         if tool in ("Grep", "Glob"):
             if target is None:
                 return deny("give a path inside the case (cases/<case_id>/...) so the search does not sweep other agents' notes")

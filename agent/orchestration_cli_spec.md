@@ -2,7 +2,7 @@
 
 This English version is the master (since 2026-11-25); `agent/orchestration_cli_spec.zh.md` is its Chinese translation, updated with it.
 
-2026-11-01. This document defines only how the four agents are started, the order they run in and when the flow stops. Each agent's duties are in its own spec; case reads, writes and the ledger are in `agent/case_mcp_spec.md`. The implementation file is `agent/tools/orchestrate.py`, its checks are in `agent/tools/test_orchestrate.py`.
+2026-11-01. This document defines only how the three agents are started, the order they run in and when the flow stops. Each agent's duties are in its own spec; case reads, writes and the ledger are in `agent/case_mcp_spec.md`. The implementation file is `agent/tools/orchestrate.py`, its checks are in `agent/tools/test_orchestrate.py`.
 
 **Language**: only the body of the Chinese spec is in Chinese. Everything else is in English: code, comments, logs, the task text handed to agents, and the CLI's prompts, status and stop messages.
 
@@ -14,7 +14,7 @@ This English version is the master (since 2026-11-25); `agent/orchestration_cli_
 | Orchestration | LangGraph | The next step: nodes, branches, return loops, stops |
 | Facts | Case files | Status, products, checklists |
 
-- The front agent is the only interactive session and the only agent the client talks to. Analysis, polish and review are each started by the orchestrator as a headless `claude -p`, with a fresh context every time. The front no longer starts them as subagents.
+- The front agent is the only interactive session and the only agent the client talks to. Analysis and review are each started by the orchestrator as a headless `claude -p`, with a fresh context every time. The front no longer starts them as subagents.
 - The orchestrator makes no tax judgment, changes nothing an agent wrote and does not replace review. It looks only at files, checklist verdicts and the two self-checks.
 - LangGraph only: no LangChain model or agent layer, no LangSmith, no account needed.
 - All status is derived from the case files and the graph holds no business state, so there is no checkpointer. After an interruption, running `run` again continues from the current status.
@@ -22,7 +22,7 @@ This English version is the master (since 2026-11-25); `agent/orchestration_cli_
 
 ## 2. Flow
 
-The order is analysis, review of the draft, polish, review of the final report. Substance is settled before expression changes; after polish, the only question is whether the meaning changed.
+The order is analysis, review of the draft (with the legal-reasoning lane beside it, §12), then the program's render step, which typesets the reviewed draft for the client (§13). There is no polish stage and no final comparison since 2026-11-06.
 
 **Nodes**
 
@@ -32,27 +32,25 @@ The order is analysis, review of the draft, polish, review of the final report. 
 | `run` | program | intake_ok | Builds `intake/run_input.json` from facts.json plus `closing_answers(answers.json)` and the constraints of constraints.json (exclude, consider, allow_restructure, payback_max, allowed_subjects); when facts.json gives no `fx`, it fetches with the optimization layer's `tools/fx.py` the exchange rates of the payment day (`date`) from the payment currency into every library jurisdiction's currency, keeps them in `intake/fx.json` (fetched once per case, currency and day, reused after that) and embeds the whole table as `fx` in run_input.json, so the run id covers the rates; when not a single rate can be fetched nothing is embedded and the products flag `fx_missing` as before (2026-11-11). Then `validate_input`, optimizer `run`, `round_set_run`; `diff` when there is an earlier round | The ledger has a run_id |
 | `analysis` | analysis | ran | Writes the draft and its sources | The draft or its sources were updated and `report_check(draft)` has no problems |
 | `review_draft` | review | drafted | Checks the substance of the draft | `review.md` is newer than the draft and has a valid verdict |
-| `polish` | polish | reviewed | Rewrites the report and produces the PDF | The report files were updated and `report_check(polished)` has no problems |
-| `review_final` | review | polished | Compares the report with the draft | `review_final.md` is newer than the report and has a valid verdict |
+| `render` | program | reviewed | Applies the reviewers' replacements to the draft, writes the client copy `briefing.polished.md`, renders `briefing.pdf` and runs `report_check(draft)` again | `briefing.pdf` is newer than the draft and the checklists |
 
-**The three review stages**
+**The review stages**
 
 | Stage | Checks | File | Verdict |
 |---|---|---|---|
 | 1 | The intake package against the original documents | `intake/review_intake.md` | `RUNNABLE` / `REVISE` |
-| 2 | The draft's figures, law, structure, open items and assumptions | `report/<run_id>/review.md` | `POLISHABLE` / `REVISE` |
-| 3 | Whether the report changed any meaning, lost any premise and reads clearly for the client. Substance is not reviewed again | `report/<run_id>/review_final.md` | `DELIVERABLE` / `REVISE` |
+| 2 | The draft's figures, law, structure, open items and assumptions, and whether it reads clearly for the client | `report/<run_id>/review.md` | `DELIVERABLE` / `REVISE` |
+| 3 (legal-reasoning lane, beside stage 2) | Each sentence that states a legal reason, against the provision, the rule and its parameters | `report/<run_id>/review_legal.md` | `DELIVERABLE` / `REVISE` |
 
-A `REVISE` checklist carries a line `RETURN: analysis`, `RETURN: polish` or `RETURN: front` before the verdict. Stage 1 always returns to the front and has no such line; stage 2 may not say `polish`. When a checklist involves several parties, name the earliest in the flow, because everything after it is redone.
+A `REVISE` checklist carries a line `RETURN: analysis` or `RETURN: front` before the verdict (the legal lane: `RETURN: analysis` only). Stage 1 always returns to the front and has no such line. When a checklist involves several parties, name the earliest in the flow, because everything after it is redone.
 
-**Status** (replaces drafted, polished and delivered in §2 of the case spec and adds reviewed; the rest is unchanged)
+**Status** (replaces drafted and delivered in §2 of the case spec and adds reviewed; the rest is unchanged)
 
 | Status | Condition |
 |---|---|
-| drafted | `briefing.md` exists; `review.md` is missing, older than the draft or ends with `REVISE` |
-| reviewed | `review.md` ends with `POLISHABLE` and is newer than the draft; the report is missing or older than `review.md` |
-| polished | The report is newer than `review.md`; `review_final.md` is missing, older than the report or ends with `REVISE` |
-| delivered | `review_final.md` ends with `DELIVERABLE` and is newer than the report |
+| drafted | `briefing.md` exists; `review.md` (or `review_legal.md` where the legal lane ran) is missing, older than the draft or ends with `REVISE` |
+| reviewed | The checklists end with `DELIVERABLE` and are newer than the draft; `briefing.pdf` is missing or older than the draft or the checklists |
+| delivered | `briefing.pdf` is newer than the draft and the checklists |
 
 **Routing**
 
@@ -62,15 +60,13 @@ A `REVISE` checklist carries a line `RETURN: analysis`, `RETURN: polish` or `RET
 | Stage 1 `REVISE` | Stop, `need_front` |
 | `run` complete | `analysis` |
 | Analysis self-check has problems | `analysis` again, with the problem list in the task |
-| `POLISHABLE` | `polish` |
-| `RETURN: analysis` (stages 2, 3) | `analysis` |
-| Polish self-check has problems | `polish` again, with the problem list in the task |
-| Polish recorded new `issues` and made no PDF | `analysis`, with the `issues` text in the task |
-| `RETURN: polish` (stage 3) | `polish` |
-| `RETURN: front` (stages 2, 3) | Stop, `need_front` |
-| `DELIVERABLE` | End, `delivered` |
+| `DELIVERABLE` (both checklists) | `render` |
+| `RETURN: analysis` (stage 2 or the legal lane) | `analysis` |
+| `RETURN: front` (stage 2) | Stop, `need_front` |
+| A replacement the render step cannot apply, or its self-check has problems | `analysis`, with the problems in the task |
+| `render` complete | End, `delivered` |
 
-On every `REVISE` return the program first calls `round_revise`, which adds one to the revision number. When analysis rewrites the draft, the file times drop the status back to drafted, so review and polish run again by themselves. A re-check covers only what changed, as the review spec says.
+On every `REVISE` return the program first calls `round_revise`, which adds one to the revision number. When analysis rewrites the draft, the file times drop the status back to drafted, so review runs again by itself. A re-check covers only what changed, as the review spec says.
 
 **Stops**
 
@@ -105,7 +101,6 @@ Python is the `tax` environment's interpreter. Once `handoff.md` is written and 
 |---|---|---|---|
 | front | qwen3.8-flash | interactive | none |
 | analysis | qwen3.8-flash | headless | 150 |
-| polish | qwen3.8-flash | headless | 90 |
 | review | qwen3.8-flash | headless | 80 |
 
 **Headless call**
@@ -139,10 +134,8 @@ claude -p "<task>" --agents .claude/agents.json --agent <name> --mcp-config .cla
 | `review_intake` | `Check the intake package of case <case_id>.` |
 | `analysis` | `Write the briefing draft for case <case_id>, run <run_id>.` |
 | `review_draft` | `Check the briefing draft of case <case_id>, run <run_id>.` |
-| `polish` | `Polish the reviewed draft of case <case_id>, run <run_id> and produce the PDF.` |
-| `review_final` | `Compare the polished report with the draft of case <case_id>, run <run_id>.` |
 
-A repeat run adds `Revision <n>. Reason: <reason>`, where the reason is the checklist path (`see <path>`), the self-check problems or the `issues` text.
+A repeat run adds `Revision <n>. Reason: <reason>`, where the reason is the checklist path (`see <path>`) or the self-check problems.
 
 **Processes**
 
@@ -153,7 +146,7 @@ A repeat run adds `Revision <n>. Reason: <reason>`, where the reason is the chec
 ## 4. Graph
 
 - The graph state holds flow information only: `case_id`, `next`, `last_node`, `stop`, `detail`, `reason`, `redo`, the node counts and the nodes run.
-- The nodes are `dispatch` plus the six in §2. `dispatch` picks the entry from `round_current` and the checklists, so the graph can resume from any status.
+- The nodes are `dispatch` plus the five in §2. `dispatch` picks the entry from `round_current` and the checklists, so the graph can resume from any status.
 - After every node the status is derived from the files again before routing.
 - Conditional edges name their legal destinations, so the exported graph shows only real paths.
 - `recursion_limit` is 60; the real bound comes from `revision_limit`.
@@ -205,7 +198,7 @@ Principles:
 1. **One round is one edition of the formal report.** Feedback no longer means one round per point: the points the client brings back accumulate in the current round, and each produces only a program-generated preview card; a new edition is written only when a condition of §9.4 holds.
 2. **The program chooses the path, not a model.** Whether to write a report, and whether to rewrite it in full or revise the last edition, is computed from the product differences and the ledger.
 3. **When in doubt, rewrite in full.** Every decision has a fallback: a condition not met, a failed alignment, or a review that finds the text inconsistent all fall back to a full rewrite. The worst case is today's speed, never a wrong report.
-4. **A revision starts from the last finished edition, not from notes.** The analysis and polish agents may read the last delivered report; no agent reads its notebooks across rounds, as before.
+4. **A revision starts from the last finished edition, not from notes.** The analysis agent may read the last delivered report; no agent reads its notebooks across rounds, as before.
 5. **Numbers still come only from this round's products.** Text carried over from the last edition is checked against this round's products like any other text.
 
 ### 9.2 Terms
@@ -215,7 +208,7 @@ Principles:
 | Feedback | A client message on which the front agent changed facts, answers or constraints |
 | Preview | One optimization run on the current intake package, without registering a run_id; products in `intake/preview/<run_id>/`; only judgment points answered against the client are treated as closed |
 | Preview card | A summary of the change, computed by the program from the preview products and the baseline products and handed to the host; not stored as a file (§9.3) |
-| Baseline edition | The last delivered report: its run_id, draft, sources table, polished report and products. A case's first report has no baseline |
+| Baseline edition | The last delivered report: its run_id, draft, sources table, client copy and products. A case's first report has no baseline |
 | Revised edition | A new edition made by revising the baseline: only the affected parts are rewritten, the rest is carried over |
 | Full rewrite | Written from scratch: today's flow |
 
@@ -227,7 +220,7 @@ client feedback ── front updates the intake ── intake_check clean ──
                                                                           any condition of §9.4 ┘
                                                                                                 ▼
 review_intake (light / full) ── run ── impact ──┬── none   : stop no_change, the report stands, the front tells the client
-                                               ├── revise : analysis (revise) ── review_draft ── polish (carry unchanged parts) ── review_final
+                                               ├── revise : analysis (revise) ── review_draft ── render
                                                └── full   : today's flow
 ```
 
@@ -294,8 +287,6 @@ A program node `impact` runs after `run` and before `analysis` and writes `repor
 | `review_intake` | Checks only the changes since the last `RUNNABLE`. The program compares with the snapshot (§9.8), writes `log/intake_changes.md`, and each change is checked against the documents and the client's words | A snapshot exists, no new documents, at most 10 changed leaves | Otherwise a full check |
 | `analysis` | Reads the baseline draft and sources table, `impact.json` and this round's products, and delivers a **complete** new draft and sources table. The places listed in `sections` and `stale` must be rewritten; the rest may be carried over as it stands, after confirming against this round's products that it still holds. Structures keep their baseline names: Plan A stays Plan A, a new structure takes the next letter | `impact.level = revise` | When carried text cannot be reconciled with the new facts, the agent records the line `REWRITE: full` in this round's notebook with `notes_append`; the orchestrator then switches to a full rewrite |
 | `review_draft` | Checks `sections`, `stale` and the changes note; the program checks every figure of the whole text against this round's products; the reviewer reads the carried parts for contradictions with the changes | Same | The checklist writes `REWRITE: full` before its last line; the analysis is sent back for a full rewrite, which does not count as an ordinary revision |
-| `polish` | The program first carries over, verbatim, the sections of the baseline polished report whose draft section is unchanged, aligned by section heading; the polish agent works only on the other sections; `render_pdf` makes the PDF again | The headings of the baseline polished report and the baseline draft correspond one to one | Otherwise the whole report is polished |
-| `review_final` | Compares only the changed sections; the program checks that the carried sections are unchanged word for word | Same | As today |
 
 ### 9.7 Concurrency and dates
 
@@ -312,7 +303,7 @@ A program node `impact` runs after `run` and before `analysis` and writes `repor
 | Intake snapshot | On `write_review(intake, RUNNABLE)` the service copies facts, answers, sources, constraints and notes to `intake/reviewed/round-N/`, the baseline for the next light check and for the `none` decision |
 | Preview directory | `intake/preview/<run_id>/`; not registered, not under `report/`, not counted as an old run's products |
 | Sources table | A new entry kind `kind: name`: `{where: "Plan A", ref: <structure signature>}`. The preview card and revised editions keep names through it |
-| Read guard hook | With `mode = revise` the analysis agent may read `report/<baseline_run>/briefing.md` and `briefing.sources.json`, and the polish agent `report/<baseline_run>/briefing.polished.md`; other reads of old runs stay refused; the notebook rule is unchanged |
+| Read guard hook | With `mode = revise` the analysis agent may read `report/<baseline_run>/briefing.md`, `briefing.sources.json` and `briefing.polished.md`; other reads of old runs stay refused; the notebook rule is unchanged |
 | Stop reasons | Adds `no_change`: the front agent tells the client the report stands and gives the points of the preview card |
 | Task text | A revised edition appends `Mode: revise against run <baseline_run>; see report/<run_id>/impact.json` |
 
@@ -326,7 +317,6 @@ Each is checked by the program, not left to a model.
 | Every sentence in `stale` changed in the new draft | `report_check` compares: those fragments may not appear unchanged |
 | The sections in `sections` did change, and the changes note quotes only `impact.json` | `report_check` compares with the baseline draft |
 | Structure names agree with the baseline | The `kind: name` entries of the sources table are compared with the baseline's: the same signature has the same name |
-| Carried polished sections are unchanged word for word | `report_check(polished)` |
 | Every figure of a preview card or delivery note is in the matching products | The host's figure check |
 | No more than 3 revised editions in a row | `impact` reads `revise_chain` |
 | Alignment only by structure signature | `diff`, `impact` and `card` share one signature function, with tests |
@@ -343,7 +333,7 @@ Each is checked by the program, not left to a model.
 | Case | Time |
 |---|---|
 | Each feedback to its preview card | 1–2 minutes: one front turn plus 6 s of optimization |
-| Revised edition | about 30–50 minutes: light check 5, analysis 15–30, review 5–7, polish 3–5, final comparison 3 |
+| Revised edition | about 25–45 minutes: light check 5, analysis 15–30, review 5–7, render 1 (polish and the final comparison went on 2026-11-06) |
 | Full rewrite | as today, about 2 hours |
 | `none` | under 1 minute |
 
@@ -388,28 +378,26 @@ The retrieval layer is designed in `agent/retrieval_spec.md`. The orchestrator d
 |---|---|
 | After an optimizer run is registered (and after a preview run) | Builds the run's products index `intake/products/<run_id>/index/records.sqlite` |
 | Before review_intake | Builds the case-file index and reads the scanned documents once by OCR (cached by file hash, `intake/index/`) |
-| Before review_intake, analysis, review_draft, review_final (and polish, §12) | Writes the prefetch pack `report/<run_id>/pack/<node>.md` (under `intake/index/pack/` while there is no run) and names the pack and the case's file list in the task |
+| Before review_intake, analysis and review_draft | Writes the prefetch pack `report/<run_id>/pack/<node>.md` (under `intake/index/pack/` while there is no run) and names the pack and the case's file list in the task |
 | Delivery check | report_check runs cite_check on the draft |
 
 A failure of any of these is logged in one line and does not fail the node: the agent can still find things itself with tax-read.
 
 ## 12. The legal-reasoning lane and re-check scope (2026-11-03)
 
-review_draft and review_final each run two review agents at the same time: the main review (stages 2 and 3 of the review spec) and the legal-reasoning lane (stage 4, `agent/review_agent_spec.md` §3a). Why: the round-3 reviews of CASE-20261102-a032c0 passed a wrong statement of the Singapore headline-rate test three times; checking each sentence's reason against the provision is a separate job from checking figures against products.
+review_draft runs two review agents at the same time: the main review (stage 2 of the review spec) and the legal-reasoning lane (stage 3, `agent/review_agent_spec.md` §3a). Why: the round-3 reviews of CASE-20261102-a032c0 passed a wrong statement of the Singapore headline-rate test three times; checking each sentence's reason against the provision is a separate job from checking figures against products.
 
 | Step | What the program does |
 |---|---|
-| Before the node | Marks the run (`report/<run_id>/.lanes`), so the stage passes only when both checklists pass; writes the lane's extract with `agent/tools/reasons.py` (`pack/legal_draft.md` or `pack/legal_polished.md`): the sentences that state a legal reason with their rows, the citations each sentence names in words (resolved by the program, back references within the paragraph included), the provisions (thresholds and conditions in full first, shortened only when the extract would be too long), rules with parameter values, and decisions; every provision the recommended structure's all-favourable branch applies is laid out too, so the lane looks there before searching (speed-up of 2026-11-04) |
-| Which sentences | review_draft, first check of the run: all; re-check: those on lines changed since the last check of the same run; review_final: those of the polished report not word for word in the draft |
+| Before the node | Marks the run (`report/<run_id>/.lanes`), so the stage passes only when both checklists pass; writes the lane's extract with `agent/tools/reasons.py` (`pack/legal_draft.md`): the sentences that state a legal reason with their rows, the citations each sentence names in words (resolved by the program, back references within the paragraph included), the provisions (thresholds and conditions in full first, shortened only when the extract would be too long), rules with parameter values, and decisions; every provision the recommended structure's all-favourable branch applies is laid out too, so the lane looks there before searching (speed-up of 2026-11-04) |
+| Which sentences | review_draft, first check of the run: all; re-check: those on lines changed since the last check of the same run |
 | Nothing to check | When the extract is empty and the last lane checklist passed (or there is none to re-check), the program writes the lane's checklist with the pass verdict and the lane does not run |
-| During the node | The lane runs in a thread beside the main review (`review_legal`, `review_final_legal` in log/runs/); its turns and seconds go into the node's row (`lane_turns`, `lane_seconds`) |
-| After the node | A lane failure or a lane that wrote nothing fails the node. When either checklist says REVISE, the furthest return wins (front, then analysis, then polish) and the author's task names every checklist that sent it back |
+| During the node | The lane runs in a thread beside the main review (`review_legal` in log/runs/); its turns and seconds go into the node's row (`lane_turns`, `lane_seconds`) |
+| After the node | A lane failure or a lane that wrote nothing fails the node. When either checklist says REVISE, the furthest return wins (front, then analysis) and the author's task names every checklist that sent it back |
 
 Re-check scope: a review node is told "this is a re-check" only when its last checklist was of the same run of the same round (`log/reviewed/<node>/run.txt`), and only when the difference is under 60% of the files; otherwise it checks the draft as new. (The first draft review of round 3 was handed a 64,000-character diff against another run's draft and treated a new draft as a re-check.)
 
-Polish pack: before polish the program writes `pack/polish.md`: the files it works from, the program tables that the draft's `{{block:<name>}}` markers stand for, what report_check tests on the polished report, and the diagram format, so polish does not read the system's code (round 3: 19 Reads, 16 Greps, mostly of case_server.py and render_pdf.py). report_check expands the markers before comparing the polished report's figures with the draft's.
-
-Incremental polish (2026-11-05): when a polish node succeeds, the program keeps the draft and sources table it worked from in `log/polished/` (with `run.txt`). When analysis later changes the draft of the same run, the next polish task names the difference file `log/polish_changes.md`; polish carries those changes into the polished report with `edit_polished` and sends changed sources rows with append, without rewriting the whole. With no polished report of the same run, an unchanged draft (a return from the final review) or a difference over 60% of the files, polish runs as before. Reason: in trial case CASE-20261104-7e57a1, run 20261104-d2239ced, analysis changed one sentence and polish still rewrote every part (6.2 minutes); the return from the final review, done with edit_polished only, took 1.2 minutes.
+The polish pack (`pack/polish.md`) and incremental polish (2026-11-05) went with the polish stage on 2026-11-06 (§13).
 
 ## 13. No polish and no final comparison (2026-11-06)
 

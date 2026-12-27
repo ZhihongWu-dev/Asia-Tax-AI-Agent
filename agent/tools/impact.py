@@ -8,7 +8,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
 CASES = PROJECT / "cases"
-SPECS = ("agent/analysis_agent_spec.md", "agent/polish_agent_spec.md")
+SPECS = ("agent/analysis_agent_spec.md",)
 REVISE_CHAIN_MAX = 3
 LIGHT_LINES_MAX = 40
 SECTIONS = {"first": ["1", "3", "4", "5", "6", "7"], "scenario": ["1", "5"], "requirements": ["6", "7"], "open": ["7", "A"],
@@ -291,7 +291,7 @@ def impact(case_id, run_id, review_says_full=False):
        vn["database_version"].get("doc_csv_sha256") != vo["database_version"].get("doc_csv_sha256"):
         return done("full", "the law in the library changed since the last edition (rule.csv or doc.csv)")
     if bprev.get("spec_sha") and bprev["spec_sha"] != out["spec_sha"]:
-        return done("full", "the analysis or polish spec changed since the last edition")
+        return done("full", "the analysis spec changed since the last edition")
     chain = 0
     led = ledger(case_id)
     for r in sorted((r for r in led["rounds"] if r.get("run_id") and r["round"] < led["current"]), key=lambda r: -r["round"]):

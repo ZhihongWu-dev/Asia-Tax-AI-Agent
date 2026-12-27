@@ -4,7 +4,7 @@
   python agent/tools/mcp_call.py <server> <tool> '<json arguments>'
   python agent/tools/mcp_call.py <server> list
 
-Servers: tax-db, tax-rule, tax-opt-front, tax-opt, tax-case-front, tax-case-analysis, tax-case-polish, tax-case-review. Same code paths as
+Servers: tax-db, tax-rule, tax-opt-front, tax-opt, tax-case-front, tax-case-analysis, tax-case-review. Same code paths as
 the MCP servers (build_server + call_tool), so an answer here is what the host would receive. Used when a session was
 started before .mcp.json existed or for scripted checks; the agents' normal path is the MCP host. Arguments may also be
 given as a path to a JSON file prefixed with @ (e.g. @args.json) to avoid shell quoting.

@@ -53,7 +53,6 @@ export const zh: Translation = {
     "Front agent": "前台 Agent",
     "Review agent": "复核 Agent",
     "Analysis agent": "分析 Agent",
-    "Polish agent": "润色 Agent",
     "Optimizer": "优化程序",
     "Front agent · Thought process": "前台 Agent · 思考过程",
     "The report has been delivered.": "报告已交付。",

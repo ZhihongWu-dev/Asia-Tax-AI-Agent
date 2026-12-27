@@ -1,11 +1,11 @@
 edge,sig,writer,src_block,dst_block,signers,state,detail
-agent:analysis --reads--> pat:cases/<case>/intake/products/<run>/hops/<id>.json,d803a22b8d85,A,A,R,R,confirmed,R: confirm
+agent:analysis --reads--> pat:cases/<case>/intake/products/<run>/hops/<id>.json,ad38c73b0958,A,A,R,R,confirmed,R: confirm
 agent:front --prompted_by--> file:apps/api/server.py,c41a6a401ea6,W,A,W,A,confirmed,A: confirm
-agent:review --reads--> pat:cases/<case>/intake/products/<run>/deltas.json,8685cf4cc97c,A,A,R,R,confirmed,R: confirm
-agent:review --reads--> pat:cases/<case>/intake/products/<run>/hops/<id>.json,0b034f3e2dab,A,A,R,R,confirmed,R: confirm
-agent:review --reads--> pat:cases/<case>/intake/products/<run>/ranking.json,87b37f8c23f8,A,A,R,R,confirmed,R: confirm
-agent:review --reads--> pat:cases/<case>/intake/products/<run>/tax.json,098fe95768b8,A,A,R,R,confirmed,R: confirm
-agent:review --reads--> pat:cases/<case>/intake/products/<run>/variants.json,07dc43b612bb,A,A,R,R,confirmed,R: confirm
+agent:review --reads--> pat:cases/<case>/intake/products/<run>/deltas.json,647db7982543,A,A,R,R,confirmed,R: confirm
+agent:review --reads--> pat:cases/<case>/intake/products/<run>/hops/<id>.json,bbaaf9ff401e,A,A,R,R,confirmed,R: confirm
+agent:review --reads--> pat:cases/<case>/intake/products/<run>/ranking.json,3489e8a14bb1,A,A,R,R,confirmed,R: confirm
+agent:review --reads--> pat:cases/<case>/intake/products/<run>/tax.json,a10f2f9915d2,A,A,R,R,confirmed,R: confirm
+agent:review --reads--> pat:cases/<case>/intake/products/<run>/variants.json,43b637443afd,A,A,R,R,confirmed,R: confirm
 api:GET /api/cases/{case_id}/panel --serves--> pat:cases/<case>/report/<run>/panel.json,575196901940,W,W,A,A,confirmed,A: confirm
 api:GET /api/cases/{case_id}/report/{run_id}/briefing.pdf --serves--> pat:cases/<case>/report/<run>/briefing.pdf,1cc6f15796d1,W,W,A,A,confirmed,A: confirm
 cmd:rule/tools/build.py --reads--> file:database/clause.csv,ecc98d256b4d,R,R,L,L,confirmed,L: confirm
@@ -86,8 +86,6 @@ conv:law-content-is-not-code --governs--> file:agent/front_agent_spec.md,1d5bb91
 conv:law-content-is-not-code --governs--> file:agent/front_agent_spec.zh.md,29802a10d437,W,W,A,A,confirmed,A: confirm
 conv:law-content-is-not-code --governs--> file:agent/orchestration_cli_spec.md,c1bb9af4d310,W,W,A,A,confirmed,A: confirm
 conv:law-content-is-not-code --governs--> file:agent/orchestration_cli_spec.zh.md,37ff7d83f518,W,W,A,A,confirmed,A: confirm
-conv:law-content-is-not-code --governs--> file:agent/polish_agent_spec.md,d239db099e22,W,W,A,A,confirmed,A: confirm
-conv:law-content-is-not-code --governs--> file:agent/polish_agent_spec.zh.md,bbdb064b3d40,W,W,A,A,confirmed,A: confirm
 conv:law-content-is-not-code --governs--> file:agent/retrieval_spec.md,05dbfda85202,W,W,A,A,confirmed,A: confirm
 conv:law-content-is-not-code --governs--> file:agent/retrieval_spec.zh.md,3ccce9e4115b,W,W,A,A,confirmed,A: confirm
 conv:law-content-is-not-code --governs--> file:agent/review_agent_spec.md,136376794b75,W,W,A,A,confirmed,A: confirm
@@ -163,8 +161,6 @@ conv:specs-english-master --governs--> file:agent/front_agent_spec.md,c22135ed87
 conv:specs-english-master --governs--> file:agent/front_agent_spec.zh.md,1211e053bf38,W,W,A,A,confirmed,A: confirm
 conv:specs-english-master --governs--> file:agent/orchestration_cli_spec.md,796e7af6d3da,W,W,A,A,confirmed,A: confirm
 conv:specs-english-master --governs--> file:agent/orchestration_cli_spec.zh.md,0d92cd783f65,W,W,A,A,confirmed,A: confirm
-conv:specs-english-master --governs--> file:agent/polish_agent_spec.md,e1d2b5967248,W,W,A,A,confirmed,A: confirm
-conv:specs-english-master --governs--> file:agent/polish_agent_spec.zh.md,5ac274f6559b,W,W,A,A,confirmed,A: confirm
 conv:specs-english-master --governs--> file:agent/retrieval_spec.md,9318995e47fe,W,W,A,A,confirmed,A: confirm
 conv:specs-english-master --governs--> file:agent/retrieval_spec.zh.md,cd45023e0412,W,W,A,A,confirmed,A: confirm
 conv:specs-english-master --governs--> file:agent/review_agent_spec.md,bf4f1a302a1a,W,W,A,A,confirmed,A: confirm
@@ -490,7 +486,7 @@ sec:README.md#agents-and-their-prompts --documents--> agent:review,54d6329dcacf,
 sec:README.md#agents-and-their-prompts --documents--> cmd:agent/tools/make_agents.py,b66526b05eb2,W,W,A,A,confirmed,A: confirm
 sec:README.md#agents-and-their-prompts --documents--> cmd:agent/tools/make_codex.py,aac229397652,W,W,A,A,confirmed,A: confirm
 sec:README.md#agents-and-their-prompts --documents--> file:agent/harness.json,d223b0bd0ed9,W,W,A,A,confirmed,A: confirm
-sec:README.md#agents-and-their-prompts --mirrors--> file:agent/harness.json,e89f6031a04a,W,W,A,A,confirmed,A: confirm
+sec:README.md#agents-and-their-prompts --mirrors--> file:agent/harness.json,298ba7864d27,W,W,A,A,confirmed,A: confirm
 sec:README.md#how-a-case-runs --mirrors--> sec:agent/orchestration_cli_spec.md#8,c198e371ea7b,W,W,A,A,confirmed,A: confirm
 sec:README.md#taxrora --documents--> dir:agent/,6819174899a3,W,W,A,A,confirmed,A: confirm
 sec:README.md#taxrora --documents--> dir:database/,c0081ce3a574,W,W,L,L,confirmed,L: confirm
@@ -533,7 +529,7 @@ sec:agent/orchestration_cli_spec.md#9.9 --specifies--> sym:apps/api/server.py::c
 sec:agent/orchestration_cli_spec.md#9.9 --specifies--> sym:apps/api/server.py::unsupported,32c92f6b0bb3,A,A,W,W,confirmed,W: confirm
 sec:agent/retrieval_spec.md#14 --mirrors--> sec:goals.en.md#4.1,e45b05fd94c5,A,A,W,W,confirmed,W: confirm
 sec:agent/retrieval_spec.md#14 --mirrors--> sec:goals.en.md#4.3,5b1f089524b8,A,A,W,W,confirmed,W: confirm
-sec:agent/retrieval_spec.md#14 --mirrors--> sec:goals.en.md#4.4,7321d88c257d,A,A,W,W,confirmed,W: confirm
+sec:agent/retrieval_spec.md#14 --mirrors--> sec:goals.en.md#4.4,ccc9416ba740,A,A,W,W,confirmed,W: confirm
 sec:agent/retrieval_spec.md#14 --mirrors--> sec:goals.en.md#4.5,08ffdaa7c585,A,A,W,W,confirmed,W: confirm
 sec:agent/retrieval_spec.md#14 --mirrors--> sec:goals.en.md#5,34ab232cfca4,A,A,W,W,confirmed,W: confirm
 sec:case_end2end/README.md#regenerating --documents--> cmd:rule/tools/eval.py,065ce15dfa38,W,W,R,R,confirmed,R: confirm

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """tax-case: the case-file MCP server (agent/case_mcp_spec.md). The only write path of the four agents into cases/<case_id>/.
 
-  python agent/tools/case_server.py --root cases --agent front|analysis|polish|review
+  python agent/tools/case_server.py --root cases --agent front|analysis|review
 
 Reads are not served here (the host's Read / Glob / Grep do that); logging is not done here (host PostToolUse hook).
 The server does three things: writes with semantics (append-only files, .prev copies, JSON and verdict checks), the
@@ -22,10 +22,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
 SERVER_VERSION = "0.1"
-AGENTS = ("front", "analysis", "polish", "review")
+AGENTS = ("front", "analysis", "review")                   # 2026-11-06: no polish agent
 BOOKS = {"front": ("reading", "construal", "ask", "rounds"),
          "analysis": ("products", "law", "paths", "flags"),
-         "polish": ("plan", "changes", "issues"),
          "review": ("expect", "recalc", "checks", "legal")}
 INTAKE_NAMES = ("facts", "sources", "answers", "notes", "constraints", "handoff")
 INTAKE_FILES = {"facts": "facts.json", "sources": "sources.json", "answers": "answers.json", "notes": "notes.md",
@@ -34,8 +33,7 @@ DIRTY_NAMES = ("facts", "sources", "answers", "notes", "constraints")   # everyt
 VERDICTS = {"intake": ("RUNNABLE", "REVISE"), "draft": ("DELIVERABLE", "REVISE"), "legal_draft": ("DELIVERABLE", "REVISE"),
             "final": ("DELIVERABLE", "REVISE"), "legal_final": ("DELIVERABLE", "REVISE")}   # legal_*: the legal-reasoning lane; final/legal_final: the polish stage, removed 2026-11-06 (old cases only)
 LEGACY_PASS = {"draft": "POLISHABLE", "legal_draft": "POLISHABLE"}        # the pass token of draft checklists written before 2026-11-06
-RETURNS = {"draft": ("analysis", "front"), "legal_draft": ("analysis",),
-           "final": ("polish", "analysis", "front"), "legal_final": ("polish", "analysis")}   # who a REVISE checklist may send the case back to
+RETURNS = {"draft": ("analysis", "front"), "legal_draft": ("analysis",)}   # who a REVISE checklist may send the case back to (final / legal_final: only read, cases before 2026-11-06)
 REPLACEMENTS = re.compile(r"```replacements\s*\n(.*?)\n```", re.S)        # a reviewer's fix-to-order list: [{"old": ..., "new": ...}]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import words as W  # noqa: E402  (the words of reports and checklists per language, report_words.json)
@@ -128,7 +126,7 @@ def findings_of(text):
 def return_of(text):
     """Target of the RETURN line just before the verdict of a REVISE checklist, or None."""
     lines = [l.strip() for l in text.splitlines() if l.strip()]
-    m = re.fullmatch(r"[*`]*RETURN:[*`\s]*(analysis|polish|front)[.*`]*", lines[-2], re.I) if len(lines) >= 2 else None
+    m = re.fullmatch(r"[*`]*RETURN:[*`\s]*(analysis|polish|front)[.*`]*", lines[-2], re.I) if len(lines) >= 2 else None   # polish: old checklists
     return m.group(1).lower() if m else None
 
 
@@ -481,7 +479,7 @@ class Case:
                     found.append({"which": which, "to": return_of(text) or default, "path": str(p)})
         if not found:
             return None
-        order = ("front", "analysis", "polish")                 # the furthest return wins; the others ride along
+        order = ("front", "analysis", "polish")                 # the furthest return wins; the others ride along (polish: a checklist from before 2026-11-06)
         found.sort(key=lambda f: order.index(f["to"]))
         first = dict(found[0], which=stage[0])
         if len(found) > 1:
@@ -791,14 +789,6 @@ class Case:
             return err("invalid", "this report is written as blocks: change a block with edit_block (block = strategy, plan or points)")
         return self.apply_edits(cd / "report" / run_id / "briefing.md", edits, case_id, run_id)
 
-    def edit_polished(self, case_id, run_id, edits):
-        if (e := self.need("polish")):
-            return e
-        cd, ledger, e = self.opened(case_id)
-        if e:
-            return e
-        return self.apply_edits(cd / "report" / run_id / "briefing.polished.md", edits, case_id, run_id)
-
     def sectioned(self, cd, run_id):
         """A draft built from parts: only when the orchestrator switched it on for this run (sections/.sectioned)."""
         return (cd / "report" / run_id / "sections" / ".sectioned").exists()
@@ -1008,51 +998,6 @@ class Case:
         return {"case_id": case_id, "run_id": run_id, "written": str(path), "prev": path.with_name(path.name + ".prev").exists(),
                 **(counts if name == "sources" else {}), "version": SERVER_VERSION}
 
-    def write_polished(self, case_id, run_id, name, content, mode="replace"):
-        if (e := self.need("polish")):
-            return e
-        cd, ledger, e = self.opened(case_id)
-        if e:
-            return e
-        cur = self.current(ledger)
-        if not cur.get("run_id") or run_id != cur["run_id"]:
-            return err("conflict", "run_id %s is not the current round's run (%s)" % (run_id, cur.get("run_id")))
-        if name not in ("polished", "sources"):
-            return err("invalid", "name must be polished or sources")
-        if self.status(cd, ledger) not in ("reviewed", "polished", "delivered"):
-            return err("conflict", "the draft has not passed review: review.md must end with POLISHABLE and be newer than the draft")
-        rd = cd / "report" / run_id
-        if not (rd / "briefing.md").exists():
-            return err("conflict", "no analysis draft (briefing.md) to polish yet")
-        if name == "sources":
-            try:
-                data = json.loads(content)
-            except ValueError as ex:
-                return err("invalid", "not valid JSON: %s" % ex)
-            rows = data if isinstance(data, list) else data.get("sources") if isinstance(data, dict) else None
-            if not isinstance(rows, list) or not rows:
-                return err("invalid", "send a non-empty list of {id, where}")
-            draft_data = json.loads((rd / "briefing.sources.json").read_text(encoding="utf-8"))
-            draft_rows = {r["id"]: r for r in (draft_data if isinstance(draft_data, list) else draft_data.get("sources", []))}
-            merged, seen = [], set()
-            for i, r in enumerate(rows):
-                sid, where = r.get("id"), r.get("where")
-                if sid not in draft_rows:
-                    return err("invalid", "sources[%d]: %s is not in the draft sources table; polish adds no sources" % (i, sid))
-                if not where or sid in seen:
-                    return err("invalid", "sources[%d]: %s has no where, or appears twice" % (i, sid))
-                seen.add(sid)
-                merged.append(dict(draft_rows[sid], where=where))         # claim, kind and ref always come from the draft
-            if mode == "append":
-                merged = self.merged_rows(rd / "briefing.polished.sources.json", merged)
-            content = json.dumps(merged, ensure_ascii=False, indent=1)
-        path = rd / ("briefing.polished.md" if name == "polished" else "briefing.polished.sources.json")
-        if name == "polished" and mode == "append" and path.exists():          # written part by part: the next part goes at the end
-            content = path.read_text(encoding="utf-8").rstrip() + "\n\n" + content.strip() + "\n"
-        self.write_with_prev(path, content)
-        return {"case_id": case_id, "run_id": run_id, "written": str(path), "prev": path.with_name(path.name + ".prev").exists(),
-                "version": SERVER_VERSION}
-
     def client_copy(self, rd, case_id, run_id):
         """The client copy of the draft (2026-11-12): the template's heading, flowchart, tables and Appendix B, citations set as
         plain references, no internal ids (report_form.client_text). Written as briefing.polished.md for the renderer and the
@@ -1072,29 +1017,21 @@ class Case:
         return rd / "briefing.polished.md"
 
     def render_pdf(self, case_id, run_id):
-        if self.agent not in ("polish", "front"):             # front is also the program's identity (the orchestrator's render step)
+        if self.agent != "front":                              # front is also the program's identity (the orchestrator's render step)
             return err("forbidden", "render_pdf is the program's step")
         cd, ledger, e = self.opened(case_id)
         if e:
             return e
         rd = cd / "report" / run_id
-        if self.agent == "polish":                             # old flow: the polish agent's own report
-            src = rd / "briefing.polished.md"
-            if not src.exists():
-                return err("not_found", "no briefing.polished.md to render; write the polished report first")
-            text_problems = self.report_check(case_id, run_id, "polished", text_only=True).get("problems", [])
-        else:
-            if not (rd / "briefing.md").exists():
-                return err("not_found", "no briefing.md to render; write the draft first")
-            text_problems = self.report_check(case_id, run_id, "draft", text_only=True).get("problems", [])
-            # 2026-11-12: words the reviewers' approved replacements add are typeset; the author's own text met the limits before review.
-            # 2026-11-25: up to the slack of report_limits.json; a part grown beyond it is cut by the author
-            text_problems = [x for x in text_problems if not form().render_slack(x)]
-            src = None
+        if not (rd / "briefing.md").exists():
+            return err("not_found", "no briefing.md to render; write the draft first")
+        text_problems = self.report_check(case_id, run_id, "draft", text_only=True).get("problems", [])
+        # 2026-11-12: words the reviewers' approved replacements add are typeset; the author's own text met the limits before review.
+        # 2026-11-25: up to the slack of report_limits.json; a part grown beyond it is cut by the author
+        text_problems = [x for x in text_problems if not form().render_slack(x)]
         if text_problems:                                      # a render takes a minute: settle the text first
             return err("conflict", "fix the text first, nothing was rendered: " + "; ".join(text_problems[:8]))
-        if src is None:
-            src = self.client_copy(rd, case_id, run_id)
+        src = self.client_copy(rd, case_id, run_id)
         out = rd / "briefing.pdf"
         script = HERE / "render_pdf.py"
         try:
@@ -1118,8 +1055,8 @@ class Case:
         cd, ledger, e = self.opened(case_id)
         if e:
             return e
-        if which not in VERDICTS:
-            return err("invalid", "which must be intake, draft, final, legal_draft or legal_final")
+        if which != "intake" and which not in RETURNS:        # final / legal_final: the check after polish, removed 2026-11-06; old cases are only read
+            return err("invalid", "which must be intake, draft or legal_draft")
         v = verdict_of(content, which)
         if v is None:
             return err("invalid", "last line must end with one of %s" % " / ".join(VERDICTS[which]), last_line=last_line(content))
@@ -1141,7 +1078,7 @@ class Case:
                                            "report folders of earlier rounds are not reviewed again. This is not a system defect" % self.status(cd, ledger))
                 return err("conflict", "run_id %s is not the current round's run (%s)" % (run_id, cur.get("run_id")))
             rd = cd / "report" / cur["run_id"]
-            subject = rd / ("briefing.md" if which in ("draft", "legal_draft") else "briefing.polished.md")
+            subject = rd / "briefing.md"
             if not subject.exists():
                 return err("conflict", "there is no %s to review yet" % subject.name)
             path = rd / CHECKLISTS[which]
@@ -1641,7 +1578,7 @@ class Case:
                 if cc["uncovered_figures"]:
                     problems.append("figures that no source row states (cite the record or clause that gives them, or take the figure from it): " +
                                     "; ".join('%s in "%s"' % (u["figure"], u["line"][:70]) for u in cc["uncovered_figures"][:10]))
-        # polish may cut but not change: a number new to the report is a problem, a number left out is only listed for review
+        # the client copy (briefing.polished.md) may cut but not change: a number new to it is a problem, a number left out is only listed
         drift, omitted, changed, cut, unlocated = [], [], [], [], []
         if which == "draft":                                   # 2026-11-06: the draft is the client report, so it meets the client's standard too
             problems += form().bad_cites(text, self._lib().by_cite)
@@ -1788,22 +1725,6 @@ def build_server(root, agent):
             """Change sentences of briefing.md: edits = [{old, new}], each old text must occur exactly once, all or none."""
             return case.edit_report(case_id, run_id, edits)
 
-    if agent == "polish":
-        @s.tool()
-        def edit_polished(case_id: str, run_id: str, edits: list[dict]) -> dict:
-            """Change sentences of briefing.polished.md: edits = [{old, new}], each old text must occur exactly once, all or none."""
-            return case.edit_polished(case_id, run_id, edits)
-
-        @s.tool()
-        def write_polished(case_id: str, run_id: str, name: str, content: str, mode: str = "replace") -> dict:
-            """Write report/<run_id>/briefing.polished.md (name=polished; mode=append adds the next part at the end), or the sources of the entries you kept (name=sources, a JSON list of {id, where}; claim, kind and ref are copied from the draft; mode=append adds or replaces rows)."""
-            return case.write_polished(case_id, run_id, name, content, mode)
-
-        @s.tool()
-        def render_pdf(case_id: str, run_id: str) -> dict:
-            """Typeset briefing.polished.md into report/<run_id>/briefing.pdf with the fixed template; returns the page counts, the page of each section and of the flowchart, and how full each page is."""
-            return case.render_pdf(case_id, run_id)
-
     if agent == "review":
         @s.tool()
         def write_review(case_id: str, which: str, content: str, run_id: str = "") -> dict:
@@ -1825,12 +1746,12 @@ def build_server(root, agent):
     # ---- status and self-checks (every identity)
     @s.tool()
     def round_current(case_id: str) -> dict:
-        """The current round's ledger entry plus the status derived from the files (intake / intake_ok / ran / drafted / reviewed / polished / delivered) and return_to, the open REVISE checklist if any."""
+        """The current round's ledger entry plus the status derived from the files (intake / intake_ok / ran / drafted / reviewed / delivered) and return_to, the open REVISE checklist if any."""
         return case.round_current(case_id)
 
     @s.tool()
     def review_status(case_id: str, which: str) -> dict:
-        """Verdict, RETURN target and write time of review_intake.md (which=intake), the current run's review.md (which=draft) or review_final.md (which=final)."""
+        """Verdict, RETURN target and write time of review_intake.md (which=intake), the current run's review.md (which=draft) or review_legal.md (which=legal_draft); final / legal_final read the checklists of a case made before 2026-11-06."""
         return case.review_status(case_id, which)
 
     @s.tool()
@@ -1840,7 +1761,7 @@ def build_server(root, agent):
 
     @s.tool()
     def report_check(case_id: str, run_id: str, target: str = "auto", text_only: bool = False, part: str = "") -> dict:
-        """Read-only self-check of a briefing (target: draft = the report you write; polished = the old polish stage): the parts and Appendix A present, no system identifiers or optimizer vocabulary in the body, no spoken lead-ins, citations well formed, sources entries with where and resolvable refs, every figure covered by a source row. part (head, 1-7, A): check only that part while you write part by part. Returns the problems to fix."""
+        """Read-only self-check of a briefing (target: draft = the report you write; polished = the client copy the render step writes): the parts and Appendix A present, no system identifiers or optimizer vocabulary in the body, no spoken lead-ins, citations well formed, sources entries with where and resolvable refs, every figure covered by a source row. part (head, 1-7, A): check only that part while you write part by part. Returns the problems to fix."""
         return case.report_check(case_id, run_id, target, text_only, part)
 
     return s, case

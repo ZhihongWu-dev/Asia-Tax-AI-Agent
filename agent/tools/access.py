@@ -9,7 +9,7 @@ import os
 import re
 from pathlib import Path
 
-AGENTS = ("front", "analysis", "polish", "review")
+AGENTS = ("front", "analysis", "review")
 INTAKE_FILES = ("facts.json", "sources.json", "answers.json", "constraints.json", "notes.md", "handoff.md", "dialogue.md", "prompt.md",
                 "review_intake.md", "run_input.json", "to_collect.md")
 UI_ONLY = ("search.json", "graph.json", "labels.json", "edges", "index")     # the search view's files and the records index
@@ -52,7 +52,7 @@ def packs_of(agent, node):
     """The prefetch packs this identity may read (its own node's only)."""
     if node:
         return {PACK[node] + ".md"}
-    return {"front": {"front.md"}, "analysis": {"analysis.md"}, "polish": set(),
+    return {"front": {"front.md"}, "analysis": {"analysis.md"},
             "review": {"review_intake.md", "review_draft.md", "legal_draft.md"}}.get(agent, set())
 
 
@@ -85,7 +85,7 @@ def denied(agent, rel, cases_root, node=None):
             if len(p) == 4 and p[2] == "pack" and p[3] in packs_of(agent, node):
                 return None
             return no
-        if p[1] == "products" and agent in ("analysis", "review", "polish"):
+        if p[1] == "products" and agent in ("analysis", "review"):
             if len(p) == 2:
                 return None
             if p[2] != cur_run:
@@ -116,7 +116,7 @@ def denied(agent, rel, cases_root, node=None):
         run, rest = p[1], p[2:]
         if run != cur_run:
             base = baseline_of(cases_root, case_id, cur_run) if cur_run else None
-            if agent in ("analysis", "polish") and run == base and rest in (["briefing.md"], ["briefing.sources.json"], ["briefing.polished.md"]):
+            if agent == "analysis" and run == base and rest in (["briefing.md"], ["briefing.sources.json"], ["briefing.polished.md"]):
                 return None                                    # a revised edition starts from the last delivered one
             return "%s does not read earlier runs' reports" % agent
         if not rest:
@@ -129,17 +129,15 @@ def denied(agent, rel, cases_root, node=None):
         if name in ("briefing.md", "briefing.sources.json", "impact.json", "frame"):
             return None
         if name == "sections":
-            return None if agent in ("analysis", "polish") else no
+            return None if agent == "analysis" else no
         if name == "blocks":                                   # its own blocks; a revised edition starts from the copies (spec §17)
             return None if agent == "analysis" else no
         if name == "pack":
             return None if len(rest) == 1 or rest[1] in packs_of(agent, node) else no
         if name in ("review.md", "review_legal.md"):
-            if agent in ("analysis", "polish"):
+            if agent == "analysis":
                 return None
             return None if not node or LANE_CHECKLIST.get(node) == name else no
-        if name in ("briefing.polished.md", "briefing.polished.sources.json"):
-            return None if agent == "polish" else no
         return no
     if top == "log":
         if len(p) == 1 and agent == "review":

@@ -24,7 +24,6 @@ export const AGENT_LABEL: Record<string, string> = {
   front: "Front agent",
   review: "Review agent",
   analysis: "Analysis agent",
-  polish: "Polish agent",
   program: "Optimizer",
 };
 export const PROGRAM_LABEL: Record<string, string> = { run: "Optimizer", render: "Typesetter" };

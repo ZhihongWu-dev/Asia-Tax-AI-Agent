@@ -42,7 +42,7 @@ Impact: **result** can change a figure or what the report says; **flow** a step 
 | 31 | A | confirmed | flow | **Fixed 2026-12-26** (`process/maintenance/2026-12-26-defects-23-31.md`). draft checklist, blocks/, edges/, front pack under report/ all refused by access.py | de |
 | 32 | A | confirmed | flow | **Fixed 2026-12-26** (`process/maintenance/2026-12-26-defects-27-32.md`). read_index.JUR lacks ae; the cause was wider: the two regexes of `plain` held literal backspace characters (0x08) for `\b`, so no jurisdiction or predicate code was ever verbalised | de |
 | 33 | A | partly | flow | **update.json removed 2026-12-27** (REGISTER U2); `--preview` kept as a manual option for people (REGISTER, Kept); the rest stays open. update.json unread, --preview unused, reader unbound on Claude; MCP key removal is not redundant; "18 files" unclear | de |
-| 34 | A | confirmed | doc | stale README/spec lines and polish branches in code | de |
+| 34 | A | confirmed | doc | **Fixed 2026-12-27**: the polish leftovers removed and the specs brought in line (`process/cleanup/REGISTER.md` P1-P7). stale README/spec lines and polish branches in code | de |
 | 35 | R | partly | doc | intake_check and run input confirmed; constraint keys mostly named in spec §3 line 119 | de |
 | 36 | R | partly | flow | **`NUMBER_UNITS` removed 2026-12-27** (REGISTER U8); the rest stays open. fallback 12 (= library value), unchecked CLI fact names, unused `NUMBER_UNITS`, D-cn-11 wording confirmed; the "four files" not settled | de |
 | 37 | L | confirmed | flow | interrupted first pull cannot resume; `parse_csv` copies differ; literal 18; `groups` uncalled | de |

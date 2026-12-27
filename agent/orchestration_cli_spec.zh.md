@@ -1,6 +1,6 @@
 # 编排与 CLI 规范（最小集）
 
-2026-11-01。本文只定四个 Agent 怎么启动、按什么顺序走、什么时候停。各 Agent 的职责见各自规范，案卷的读写和账本见 `agent/case_mcp_spec.zh.md`。实现文件是 `agent/tools/orchestrate.py`，检查是 `agent/tools/test_orchestrate.py`。
+2026-11-01。本文只定三个 Agent 怎么启动、按什么顺序走、什么时候停。各 Agent 的职责见各自规范，案卷的读写和账本见 `agent/case_mcp_spec.zh.md`。实现文件是 `agent/tools/orchestrate.py`，检查是 `agent/tools/test_orchestrate.py`。
 
 **语言**：本文是英文版 `agent/orchestration_cli_spec.md` 的中文译本；自 2026-11-25 起以英文版为准，改英文版时同步更新本译本。只有规范正文用中文。其余一律用英文：代码、注释、日志，递交给 Agent 的任务说明，CLI 的提示、状态和停止说明。
 
@@ -12,7 +12,7 @@
 | 编排 | LangGraph | 定下一步：节点、分支、退回循环、停止 |
 | 事实 | 案卷文件 | 状态、产物、核对单 |
 
-- 前台是唯一的交互式会话，客户只和它说话。分析、润色、复核由编排器各起一次无头 `claude -p`，每次全新上下文。前台不再用子 Agent 起它们。
+- 前台是唯一的交互式会话，客户只和它说话。分析、复核由编排器各起一次无头 `claude -p`，每次全新上下文。前台不再用子 Agent 起它们。
 - 编排器不做税务判断，不改 Agent 写的内容，不替代复核。它只看文件、核对单末句和两个自检的结果。
 - 只用 LangGraph，不用 LangChain 的模型和 Agent 层，不用 LangSmith，不需要账号。
 - 状态全部从案卷文件推出，图里不存业务状态，所以不用 checkpointer。中断后再跑一次 `run`，就从当前状态接上。
@@ -20,7 +20,7 @@
 
 ## 2. 流程
 
-顺序是分析、复核草稿、润色、复核成稿。先把实质定下来，再改表达；润色之后只比对意思有没有变。
+顺序是分析、复核草稿（旁边并行法律理由一路，§12），然后是程序的排版步骤，把复核过的草稿排成给客户的报告（§13）。2026-11-06 起没有润色环节，也没有成稿比对。
 
 **节点**
 
@@ -30,27 +30,25 @@
 | `run` | 程序 | intake_ok | 由 facts.json 加 `closing_answers(answers.json)` 和 constraints.json 里的约束（exclude、consider、allow_restructure、payback_max、allowed_subjects）生成 `intake/run_input.json`；facts.json 没给 `fx` 时，用优化层 `tools/fx.py` 取付款日（`date`）从付款币种到库里各法域币种的汇率表，存 `intake/fx.json`（同一案卷、币种、日期只取一次，之后复用），整表内嵌进 run_input.json 的 `fx`，run_id 因此也覆盖汇率；一个汇率都取不到时不内嵌，产物照旧标 `fx_missing`（2026-11-11）。再 `validate_input`、优化层 `run`、`round_set_run`；有上一轮时再做 `diff` | 账本登记了 run_id |
 | `analysis` | 分析 | ran | 写草稿和出处表 | 草稿或出处表已更新，`report_check(draft)` 无问题 |
 | `review_draft` | 复核 | drafted | 核草稿的实质 | `review.md` 新于草稿，末句合法 |
-| `polish` | 润色 | reviewed | 改写成稿，出 PDF | 成稿文件已更新，`report_check(polished)` 无问题 |
-| `review_final` | 复核 | polished | 比对成稿和草稿 | `review_final.md` 新于成稿，末句合法 |
+| `render` | 程序 | reviewed | 把复核的替换句套进草稿，写客户版 `briefing.polished.md`，排出 `briefing.pdf`，再跑一次 `report_check(draft)` | `briefing.pdf` 新于草稿和核对单 |
 
-**复核三段**
+**复核各段**
 
 | 段 | 核什么 | 文件 | 末句 |
 |---|---|---|---|
 | 一 | 交接包对单据原件 | `intake/review_intake.md` | `RUNNABLE` / `REVISE` |
-| 二 | 草稿的数字、法律、结构、未决项、假设 | `report/<run_id>/review.md` | `POLISHABLE` / `REVISE` |
-| 三 | 成稿的意思是否变了，前提是否丢了，客户能否读懂。不重审实质 | `report/<run_id>/review_final.md` | `DELIVERABLE` / `REVISE` |
+| 二 | 草稿的数字、法律、结构、未决项、假设，以及客户能否读懂 | `report/<run_id>/review.md` | `DELIVERABLE` / `REVISE` |
+| 三（法律理由一路，与第二段并行） | 每一句讲法律理由的话，对照条文、规则及其参数 | `report/<run_id>/review_legal.md` | `DELIVERABLE` / `REVISE` |
 
-`REVISE` 的核对单在末句之前写一行 `RETURN: analysis`、`RETURN: polish` 或 `RETURN: front`。第一段固定退前台，不写这一行；第二段不能写 `polish`。一张单子涉及多方时，写流程上最靠前的一方，因为后面的环节都会重做。
+`REVISE` 的核对单在末句之前写一行 `RETURN: analysis` 或 `RETURN: front`（法律理由一路只写 `RETURN: analysis`）。第一段固定退前台，不写这一行。一张单子涉及多方时，写流程上最靠前的一方，因为后面的环节都会重做。
 
-**状态**（替换案卷规范 §2 的 drafted、polished、delivered，新增 reviewed；其余不变）
+**状态**（替换案卷规范 §2 的 drafted、delivered，新增 reviewed；其余不变）
 
 | 状态 | 判定 |
 |---|---|
-| drafted | `briefing.md` 存在，`review.md` 不存在、旧于草稿或末句 `REVISE` |
-| reviewed | `review.md` 末句 `POLISHABLE` 且新于草稿，成稿不存在或旧于 `review.md` |
-| polished | 成稿新于 `review.md`，`review_final.md` 不存在、旧于成稿或末句 `REVISE` |
-| delivered | `review_final.md` 末句 `DELIVERABLE` 且新于成稿 |
+| drafted | `briefing.md` 存在，`review.md`（法律线跑过时还有 `review_legal.md`）不存在、旧于草稿或末句 `REVISE` |
+| reviewed | 核对单末句 `DELIVERABLE` 且新于草稿，`briefing.pdf` 不存在或旧于草稿或核对单 |
+| delivered | `briefing.pdf` 新于草稿和核对单 |
 
 **去向**
 
@@ -60,15 +58,13 @@
 | 第一段 `REVISE` | 停止，`need_front` |
 | `run` 完成 | `analysis` |
 | 分析的自检有问题 | `analysis` 再跑，问题列表写进任务说明 |
-| `POLISHABLE` | `polish` |
-| `RETURN: analysis`（第二、三段） | `analysis` |
-| 润色的自检有问题 | `polish` 再跑，问题列表写进任务说明 |
-| 润色记了新的 `issues` 且没有出 PDF | `analysis`，`issues` 原文写进任务说明 |
-| `RETURN: polish`（第三段） | `polish` |
-| `RETURN: front`（第二、三段） | 停止，`need_front` |
-| `DELIVERABLE` | 结束，`delivered` |
+| `DELIVERABLE`（两张核对单） | `render` |
+| `RETURN: analysis`（第二段或法律理由一路） | `analysis` |
+| `RETURN: front`（第二段） | 停止，`need_front` |
+| 排版步骤套不上替换句，或它的自检有问题 | `analysis`，问题写进任务说明 |
+| `render` 完成 | 结束，`delivered` |
 
-每次因 `REVISE` 退回，程序先调 `round_revise`，修订号加一。分析改了草稿，文件时间会让状态回到 drafted，后面的复核和润色自然重走。再核时只核改动处，规则见复核规范。
+每次因 `REVISE` 退回，程序先调 `round_revise`，修订号加一。分析改了草稿，文件时间会让状态回到 drafted，后面的复核自然重走。再核时只核改动处，规则见复核规范。
 
 **停止**
 
@@ -103,7 +99,6 @@ Python 是 `tax` 环境的解释器。前台写好 `handoff.md`、`intake_check`
 |---|---|---|---|
 | 前台 | qwen3.8-flash | 交互 | 不设 |
 | 分析 | qwen3.8-flash | 无头 | 150 |
-| 润色 | qwen3.8-flash | 无头 | 90 |
 | 复核 | qwen3.8-flash | 无头 | 80 |
 
 **无头调用**
@@ -137,10 +132,8 @@ claude -p "<task>" --agents .claude/agents.json --agent <name> --mcp-config .cla
 | `review_intake` | `Check the intake package of case <case_id>.` |
 | `analysis` | `Write the briefing draft for case <case_id>, run <run_id>.` |
 | `review_draft` | `Check the briefing draft of case <case_id>, run <run_id>.` |
-| `polish` | `Polish the reviewed draft of case <case_id>, run <run_id> and produce the PDF.` |
-| `review_final` | `Compare the polished report with the draft of case <case_id>, run <run_id>.` |
 
-再次运行时在后面加一句 `Revision <n>. Reason: <reason>`，reason 是核对单路径（`see <path>`）、自检问题列表或 `issues` 原文。
+再次运行时在后面加一句 `Revision <n>. Reason: <reason>`，reason 是核对单路径（`see <path>`）或自检问题列表。
 
 **进程**
 
@@ -151,7 +144,7 @@ claude -p "<task>" --agents .claude/agents.json --agent <name> --mcp-config .cla
 ## 4. 图
 
 - 图的状态只放流程信息：`case_id`、`next`、`last_node`、`stop`、`detail`、`reason`、`redo`、节点计数和跑过的节点。
-- 节点是 `dispatch` 加 §2 的六个。`dispatch` 按 `round_current` 和核对单选入口，所以从任何状态都能接上。
+- 节点是 `dispatch` 加 §2 的五个。`dispatch` 按 `round_current` 和核对单选入口，所以从任何状态都能接上。
 - 每次节点结束都重新从文件推状态，再决定去向。
 - 条件边写明合法去向，导出的图才只有真实路径。
 - `recursion_limit` 设 60，上限由 `revision_limit` 决定。
@@ -203,7 +196,7 @@ claude -p "<task>" --agents .claude/agents.json --agent <name> --mcp-config .cla
 1. **一轮等于一版正式报告。** 反馈不再一点一轮：客户带回的点在当前轮里累积，每次只出一张程序生成的预览卡；满足 §9.4 的条件才出新版报告。
 2. **走哪条路由程序定，不由模型定。** 出不出报告、整份重写还是在上一版上改，都由程序从产物差异和账本算出。
 3. **拿不准就整份重写。** 每个判定都有兜底：条件不满足、对不齐、复核说前后矛盾，都退回整份重写。最坏情况等于现在的速度，不会出错。
-4. **改版的起点是上一版成品，不是底稿。** 分析和润色可以读上一版已交付的报告；各 Agent 的底稿仍然跨轮不读。
+4. **改版的起点是上一版成品，不是底稿。** 分析可以读上一版已交付的报告；各 Agent 的底稿仍然跨轮不读。
 5. **数字仍然只来自本轮产物。** 沿用上一版的文字时，里面的数字照样按本轮产物核对。
 
 ### 9.2 名词
@@ -213,7 +206,7 @@ claude -p "<task>" --agents .claude/agents.json --agent <name> --mcp-config .cla
 | 反馈 | 客户的一条消息，前台据此改了事实、答案或约束 |
 | 预览 | 对当前交接包跑一次优化，不登记 run_id，产物放 `intake/preview/<run_id>/`；判断点只把已答成不利的点当作关闭 |
 | 预览卡 | 程序从预览产物和基线产物算出的变化摘要，交给宿主，不存成文件（§9.3） |
-| 基线版 | 最近一次交付的报告：它的 run_id、草稿、出处表、成稿和产物。案卷第一版没有基线 |
+| 基线版 | 最近一次交付的报告：它的 run_id、草稿、出处表、客户版和产物。案卷第一版没有基线 |
 | 改版 | 在基线版上修改出新版：只重写受影响的部分，其余沿用 |
 | 全写 | 从零写，即现在的流程 |
 
@@ -225,7 +218,7 @@ claude -p "<task>" --agents .claude/agents.json --agent <name> --mcp-config .cla
                                                     满足 §9.4 任一条件 ┘
                                                                       ▼
 review_intake（轻 / 全）── run ── impact ──┬── none   ：停止 no_change，报告不变，前台告诉客户
-                                          ├── revise ：analysis（改版）── review_draft ── polish（沿用未改部分）── review_final
+                                          ├── revise ：analysis（改版）── review_draft ── render
                                           └── full   ：现在的流程
 ```
 
@@ -292,8 +285,6 @@ review_intake（轻 / 全）── run ── impact ──┬── none   ：�
 | `review_intake` | 只核自上次 `RUNNABLE` 以来的改动。程序比对快照（§9.8）写 `log/intake_changes.md`，逐条对单据和对话原文 | 有快照，没有新单据，改动的叶子不超过 10 个 | 否则全核 |
 | `analysis` | 读基线草稿、出处表、`impact.json` 和本轮产物；交出**完整的**新草稿和新出处表。`sections` 和 `stale` 列出的地方必须重写，其余可以原样沿用，但要对照本轮产物确认仍然成立。结构沿用基线版的名字，Plan A 仍是 Plan A，新结构用下一个字母 | `impact.level = revise` | 发现沿用部分和新事实不能自洽时，用 `notes_append` 在本轮底稿里记一行 `REWRITE: full`，编排器读到后改为全写 |
 | `review_draft` | 核 `sections`、`stale` 和版本说明；程序对全文所有数字照本轮产物核对；通读沿用部分是否与改动矛盾 | 同上 | 核对单在末句前写 `REWRITE: full`，退回分析全写，不算一次普通修订 |
-| `polish` | 程序先把基线成稿里对应草稿未变的章节原样搬过来，以章节标题对齐；润色只改其余章节，PDF 由 `render_pdf` 重出 | 基线成稿与基线草稿的章节标题一一对应 | 对不齐就整份润色 |
-| `review_final` | 只比对改过的章节；程序核搬过来的章节逐字未变 | 同上 | 同现在 |
 
 ### 9.7 并发与时点
 
@@ -310,7 +301,7 @@ review_intake（轻 / 全）── run ── impact ──┬── none   ：�
 | 交接包快照 | `write_review(intake, RUNNABLE)` 时，服务把 facts、answers、sources、constraints、notes 复制到 `intake/reviewed/round-N/`，作为下次轻核和 `none` 判定的比较基准 |
 | 预览目录 | `intake/preview/<run_id>/`，不登记，不进 `report/`，不算“旧 run 的产物” |
 | 出处表 | 加一类条目 `kind: name`：`{where: "Plan A", ref: <结构签名>}`。预览卡和改版靠它沿用名字 |
-| 读权限钩子 | 分析在 `mode = revise` 时可读 `report/<baseline_run>/briefing.md` 和 `briefing.sources.json`；润色可读 `report/<baseline_run>/briefing.polished.md`；其余旧 run 的读取照旧拒绝；底稿规则不变 |
+| 读权限钩子 | 分析在 `mode = revise` 时可读 `report/<baseline_run>/briefing.md`、`briefing.sources.json` 和 `briefing.polished.md`；其余旧 run 的读取照旧拒绝；底稿规则不变 |
 | 停止原因 | 加 `no_change`：前台告诉客户报告不变，附上预览卡的要点 |
 | 任务说明 | 改版时追加 `Mode: revise against run <baseline_run>; see report/<run_id>/impact.json` |
 
@@ -324,7 +315,6 @@ review_intake（轻 / 全）── run ── impact ──┬── none   ：�
 | `stale` 里的句子在新草稿里都改了 | `report_check` 比对：这些片段不得原样出现 |
 | `sections` 里的章节确实改了，版本说明只引 `impact.json` 的内容 | `report_check` 比对基线草稿 |
 | 结构名字与基线一致 | 出处表的 `kind: name` 条目与基线逐项比对，签名相同则名字相同 |
-| 搬过来的成稿章节逐字未变 | `report_check(polished)` |
 | 预览卡和交付说明里的数都在对应产物里 | 宿主数字检查 |
 | 改版不能连续超过 3 版 | `impact` 读 `revise_chain` |
 | 对齐只按结构签名 | `diff`、`impact`、`card` 共用同一个签名函数，并有测试 |
@@ -341,7 +331,7 @@ review_intake（轻 / 全）── run ── impact ──┬── none   ：�
 | 情形 | 用时 |
 |---|---|
 | 每条反馈到预览卡 | 1~2 分钟，前台一个回合加 6 秒优化 |
-| 改版报告 | 约 30~50 分钟：轻核 5、分析 15~30、复核 5~7、润色 3~5、终审 3 |
+| 改版报告 | 约 25~45 分钟：轻核 5、分析 15~30、复核 5~7、排版 1（润色和终审已于 2026-11-06 取消） |
 | 全写 | 同现在，约 2 小时 |
 | `none` | 1 分钟内 |
 
@@ -386,28 +376,26 @@ review_intake（轻 / 全）── run ── impact ──┬── none   ：�
 |---|---|
 | 优化器 run 结束、run 登记之后（以及预览卡的 run） | 建这个 run 的产物索引 `intake/products/<run_id>/index/records.sqlite` |
 | review_intake 开始前 | 建案卷索引并对扫描单据做一次 OCR（按文件哈希缓存，`intake/index/`） |
-| review_intake、analysis、review_draft、review_final（以及 polish，§12）开始前 | 写预取包 `report/<run_id>/pack/<节点>.md`（还没有 run 时写在 `intake/index/pack/`），任务文本里写包的路径和案卷的文件清单 |
+| review_intake、analysis、review_draft 开始前 | 写预取包 `report/<run_id>/pack/<节点>.md`（还没有 run 时写在 `intake/index/pack/`），任务文本里写包的路径和案卷的文件清单 |
 | 交付检查 | report_check 对草稿跑 cite_check |
 
 任何一步失败只记一行日志，不让节点失败：agent 仍可用 tax-read 自己找。
 
 ## 12. 法律理由一路与再核范围（2026-11-03）
 
-review_draft 和 review_final 各自同时跑两个复核 agent：主复核（复核规范第二、三段）和法律理由一路（第四段，`agent/review_agent_spec.zh.md` §3a）。原因：CASE-20261102-a032c0 第 3 轮的复核三次放过了一句把新加坡税率门槛说错的话；逐句核对理由和条文，与核对数字和产物是两件事。
+review_draft 同时跑两个复核 agent：主复核（复核规范第二段）和法律理由一路（第三段，`agent/review_agent_spec.zh.md` §3a）。原因：CASE-20261102-a032c0 第 3 轮的复核三次放过了一句把新加坡税率门槛说错的话；逐句核对理由和条文，与核对数字和产物是两件事。
 
 | 步骤 | 程序做什么 |
 |---|---|
-| 节点开始前 | 给这个 run 打标记（`report/<run_id>/.lanes`），此后这一段要两张核对单都通过才算过；用 `agent/tools/reasons.py` 写这一路的材料（`pack/legal_draft.md` 或 `pack/legal_polished.md`）：讲法律理由的句子，以及它们的出处行、句子里用文字写出的条文引用（程序解析，含同段回指）、条文（门槛和条件先给全文，超长才截短）、带参数值的规则和决定；推荐结构有利分支用到的全部条文也预先放进去，复核线先在这里找，找不到才自己检索（2026-11-04 提速） |
-| 哪些句子 | review_draft 在本 run 的初核：全部；再核：同一 run 上次核对之后改动的行上的句子；review_final：润色稿里与草稿不逐字相同的句子 |
+| 节点开始前 | 给这个 run 打标记（`report/<run_id>/.lanes`），此后这一段要两张核对单都通过才算过；用 `agent/tools/reasons.py` 写这一路的材料（`pack/legal_draft.md`）：讲法律理由的句子，以及它们的出处行、句子里用文字写出的条文引用（程序解析，含同段回指）、条文（门槛和条件先给全文，超长才截短）、带参数值的规则和决定；推荐结构有利分支用到的全部条文也预先放进去，复核线先在这里找，找不到才自己检索（2026-11-04 提速） |
+| 哪些句子 | review_draft 在本 run 的初核：全部；再核：同一 run 上次核对之后改动的行上的句子 |
 | 无可核时 | 材料为空、且上一张这一路的核对单是通过的（或者没有可再核的），程序直接写一张通过的核对单，这一路不跑 |
-| 节点进行中 | 这一路在线程里与主复核并行（log/runs/ 里记为 `review_legal`、`review_final_legal`）；它的轮数和秒数记进节点那一行（`lane_turns`、`lane_seconds`） |
-| 节点结束后 | 这一路失败或什么都没写，节点算失败。任一张核对单写 REVISE 时，退得最远的去向优先（front，其次 analysis，再次 polish），作者的任务里列出所有退回它的核对单 |
+| 节点进行中 | 这一路在线程里与主复核并行（log/runs/ 里记为 `review_legal`）；它的轮数和秒数记进节点那一行（`lane_turns`、`lane_seconds`） |
+| 节点结束后 | 这一路失败或什么都没写，节点算失败。任一张核对单写 REVISE 时，退得最远的去向优先（front，其次 analysis），作者的任务里列出所有退回它的核对单 |
 
 再核范围：只有上一张核对单是本轮同一个 run 的（`log/reviewed/<节点>/run.txt`），且差异不到文件的 60%，复核节点才会被告知"这是再核"；否则按新稿初核。（第 3 轮的第一次草稿复核拿到的是对另一个 run 草稿的 64,000 字符差异，把新稿当成了再核。）
 
-润色预取包：润色开始前，程序写 `pack/polish.md`：它要用的文件、草稿里 `{{block:<名>}}` 标记所代表的程序表格、report_check 对润色稿检什么、流程图的格式，免得润色去读系统代码（第 3 轮：19 次 Read、16 次 Grep，大多读的是 case_server.py 和 render_pdf.py）。report_check 比较润色稿和草稿的数字前，先把标记展开。
-
-润色增量（2026-11-05）：润色节点成功后，程序把它所依据的草稿和出处表存进 `log/polished/`（带 `run.txt`）。同一 run 的草稿之后又被分析改过时，下一次润色的任务附上差异文件 `log/polish_changes.md`，润色只用 `edit_polished` 把改动搬进成稿，改过的出处行用 append 发，不重写全文；没有同一 run 的成稿、草稿没变（终审退回润色）、或差异超过文件的 60% 时照常润色。原因：试验案卷 CASE-20261104-7e57a1 的 run 20261104-d2239ced 中，分析只改了一句，润色仍按节重写全文，用了 6.2 分钟；终审退回润色那一次只用 edit_polished，1.2 分钟。
+润色预取包（`pack/polish.md`）和润色增量（2026-11-05）随润色环节在 2026-11-06 取消（§13）。
 
 ## 13. 取消润色与终审（2026-11-06）
 

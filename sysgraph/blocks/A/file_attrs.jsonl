@@ -23,8 +23,6 @@
 {"path": "agent/orchestration_cli_spec.md", "role": "spec", "generated": false, "note": "specification of the orchestration and the CLI: flow, stops, records, web host, previews, harness; later changes are appended as numbered sections (13 to 17 replace parts of 2 and 3)"}
 {"path": "agent/orchestration_cli_spec.zh.md", "role": "spec_translation", "generated": false, "note": "Chinese translation of agent/orchestration_cli_spec.md (the English file is the master since 2026-11-25)"}
 {"path": "agent/orchestration_graph.mmd", "role": "doc", "generated": true, "note": "Mermaid export of the flow graph, written by `orchestrate.py graph`; stale: it still shows the polish and review_final nodes removed on 2026-11-06 and no render node"}
-{"path": "agent/polish_agent_spec.md", "role": "spec", "generated": false, "note": "specification of the polish agent, superseded on 2026-11-06 (its own banner) and kept as history; the polish tools and server entries it names still exist for old cases"}
-{"path": "agent/polish_agent_spec.zh.md", "role": "spec_translation", "generated": false, "note": "Chinese translation of agent/polish_agent_spec.md (the English file is the master since 2026-11-25)"}
 {"path": "agent/retrieval_eval.md", "role": "doc", "generated": true, "note": "the result record of the retrieval evaluation of 2026-11-03, written whole by read_eval.py"}
 {"path": "agent/retrieval_settings.json", "role": "config", "generated": true, "note": "the retrieval switches the evaluation adopted; written by read_eval.py, read by read_core.py"}
 {"path": "agent/retrieval_spec.md", "role": "spec", "generated": false, "note": "specification of reading and retrieval (tax-read): indexes, tools, packs, provenance, evaluation"}

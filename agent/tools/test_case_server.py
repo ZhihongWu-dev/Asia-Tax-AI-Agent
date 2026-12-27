@@ -45,15 +45,14 @@ def main():
 
     front, _ = build_server(root, "front")
     analysis, _ = build_server(root, "analysis")
-    polish, _ = build_server(root, "polish")
     review, _ = build_server(root, "review")
     C = "CASE-T"
 
     async def run():
-        names = {ag: sorted(t.name for t in await s.list_tools()) for ag, s in (("front", front), ("analysis", analysis), ("polish", polish), ("review", review))}
+        names = {ag: sorted(t.name for t in await s.list_tools()) for ag, s in (("front", front), ("analysis", analysis), ("review", review))}
         check("front tools", "case_new" in names["front"] and "write_intake" in names["front"] and "write_report" not in names["front"] and "write_review" not in names["front"], names["front"])
         check("analysis tools", "write_report" in names["analysis"] and "to_collect_append" in names["analysis"] and "write_intake" not in names["analysis"] and "case_new" not in names["analysis"], names["analysis"])
-        check("polish tools", "write_polished" in names["polish"] and "render_pdf" in names["polish"] and "write_report" not in names["polish"] and "write_review" not in names["polish"], names["polish"])
+        check("no identity has the removed polish tools (2026-11-06)", not any(t in names[ag] for ag in names for t in ("write_polished", "edit_polished", "render_pdf")), names)
         check("review tools", "write_review" in names["review"] and "to_collect_append" not in names["review"] and "write_report" not in names["review"] and "write_polished" not in names["review"], names["review"])
         for ag in names:
             check("%s has notes/bugs/status/checks" % ag, all(t in names[ag] for t in ("notes_append", "bug_append", "round_current", "review_status", "intake_check", "report_check")))
@@ -160,7 +159,7 @@ def main():
         r = await call(front, "round_current", {"case_id": C})
         check("status drafted after the analysis briefing", r.get("status") == "drafted", r)
         r = await call(review, "write_review", {"case_id": C, "which": "final", "content": "x\nVerdict: DELIVERABLE"})
-        check("the old final stage is refused without a polished report", r.get("error") == "conflict", r)
+        check("the final stage (removed 2026-11-06) is refused", r.get("error") == "invalid", r)
         r = await call(review, "report_check", {"case_id": C, "run_id": "20261101-abcdef12", "target": "draft", "text_only": True})
         probs = r.get("problems", [])
         check("report_check(draft): structure passes, bad cite flagged", any("no.such#1" in p for p in probs) and not any("part missing" in p or "lacks the part" in p or "appendix" in p or "identifiers" in p for p in probs), probs)

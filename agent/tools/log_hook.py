@@ -32,14 +32,14 @@ def main():
             m = CASE_RE.search(json.dumps(inp, ensure_ascii=False))
             case_id = m.group(1) if m else None
         agent = None
-        m = re.match(r"mcp__tax-case-(front|analysis|polish|review)__", tool)
+        m = re.match(r"mcp__tax-case-(front|analysis|review)__", tool)
         if m:
             agent = m.group(1)
         for k in ("agent_name", "agent_type", "subagent_type", "agent"):
             if not agent and d.get(k):
                 agent = str(d[k])
         agent = agent or os.environ.get("CLAUDE_AGENT_NAME") or "unknown"
-        if agent not in ("front", "analysis", "polish", "review") and not case_id:
+        if agent not in ("front", "analysis", "review") and not case_id:
             return 0                                   # a development session outside any case: nothing to log
         summary = {}
         if isinstance(inp, dict):

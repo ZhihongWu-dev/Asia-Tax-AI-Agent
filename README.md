@@ -78,7 +78,7 @@ Do not edit `.claude/agents/` or `.codex/agents/` by hand.
 | Analysis | graph node `analysis`: qwen3.8-max, high | one block, §8 | `agent/analysis_agent_spec.md`, `agent/analysis_agent_spec.zh.md` |
 | Review | graph node `review_intake` (stage 1, intake package) and `review_draft` (stage 2, briefing draft): qwen3.8-flash, high; the lane `review_legal` beside `review_draft` (stage 3, legal reasoning): qwen3.8-max, xhigh | three blocks, §7 | `agent/review_agent_spec.md`, `agent/review_agent_spec.zh.md` |
 
-The web host adds short notes of its own to the front agent's turns (the web procedure, the cover note on delivery and its 200-word limit, the rewrite request); they are the `*_NOTE` and `RELAY_*` strings near the top of `apps/api/server.py`. The polish agent (`agent/polish_agent_spec.md`) was removed on 2026-11-06; its spec is kept for the record.
+The web host adds short notes of its own to the front agent's turns (the web procedure, the cover note on delivery and its 200-word limit, the rewrite request); they are the `*_NOTE` and `RELAY_*` strings near the top of `apps/api/server.py`. The polish agent was removed on 2026-11-06; its spec is archived in `archive/polish-stage-2026-11-06/`.
 
 ## Local and cloud editions
 
