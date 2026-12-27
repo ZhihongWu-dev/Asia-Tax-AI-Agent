@@ -1,10 +1,10 @@
 # System graph: status
 
 Written by `python sysgraph/tools/build.py`; every build overwrites it. Every number here is counted by the build
-from the working tree at the time of the run (HEAD `4e5c69c`, branch `ui-shell`); each table says what it counts.
+from the working tree at the time of the run (HEAD `3b19006`, branch `ui-shell`); each table says what it counts.
 
 ```
-nodes=5589 edges=26281 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=2fc172bcb70dd251
+nodes=5589 edges=26281 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=41a8059f1ffe1128
 ```
 
 `nodes`, `edges`: rows of `out/nodes.csv`, `out/edges.csv`. `errors`, `warnings`: rows of `out/violations.csv` by severity.
@@ -231,8 +231,8 @@ Rows of `out/violations.csv`; the last block column holds rows without a block.
 
 ### History (D8)
 
-- commits read (`git log --no-merges`): 123
-- commits that changed 2 to 25 file nodes (they create pairs): 57; more than 25 (they only add to the count of a pair): 12
+- commits read (`git log --no-merges`): 125
+- commits that changed 2 to 25 file nodes (they create pairs): 57; more than 25 (they only add to the count of a pair): 13
 - pairs changed together in at least 2 of the small commits (the `cochanges` edges): 533 of 2220 pairs seen
 
 ## Scope: what the owner no longer maintains

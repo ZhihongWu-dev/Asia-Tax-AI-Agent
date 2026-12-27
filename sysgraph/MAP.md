@@ -5,7 +5,7 @@ counted by that build from the working tree. How to ask the graph and how to kee
 (Chinese: `sysgraph/sysgraph_spec.zh.md`). Gates, coverage and the defects the graph shows: `STATUS.md`.
 
 ```
-nodes=5589 edges=26281 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=2fc172bcb70dd251
+nodes=5589 edges=26281 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=41a8059f1ffe1128
 ```
 
 ## Blocks and their sources
