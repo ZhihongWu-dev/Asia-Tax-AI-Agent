@@ -868,8 +868,12 @@ def agent_node(node):
                 keep_reviewed(node, case_id, cur)
             if mode["level"] == "revise" and node in ("analysis", "review_draft") and asked_full(case_id, cur):
                 imp().impact(case_id, cur.get("run_id"), review_says_full=True)          # the edition falls back to a full rewrite
-                say("%s: %s asked for a full rewrite" % (case_id, node))
-                state.update(redo="analysis", reason="the revised edition cannot stand; write the report in full from this run's products")
+                secs()
+                import panel
+                gone = panel.clear_blocks(case_id, cur.get("run_id"))                    # it starts empty: no block of the last edition stays
+                say("%s: %s asked for a full rewrite; removed %s" % (case_id, node, ", ".join(gone) or "nothing"))
+                state.update(redo="analysis", reason="the revised edition cannot stand; its blocks were removed: write the report in full "
+                             "from this run's products, all three blocks (strategy, plan, points)")
             back = info(case_id).get("return_to")
             if agent == "review" and back and back["to"] != "front" and back["which"] != "intake":
                 case().round_revise(case_id)

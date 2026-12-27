@@ -33,6 +33,8 @@ C:/Coding/Anaconda/envs/tax/python.exe apps/api/server.py
 
 Open <http://127.0.0.1:8000>. To work on the page itself, keep the server running and use `npm run dev` in `apps/web`, then open <http://127.0.0.1:5173>. The dev server sends `/api` to `http://127.0.0.1:8000`; set `TAXRORA_API_URL` (in the shell or in `apps/web/.env.local`) to send it to another host.
 
+The interpreter path `C:/Coding/Anaconda/envs/tax/python.exe` is written into `.mcp.json`, `.claude/settings.json` (the hooks), `.claude/mcp/*.json` and the front agent's prompt in `agent/front_agent_spec.md` (and `.zh.md`); the scope is this machine plus Supabase (2026-12-25). On another machine change it in `.mcp.json`, `.claude/settings.json` and the spec, then run `python agent/tools/make_agents.py`, which regenerates `.claude/mcp/*.json`, `.claude/agents/` and `.claude/agents.json` from them.
+
 ## How a case runs
 
 1. Each client message is one turn of the front agent. Its thinking and tool calls appear in the chat.

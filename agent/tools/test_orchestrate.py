@@ -193,6 +193,61 @@ def same_run_checks(root):
         orch.optimizer_tool, orch.run_input, orch.index_products, orch.impact_mod.impact = saved
 
 
+def rewrite_checks(root):
+    """Owner decision 2026-12-27 (OWNER.md row 8): a revised edition that falls back to REWRITE: full starts empty. Round 2 of E1
+    carries round 1's blocks (panel.copy_baseline, impact level revise); the analysis asks for a full rewrite, then writes only
+    the strategy block again: the carried blocks are gone, the missing ones stay missing, and no draft is left to review."""
+    import panel
+    orch.secs()
+    s = fresh(root, "E1")
+    first = orch.run_case("E1")
+    old = panel.blocks_dir("E1", first["run_id"])
+    old.mkdir(parents=True, exist_ok=True)
+    (old / "strategy.md").write_text("old strategy\n", encoding="utf-8")
+    (old / "plan.json").write_text('{"steps": [{"title": "old step"}]}', encoding="utf-8")
+    (old / "points.json").write_text('[{"key": "old"}]', encoding="utf-8")
+    next_round(root, "E1")
+
+    def revised_optimizer(case_id):
+        run_id, stop, detail = fake_optimizer(case_id)
+        rd = root / case_id / "report" / run_id
+        (rd / "impact.json").write_text(json.dumps({"level": "revise", "baseline_run": first["run_id"]}), encoding="utf-8")
+        panel.copy_baseline(case_id, run_id, first["run_id"])
+        return run_id, stop, detail
+
+    calls = []
+
+    def analysis(agent, task, case_id, label):
+        calls.append((label, task))
+        cur = orch.info(case_id)
+        if label != "analysis":
+            return s(agent, task, case_id, label)
+        if len([c for c in calls if c[0] == "analysis"]) == 1:   # the revision cannot stand
+            book = root / case_id / "notes" / "analysis" / ("round-%s" % cur["round"])
+            book.mkdir(parents=True, exist_ok=True)
+            (book / "working.md").write_text("### 1\nThe carried text does not fit the new facts.\nREWRITE: full\n", encoding="utf-8")
+            return s(agent, task, case_id, label)
+        time.sleep(0.02)
+        panel.write_block(case_id, cur["run_id"], "strategy", "new strategy")       # the full rewrite writes one block only
+        return {"turns": 3, "session_id": "s", "failure": None, "detail": ""}
+
+    orch.optimizer_run, orch.call_agent = revised_optimizer, analysis
+    try:
+        r = orch.run_case("E1")
+    finally:
+        orch.optimizer_run = fake_optimizer
+    run2 = orch.info("E1")["run_id"]
+    bd, rd = panel.blocks_dir("E1", run2), root / "E1" / "report" / run2
+    check("full-rewrite fallback: the analysis is sent back once with the blocks removed",
+          [c[0] for c in calls].count("analysis") == 2 and "its blocks were removed" in calls[-1][1], [c[0] for c in calls])
+    check("... the blocks carried from the last edition are gone", panel.read_block("E1", run2, "plan") is None
+          and panel.read_block("E1", run2, "points") is None and not list(bd.glob("*.prev")), sorted(p.name for p in bd.iterdir()))
+    check("... the block written again holds the new text", (panel.read_block("E1", run2, "strategy") or "").strip() == "new strategy")
+    check("... the impact level is full, so nothing is carried again", orch.mode_of("E1", run2)["level"] == "full", orch.mode_of("E1", run2))
+    check("... with blocks missing there is no stale draft: the run stops naming the draft not written",
+          not (rd / "briefing.md").exists() and r["stop"] == "agent_failed" and "briefing.md" in r["detail"], r)
+
+
 def remove_tree(folder):
     """Remove a temporary folder the checks made; a process ended a moment ago may still hold a file on Windows.
     True when it is gone; otherwise a warning names it and the caller fails the run."""
@@ -283,6 +338,7 @@ def checks(root):
     check("a document replaced under the same name counts as changed", before != orch.imp().doc_list(docs), before)
 
     same_run_checks(root)
+    rewrite_checks(root)
 
     s = fresh(root, "C7")
     calls = []

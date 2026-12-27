@@ -1,0 +1,2 @@
+# The patches carry each target file's own line endings (CRLF or LF): store them byte for byte
+*.patch -text

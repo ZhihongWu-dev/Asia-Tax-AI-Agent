@@ -286,8 +286,8 @@ review_intake（轻 / 全）── run ── impact ──┬── none   ：�
 | 环节 | 轻 / 改版模式 | 进入条件 | 兜底 |
 |---|---|---|---|
 | `review_intake` | 只核自上次 `RUNNABLE` 以来的改动。程序比对快照（§9.8）写 `log/review_changes-review_intake.md`，逐条对单据和对话原文 | 有快照，单据相同（名字和内容），交接包文件的差异不超过 40 行改动（`impact.LIGHT_LINES_MAX`） | 否则全核 |
-| `analysis` | 读基线草稿、出处表、`impact.json` 和本轮产物；交出**完整的**新草稿和新出处表。`sections` 和 `stale` 列出的地方必须重写，其余可以原样沿用，但要对照本轮产物确认仍然成立。结构沿用基线版的名字，Plan A 仍是 Plan A，新结构用下一个字母 | `impact.level = revise` | 发现沿用部分和新事实不能自洽时，用 `notes_append` 在本轮底稿里记一行 `REWRITE: full`，编排器读到后改为全写 |
-| `review_draft` | 核 `sections`、`stale` 和版本说明；程序对全文所有数字照本轮产物核对；通读沿用部分是否与改动矛盾 | 同上 | 核对单在末句前写 `REWRITE: full`，退回分析全写；分析节点这一次照常计入节点次数上限 |
+| `analysis` | 读基线草稿、出处表、`impact.json` 和本轮产物；交出**完整的**新草稿和新出处表。`sections` 和 `stale` 列出的地方必须重写，其余可以原样沿用，但要对照本轮产物确认仍然成立。结构沿用基线版的名字，Plan A 仍是 Plan A，新结构用下一个字母 | `impact.level = revise` | 发现沿用部分和新事实不能自洽时，用 `notes_append` 在本轮底稿里记一行 `REWRITE: full`，编排器读到后改为全写。两种退回全写时，编排器都把影响级别设为 `full`，并删除本次运行的分析块（从上一版沿用的、在其上修订过的，连同 `.prev` 副本）和由它们拼成的草稿（`panel.clear_blocks`），所以全写从空开始，不会混用两版：分析没有重写的块显示为缺失（`write_block` 返回 `blocks_missing`，不拼草稿），而不是留着旧内容；程序的部分照常按本次运行生成（2026-12-27 所有者决定，`sysgraph/process/campaign/OWNER.md` 第 8 行；此前沿用的块留着，只有重写的块替换其副本） |
+| `review_draft` | 核 `sections`、`stale` 和版本说明；程序对全文所有数字照本轮产物核对；通读沿用部分是否与改动矛盾 | 同上 | 核对单在末句前写 `REWRITE: full`，退回分析全写，块照上一行删除；分析节点这一次照常计入节点次数上限 |
 
 ### 9.7 并发与时点
 

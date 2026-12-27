@@ -8,8 +8,9 @@ term has two meanings in two parts of the system, both are listed and the contex
 paper of the campaign (`sysgraph/process/` is outside the graph); the specs stay the authority for each definition.
 
 Convention of the house, used below: British spelling in prose (favourable, behaviour, organisation), but the fixed
-names `optimization`, `optimizer` (folder, layer, spec titles, code) keep the z; `optimisation` appears only in the
-owner's `goals.en.md`.
+names `optimization`, `optimizer` (folder, layer, spec titles, code) keep the z; `optimisation` appeared in the
+owner's `goals.en.md`, which writes "optimization" since 2026-12-27 (`OWNER.md`, "Decisions (2026-12-27)", row 11). It
+remains in the git-ignored kit spec (`database/database_spec.en.md:7`, the collectors' text, changed only through a kit patch), in campaign records (`CAMPAIGN.md`, `OWNER.md`, the auditors' reports) and in one agent run log under the git-ignored `cases/`.
 
 ## 1. Case and flow
 
@@ -24,7 +25,7 @@ owner's `goals.en.md`.
 | optimizer run | The `run` node / the `tax-opt` tool `run`: one optimization over `intake/run_input.json`, writing a products directory | `optimization/optimization_mcp_spec.md:19`; node `agent/orchestration_cli_spec.md:32` | optimization run, `run` node, "Optimizer run" (UI) | **optimizer run** when it must be told from the orchestrator's run |
 | `run_id` | Id of one optimizer run's products: `YYYYMMDD-<8 hex>` (UTC date + SHA-256 of the input bytes with optimize.py, rule.csv and param.csv), registered in the round with `round_set_run`; the same facts on the same day give the same run_id, so a later round may register the run_id of an earlier one (see "set-aside report folder", §5) | `optimization/tools/mcp_server.py:147`; `optimization/optimization_mcp_spec.md:19`; `agent/case_mcp_spec.md:113` | run id | **`run_id`** (internal; never shown to the client, `agent/front_agent_spec.md:21`) |
 | products | The optimizer's outputs of one run, all JSON with `version`: graph, labels, paths, hops, branches, tax, ranking, deltas, open items, brief, scenarios, … | `optimization/optimization_layer_spec.md:335` (§5); location `cases/<case_id>/intake/products/<run_id>/`, `agent/case_mcp_spec.md:27` | products directory, product directory (`optimization/optimization_layer_spec.md:62`, `:95`, `:322`, `:361`, `:366`, `:373`, `:386`; `agent/front_agent_spec.md:42`), products folder (code comments) | **products**; **products directory** for the folder (the variants are left, §9) |
-| preview | An optimizer run on the current intake package without registering a run_id. As implemented (the trial of §9.12a), its products are written to `intake/products/<run_id>/` like any run, unregistered, and a formal run the same day gets the same run_id and reuses them; the card is built from there (`orchestrate.py` `preview`). The design of §9.2 and §9.8 placed them in `intake/preview/<run_id>/`, which no code writes | implemented: `agent/orchestration_cli_spec.md:352`, `agent/tools/orchestrate.py:1036`; design: `agent/orchestration_cli_spec.md:212`, `:307` | preview run (front jargon) | **preview** |
+| preview | An optimizer run on the current intake package without registering a run_id. As implemented (the trial of §9.12a), its products are written to `intake/products/<run_id>/` like any run, unregistered, and a formal run the same day gets the same run_id and reuses them; the card is built from there (`orchestrate.py` `preview`). The design of §9.2 and §9.8 placed them in `intake/preview/<run_id>/`, which no code writes | implemented: `agent/orchestration_cli_spec.md:352`, `agent/tools/orchestrate.py:1040`; design: `agent/orchestration_cli_spec.md:212`, `:307` | preview run (front jargon) | **preview** |
 | preview card, edition | Preview card: the program's summary of a change; baseline edition: the last delivered report; revised edition: a new edition that rewrites only the affected parts; full rewrite | `agent/orchestration_cli_spec.md:213-216` (§9.2) | — | as defined |
 | intake | (a) the front's work and the folder `intake/`; (b) the case status before the intake check passes; (c) the first node label in the UI | `agent/front_agent_spec.md:30-32`; status `agent/case_mcp_spec.md:44` | — | **intake** |
 | intake package | The files the front hands over in `intake/` (facts, sources, answers, notes, constraints, handoff, dialogue, documents) | `agent/front_agent_spec.md:30-46`; zh `交接包` | handoff package (rule and optimization layer specs until 2026-12-27; corrected, §8), hand-off directory (`agent/front_agent_spec.md:32`) | **intake package** (zh **交接包**); never said to the client |
@@ -61,7 +62,7 @@ owner's `goals.en.md`.
 
 | Term | Definition | Defined at | Synonyms found | Preferred |
 |---|---|---|---|---|
-| library | The law library `database/`: documents, clauses, parameters, treaties, absence records; read through `database/tools/dbsource.py`, from the folder or (`tax_db=supabase`) the remote | `AGENTS.md:13`; `database/database_mcp_spec.en.md:11` | law library, the database (`agent/orchestration_cli_spec.md:154`, `agent/tools/orchestrate.py:504`: "the database server"), `goals.en.md:58` | **library**; "database server" for `tax-db` is accepted |
+| library | The law library `database/`: documents, clauses, parameters, treaties, absence records; read through `database/tools/dbsource.py`, from the folder or (`tax_db=supabase`) the remote | `AGENTS.md:13`; `database/database_mcp_spec.en.md:11` | law library, the database (`agent/orchestration_cli_spec.md:154`, `agent/tools/orchestrate.py:504`: "the database server"; the supervisor's quoted request, "the variables from the database", `goals.en.md:14`); the goals say "the library" since 2026-12-27 (`goals.en.md:58`, `:60`; zh 法规库, `目标.md:56`) | **library**; "database server" for `tax-db` is accepted |
 | rule layer | `rule/`: structured, evaluable rules over the library | `rule/rule_layer_spec.md` | — | **rule layer** |
 | slot, cell | Slot = one of outbound_wht, inbound, final, residence, cfc, anti_abuse, restructure, penalty, exit; cell = the rules of one `slot_key` `jurisdiction\|subject\|slot\|flow` | `rule/rule_layer_spec.md:49`, `:61-86` | — | **slot**, **cell** |
 | T / F / U, needs | Three-valued evaluation; U carries needs of kind MISSING (client fact), PLAN (structure variable), DISCRETION (predicate) | `rule/rule_layer_spec.md:168-174` | yes / no / pending | as defined |
@@ -136,7 +137,7 @@ and added the set-aside report folder (defect 71).
 ## 9. Left, and why
 
 - **Code identifiers**: `briefing.md`, `briefing.polished.md`, `briefing.pdf`, the `write_report` argument `name ∈ {briefing, sources}`, `write_block`, `cand_id`, `structure_rank`, `all_unfavourable`: renaming them touches cases on disk, the host, the access allowlist and tests; the glossary maps them instead.
-- **"the briefing" still in prose** (an accepted alias of "report"; preferred "report"): the language paragraph that eight specs share, "(replies to the client, the briefing)" (`agent/front_agent_spec.md:7`, the same in the review, case, database, rule and optimization MCP specs, and "briefings" in the rule and optimization layer specs); `agent/front_agent_spec.md:52`; `agent/orchestration_cli_spec.md:374` (§10, a dated record); code comments `agent/tools/case_server.py:357`, `:1821`, `agent/tools/pack.py:55`, `agent/tools/report_form.py:1`. None is a task text or a client string; for A if the alias is to go.
+- **"the briefing" still in prose** (an accepted alias of "report"; preferred "report"): the language paragraph that eight specs share, "(replies to the client, the briefing)" (`agent/front_agent_spec.md:7`, the same in the review, case, database, rule and optimization MCP specs, and "briefings" in the rule and optimization layer specs); `agent/front_agent_spec.md:52`; `agent/orchestration_cli_spec.md:374` (§10, a dated record); code comments `agent/tools/case_server.py:357`, `:1821`, `agent/tools/report_form.py:1`. None is a task text or a client string; for A if the alias is to go.
 - **`optimize.py` TERMS** (`optimization/tools/optimize.py:78-84`): unchanged, and now described as it is by the spec (R, above); changing the dict would change the products and every run_id.
 - **"adverse"** in the comment `optimization/tools/optimize.py:1363`: left by R, because the run_id and `engine_sha256` hash the bytes of `optimize.py`, so a comment edit changes every run_id. Preferred "against the client".
 - **"product directory" / "products folder"** (optimization spec, front spec, code comments): no ambiguity; changing them would only stale graph evidence.
@@ -147,6 +148,6 @@ and added the set-aside report folder (defect 71).
 
 ## 10. Owner items (for `OWNER.md`; the goals documents are the owner's)
 
-- `goals.en.md` writes "optimisation" (`goals.en.md:21`, `:45`, `:52`); the system's fixed name is "optimization" (folder, layer, specs). Align or keep.
-- `goals.en.md:58` "the database holds official originals"; the system calls it "the library" (AGENTS.md, the specs). Align or keep.
+- Decided 2026-12-27 (`OWNER.md`, "Decisions (2026-12-27)", row 11, done with row 1): `goals.en.md` now writes "optimization" (`goals.en.md:21`, `:45`, `:52`), the system's fixed name (folder, layer, specs).
+- Decided by the same row: `goals.en.md:58` "the library holds official originals", the system's term (AGENTS.md, the specs); `目标.md` says 法规库 (`目标.md:35`, `:56`, `:58`).
 - The goals' "recommendation briefing" (`goals.en.md:15`) is the supervisor's quoted request and stays.

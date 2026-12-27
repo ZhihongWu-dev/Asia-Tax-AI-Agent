@@ -91,3 +91,16 @@ Nothing is committed.
 - **Graph checks.**
   - `build.py --check --block R --candidates --stale --cut`: R 0 in every column.
   - `build.py --check` (whole graph), summary line: `nodes=5575 edges=26167 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0`.
+
+## Addendum 2: the 11 goals-related cut edges (2026-12-27)
+
+W edited goals.en.md / 目标.md for the owner decisions. `build.py --check --block R --cut` listed 11 stale W edges (countersign rows 30, 79, 150, 151, 152, 160, 163-167). Each was re-checked against the files and re-signed in place with the new sig and current line numbers (some reasons cited old lines, e.g. optimize.py 568 is now 586).
+
+Claims checked against rule/ and optimization/:
+- goals.en.md:83, 11 jurisdictions: rule/rule.csv has rules for ae, cn, hk, id, in, jp, kr, my, sg, th, vn; rule/STATUS.md lines 19-29 list the same 11. True. "since 2026-11-10" for the six later ones: not verified from git (the earliest commit adding vn.final / kr.final rules is 9b13f82, 2026-11-15; the work date may precede the commit).
+- goals.en.md:84, relocation: relocate.py:1 (§4.11, 2026-12-19); company exit only through a `<jur>|company|exit` rule, else `company_exit_not_covered` (relocate.py:244-247); the only such rule is cn.exit.company.liquidation (rule.csv:454), D-cn-11 at rule/decision.csv:206; each other company jurisdiction of the graph tried as seat, filtered by `to` (relocate.py:277-280); basis "tax per 100 of pre-tax profit" (relocate.py:240); individual exit rules exist for Japan (rule.csv:203-204) and Korea (453). True. Commit 4a0cdfd is dated 2026-12-20. The "still to collect" list (SG s43(6), pioneer, Mainland 15%, UAE free zone): not verified.
+- goals.en.md:85, exit tax: jp.exit.deemed_transfer cites jp.ita#60-2.1 and #60-2.5 (rule.csv:203); kr.exit.departure at rule.csv:453. True. The absence list names cn/hk/sg/th only; database/decision.csv also has individual-exit absence records for ae, in, my, vn, id. Incomplete, not untrue.
+- goals.en.md:45 and :58 (only the spelling and principle 8 changed): still true against check.py:7, :190-196, optimize.py:533, :586, :866, spec §4.8 (line 308), rule/tools/eval.py:2-3.
+- 目标.md rows 82-83 say the same as goals.en.md:84-85.
+
+Nothing untrue found. `build.py --check`: R 0 in every column; whole graph errors=0 warnings=0 uncountersigned=0 (hash 5c16acd9551b4787). Not committed.

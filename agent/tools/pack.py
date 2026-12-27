@@ -51,9 +51,9 @@ def loads(card):
 
 def carries_baseline(cd, run, last):
     """Whether this run's panel starts from the last edition's agent blocks: only a revised edition (impact level revise).
-    A full run starts with no blocks. After a REWRITE: full fallback (orchestrate.py) the blocks copied for the revision stay
-    in the folder; the analysis is sent back to write the briefing in full, and write_block replaces each block it writes
-    (panel.write_block). Nothing forces it to rewrite all three (defect 55)."""
+    A full run starts with no blocks. After a REWRITE: full fallback (orchestrate.py) the impact level is full, so nothing is
+    carried again, and panel.clear_blocks has removed the blocks copied for the revision (owner decision 2026-12-27, OWNER.md
+    row 8; until then they stayed and only the blocks written again replaced their copies, defect 55)."""
     ip = cd / "report" / run / "impact.json"
     level = json.loads(ip.read_text(encoding="utf-8")).get("level") if ip.exists() else None
     return level == "revise" and bool(last and last.get("run_id")) and last["run_id"] != run

@@ -16,3 +16,23 @@ nothing in this list is changed until the owner decides.
 | 9 | The memos `agent/备忘.md` and `ui/备忘.md` are partly out of date (`agent/备忘.md:78` still describes the polish agent; `:17` points to `archive/old-model-2026-10-31`, which is not in this repository). `AGENTS.md` says the memos "stay as they are, by the owner's decision". May they get a dated "historical in part" header (text proposed in `campaign/HISTORY.md` §3)? | (1) add the header, body unchanged; (2) leave them untouched | `agent/备忘.md:17, 78`; `AGENTS.md` (commit `47b7d29`); `agent/README.md`, `ui/README.md` already say the memos are not specifications | N3 |
 | 10 | `临时方向.md`: its status table "现状（2026-11-26…）" lists items as not done that its own list of 2026-12-18 records as done on 2026-12-19 to 12-21. Mark the table as superseded? | (1) add a line above the table: superseded by the 2026-12-18 list; (2) leave | `临时方向.md` (both sections) | N3 |
 | 11 | `goals.en.md` writes "optimisation" (`:21, 45, 52`) where the system's fixed name is "optimization", and "the database" (`:58`) where the system says "the library". Align with row 1? | (1) align when row 1 is done; (2) keep the owner's wording | `goals.en.md:21, 45, 52, 58`; `campaign/GLOSSARY.md` | N1 |
+
+## Decisions (2026-12-27)
+
+The owner delegated these decisions to the supervisor ("不是你代我决定嘛？我倾向就是高效、干净": decide for me; I lean
+towards efficient and clean). Rule applied: keep what works and costs nothing, remove or correct what misleads, add no
+new tooling without a need.
+
+| # | Decision | Done by |
+|---|---|---|
+| 1 | (a) update `goals.en.md` and `目标.md` to the system as built (11 jurisdictions, no polish agent, relocation built); the English text is the master since 2026-11-20 (its own line 3) and `目标.md` follows in the same change | W |
+| 2 | (1) apply the kit patches to the local kit files; the upload to the bucket is outward-facing and waits for the owner's yes; applied locally 2026-12-27: `L-04`, `L-07`, `L-37`, `L-38`, `L-46`, `L-57`, and `L-08` (row 4), `L-39` (row 5) | L (apply); upload: owner |
+| 3 | (2) no new tests: the viewer is read-only and `xfa_text` runs inside every build | - |
+| 4 | (2)+(3) `pull.py --update` uses the local `owner.py` and warns when the remote's differs, and refuses `--update` inside a git work tree unless `--to` is given (kit change, applied locally with 2) | L |
+| 5 | (1) the split by audience is intended: collectors upload their own work, agents in this repository do not; say so in both texts | L (kit texts), W (`AGENTS.md`) |
+| 6 | (1) keep the interpreter path: the scope is this machine plus Supabase (2026-12-25); one line in `README.md` says where to change it | W |
+| 7 | (2) the strict TypeScript build stays the UI check; host routes are tested in `apps/api/test_server.py` | - |
+| 8 | (2) a full-rewrite fallback clears the copied blocks first, so a full rewrite never mixes editions; checked with the orchestrator's fakes, no end-to-end run | A |
+| 9 | (1) the two memos get a dated "historical in part" header; body unchanged | A (`agent/备忘.md`), W (`ui/备忘.md`) |
+| 10 | (1) a line above the 2026-11-26 status table in `临时方向.md`: superseded by the 2026-12-18 list | W |
+| 11 | (1) align `goals.en.md` wording with the system's terms ("optimization", "the library") together with row 1 | W |

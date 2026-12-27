@@ -1222,3 +1222,19 @@ def copy_baseline(case_id, run_id, base_run):
             (dst / FILE[b]).write_text(p.read_text(encoding="utf-8"), encoding="utf-8")
             done.append(b)
     return done
+
+
+def clear_blocks(case_id, run_id):
+    """A revised edition that falls back to a full rewrite (REWRITE: full) starts empty (owner decision 2026-12-27, OWNER.md row 8):
+    the agent blocks carried from the last edition or revised on them, with their .prev copies, and the draft put together from
+    them are removed, so a full rewrite never mixes editions; a block the analysis does not write again shows as missing
+    (write_block's blocks_missing, no draft). The program's parts are not touched: it renders them from this run. Returns the names removed."""
+    rd, bd = rd_of(case_id, run_id), blocks_dir(case_id, run_id)
+    gone = []
+    for f in [bd / FILE[b] for b in AI] + [bd / (FILE[b] + ".prev") for b in AI] + [rd / "briefing.md", rd / "briefing.sources.json"]:
+        if f.exists():
+            f.unlink()
+            gone.append(f.name)
+    if is_panel_run(case_id, run_id):
+        build(case_id, run_id)                                   # panel.json without the removed parts
+    return gone

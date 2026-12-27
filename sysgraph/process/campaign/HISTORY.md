@@ -63,10 +63,14 @@ scratch folder and is deleted with it; it only prepends (or, in audit reports, i
   owner allows one (English, as a blockquote above line 1): "Historical record. Design memo of 2026-10-31, not a
   specification. Current instead: `agent/*_spec.md` (agents) / `apps/web/`, `apps/api/` and
   `agent/orchestration_cli_spec.md` §8 (UI). Historical record: do not cite as the current design."
+  Decided 2026-12-27 (`OWNER.md` row 9: header, body unchanged): W added the adapted header to `ui/备忘.md` (lines 1-4);
+  `agent/备忘.md` is A's.
 - **`临时方向.md`** (owner's file, not edited). Its table "现状（2026-11-26 核对，开工前要重新核对）" lists items as not done that its own
-  section "商定的做法（2026-12-18）" records as done between 2026-12-19 and 2026-12-21 (items 1 to 7). Suggestion for
-  OWNER.md: mark the 2026-11-26 table as superseded by the 2026-12-18 list.
-- `goals.en.md`, `目标.md`: the owner's; not reviewed for history by N3.
+  section "商定的做法（2026-12-18）" records as done between 2026-12-19 and 2026-12-21 (items 1 to 7). Decided 2026-12-27
+  (`OWNER.md` row 10): W added a "Superseded" line above the table.
+- `goals.en.md`, `目标.md`: the owner's; not reviewed for history by N3. Decided 2026-12-27 (`OWNER.md` rows 1 and 11):
+  W updated the statements of the current state in both (11 jurisdictions, no polish agent, relocation built, Korea's exit
+  rule) with their dates and aligned the wording ("optimization", "the library"); the goals and the quotes are unchanged.
 
 ## 4. Seen on the way (for the owners of those paths)
 

@@ -1,0 +1,122 @@
+--- a/database/tools/pull.py
++++ b/database/tools/pull.py
+@@ -2,7 +2,7 @@
+ """Pull the library and the collector kit from the shared remote (database_spec.en.md §4.5).
+ 
+   python pull.py [--to <folder>] [--url <supabase_url>] [--key <supabase_key>]       an empty folder: everything
+-  python database/tools/pull.py --update [--keep a,b] [--take c,d] [--dry-run]        a folder pulled before
++  python database/tools/pull.py --update [--to <folder>] [--keep a,b] [--take c,d] [--dry-run]   a folder pulled before
+ 
+ Standard library only, so it runs before anything is installed. Get it from the bucket first (the project lead gives the
+ url and the key):
+@@ -25,9 +25,13 @@
+ The tools and other lead files go the same way, file by file, with "tools" as the name for --keep / --take; coverage/
+ takes the remote's. session_log.md becomes the remote's with the lines added here since the snapshot appended. Then run
+ python database/tools/build.py.
++The rule of ownership is this folder's tools/owner.py; the remote's is never run. When it differs, pull.py says by how
++many lines, and it comes in with the other tool files, so the next --update uses it. Inside a git work tree --update
++needs --to naming the folder, so that a run from the project's repository does not rewrite its tracked files by accident.
+ """
+ import argparse
+ import csv
++import difflib
+ import hashlib
+ import io
+ import json
+@@ -196,14 +200,34 @@
+     return 0
+ 
+ 
+-def load_owner(url, key, manifest):
+-    """tools/owner.py of the remote kit, as a module: the rule of ownership the remote was written under."""
++def load_owner(folder, url, key, manifest):
++    """This folder's tools/owner.py, as a module. The remote's is only compared, never run: the bucket can be written
++    with the publishable key, so running its code here would run whatever someone put there."""
++    path = folder / "database" / "tools" / "owner.py"
++    if not path.is_file():
++        raise RuntimeError("%s is missing: pull into a new empty folder (spec §4.5)" % path)
++    mine = path.read_bytes()
+     e = next((f for f in manifest["files"] if f["path"] == "database/tools/owner.py"), None)
+-    if not e:
+-        raise RuntimeError("the kit has no tools/owner.py: the project lead uploads with the current tools first")
++    if e and e["sha256"] != sha(mine):
++        theirs = get(url, key, e["key"]).decode("utf-8", errors="replace").splitlines()
++        ours = mine.decode("utf-8", errors="replace").splitlines()
++        ops = difflib.SequenceMatcher(None, ours, theirs, autojunk=False).get_opcodes()
++        gone = sum(i2 - i1 for op, i1, i2, _, _ in ops if op != "equal")
++        new = sum(j2 - j1 for op, _, _, j1, j2 in ops if op != "equal")
++        print("! the remote's tools/owner.py differs from this folder's (%d lines here, %d there; %d removed, %d added): "
++              "this update uses this folder's; the remote's comes in with the tool files below (unless changed here too) "
++              "and is used from the next --update" %(len(ours), len(theirs), gone, new))
+     mod = types.ModuleType("owner")
+-    exec(compile(get(url, key, e["key"]).decode("utf-8"), "owner.py", "exec"), mod.__dict__)
++    exec(compile(mine.decode("utf-8"), str(path), "exec"), mod.__dict__)
+     return mod
++
++
++def git_work_tree(folder):
++    """The git work tree folder lies in, or None (a .git folder or file in it or above it)."""
++    for d in (folder, *folder.parents):
++        if (d / ".git").exists():
++            return d
++    return None
+ 
+ 
+ def is_generated(path):
+@@ -220,7 +244,7 @@
+     raw = get(url, key, "kit/manifest.json")
+     manifest = json.loads(raw)
+     base_man = json.loads((snap_dir / "manifest.json").read_text(encoding="utf-8"))
+-    own = load_owner(url, key, manifest)
++    own = load_owner(folder, url, key, manifest)
+     rdata, rlog = remote_data(url, key, manifest)
+     R = {n: parse_csv(rdata.get(n)) for n in DATA + ("files",)}
+     L = {n: parse_csv(read_file(db / (n + ".csv"))) for n in DATA + ("files",)}
+@@ -318,7 +342,8 @@
+ 
+ def main():
+     ap = argparse.ArgumentParser()
+-    ap.add_argument("--to", default=".", help="the project folder (database/ goes inside it)")
++    ap.add_argument("--to", default=None, help="the project folder (database/ goes inside it; default: the current folder, "
++                                               "or with --update the folder these tools are in)")
+     ap.add_argument("--url", default="", help="supabase_url (else the environment or a .env)")
+     ap.add_argument("--key", default="", help="supabase_key (else the environment or a .env)")
+     ap.add_argument("--update", action="store_true", help="bring a folder pulled before up to date")
+@@ -327,8 +352,13 @@
+     ap.add_argument("--dry-run", action="store_true", help="with --update: show what would happen")
+     args = ap.parse_args()
+     here = Path(__file__).resolve()
+-    default = here.parents[2] if here.parent.name == "tools" and here.parents[1].name == "database" else Path(args.to)
+-    folder = (Path(args.to) if args.to != "." or not args.update else default).resolve()
++    default = here.parents[2] if here.parent.name == "tools" and here.parents[1].name == "database" else Path(".")
++    folder = (Path(args.to) if args.to is not None else default if args.update else Path(".")).resolve()
++    tree = git_work_tree(folder) if args.update and args.to is None else None
++    if tree:
++        print("! %s lies in the git work tree %s: --update would rewrite files git tracks there. Name the folder with "
++              "--to <folder> if that is what you mean" % (folder, tree))
++        return 1
+     url, key = setting("supabase_url", args.url, folder).rstrip("/"), setting("supabase_key", args.key, folder)
+     if not url or not key:
+         print("! give --url and --key (or supabase_url and supabase_key in the environment or a .env)")
+--- a/database/database_spec.en.md
++++ b/database/database_spec.en.md
+@@ -378,7 +378,7 @@
+ 
+ It first runs a full build, then the acceptance of the named jurisdictions; if one does not pass, nothing is uploaded (with `--partial`, a jurisdiction with gaps but no error passes; say so in the session record). `--jur` replaces on the remote exactly the rows and files the named jurisdictions own (the ownership rule below, `tools/owner.py`), together with the intl documents they cite that the remote lacks; every other jurisdiction on the remote stays as it is, so collectors working on different jurisdictions never overwrite each other and nobody merges folders before uploading. It refuses when the remote follows another specification or has other table columns, when someone else changed one of the named jurisdictions on the remote since this folder's last pull or upload, and when this folder's tools differ from the kit's (below); the message says what to do. "Since" is kept in the folder's snapshot `database/.pulled/`, written by pull.py and after every upload: the remote's six filled tables, `scope.csv`, `leads.csv`, `superseded.csv`, `blocked.csv`, `session_log.md` and the kit manifest as the folder last saw them. The originals, OCR texts and plain texts that changed are written first; then one transaction, holding a lock that makes uploads run one after another, checks again, replaces the rows, updates the meta table (for each jurisdiction, who uploaded it and when, and its acceptance line) and writes `superseded.csv`, `blocked.csv` and the kit's data files; `session_log.md` becomes the remote's with the lines added in this folder since the snapshot appended; files no longer used are deleted afterwards. A failure before the commit leaves the remote tables as they were: run the same command again. Run without options, upload.py lists the jurisdictions changed since the snapshot. The project lead replaces the whole remote with `--all` (after a change of the specification, for example): every jurisdiction of the folder must pass, the remote must not have changed since the folder's last pull or upload, and in one transaction the tables are written again: when the remote tables have the columns of these tools, only those whose content differs (by an md5 the server computes) are emptied and filled, otherwise the schema is dropped and created again with the eight tables, the meta table and all rows; a remote written under a newer specification (`spec_version` later than the local `SPEC_VERSION`) is never overwritten. Files the bucket already holds with the same sha256 (by the remote `files` table and the kit manifest) are not sent again. Credentials come from `database/.env`, which comes with the kit: `database_url`, `supabase_url`, `supabase_key` (the storage bucket `database` has a standing rule that lets the publishable key (starting `sb_publishable_`) read and write the bucket, so the publishable key is enough to upload; a secret key or the old service_role key also works. This rule lets anyone who has the publishable key read, change and delete the files in the bucket, which the project lead has accepted; deleted files are restored by uploading again from a full folder). Without credentials, the delivery is the whole `database/` folder (packed and sent back). On the remote: the eight tables and meta, `raw/`, `ocr/`, `text/`, `superseded.csv`, `blocked.csv`, `session_log.md`, `STATUS.md` (written by `--all`), the specification and the task sheet in Chinese and English under `docs/` (written by `--all` and `--tools`), and the collector kit under `kit/`.
+ 
+-**The collector kit** (2026-11-20, the owner's arrangement): collectors work from the remote. `kit/` in the bucket holds everything needed to work in an empty folder: the lead files (`AGENTS.md` and `CLAUDE.md`, which the AI reads first, for the root of the folder; `database/tools/`, `samples/`, `viewer/`, `requirements.txt`, the specification, task sheet and MCP spec in both languages, `agent/tools/doc_parse.py`, used by OCR), written by `--all` and `--tools`; `coverage/` and `database/.env` with the three Supabase entries (`database_url`, `supabase_url`, `supabase_key`), written by `--all`; and the data files (the six filled tables, `files.csv`, `scope.csv`, `leads.csv`), written at every upload from the remote as it stands after it. `kit/manifest.json` lists each file with its sha256. In the project lead's folder, whose root holds the project's own `AGENTS.md`, the two entry files live in `database/kit_root/`; pull.py and upload.py read and write them there. To start, get `pull.py` from the bucket with the url and key the project lead gives you (task sheet part 0) and run `python pull.py`: it writes the kit and every original, OCR text and plain text into the folder, checks each file against its hash and writes the snapshot. To bring in what others uploaded, run `python database/tools/pull.py --update` (`--dry-run` shows first what it would do). It goes by jurisdiction: one not changed in this folder takes the remote's rows and files; one changed here and not on the remote keeps this folder's (work not uploaded yet); one changed on both sides is a conflict, and nothing is written until it is named in `--keep` (this folder's rows stay) or `--take` (the remote's replace them). The tools and the other lead files go the same way, file by file, with `tools` as the name for `--keep` and `--take`; `coverage/` takes the remote's; `session_log.md` becomes the remote's with this folder's new lines appended. Then run `build.py`. Anyone holding the publishable key can read the kit, the Supabase entries included; the project lead has accepted this.
++**The collector kit** (2026-11-20, the owner's arrangement): collectors work from the remote. `kit/` in the bucket holds everything needed to work in an empty folder: the lead files (`AGENTS.md` and `CLAUDE.md`, which the AI reads first, for the root of the folder; `database/tools/`, `samples/`, `viewer/`, `requirements.txt`, the specification, task sheet and MCP spec in both languages, `agent/tools/doc_parse.py`, used by OCR), written by `--all` and `--tools`; `coverage/` and `database/.env` with the three Supabase entries (`database_url`, `supabase_url`, `supabase_key`), written by `--all`; and the data files (the six filled tables, `files.csv`, `scope.csv`, `leads.csv`), written at every upload from the remote as it stands after it. `kit/manifest.json` lists each file with its sha256. In the project lead's folder, whose root holds the project's own `AGENTS.md`, the two entry files live in `database/kit_root/`; pull.py and upload.py read and write them there. To start, get `pull.py` from the bucket with the url and key the project lead gives you (task sheet part 0) and run `python pull.py`: it writes the kit and every original, OCR text and plain text into the folder, checks each file against its hash and writes the snapshot. To bring in what others uploaded, run `python database/tools/pull.py --update` (`--dry-run` shows first what it would do). It goes by jurisdiction: one not changed in this folder takes the remote's rows and files; one changed here and not on the remote keeps this folder's (work not uploaded yet); one changed on both sides is a conflict, and nothing is written until it is named in `--keep` (this folder's rows stay) or `--take` (the remote's replace them). The tools and the other lead files go the same way, file by file, with `tools` as the name for `--keep` and `--take`; `coverage/` takes the remote's; `session_log.md` becomes the remote's with this folder's new lines appended. Then run `build.py`. The ownership rule `--update` applies is the folder's own `tools/owner.py`; the remote's is never run: when it differs, pull.py says by how many lines and brings it in with the other tool files, so the next `--update` uses it. Inside a git work tree `--update` needs `--to` naming the folder, so that a run from the project lead's repository does not rewrite files git tracks (2026-12-27). Anyone holding the publishable key can read the kit, the Supabase entries included; the project lead has accepted this.
+ 
+ **Reading the remote directly**: the layers above (the rule layer, the optimization layer, and the agents' tax-db, retrieval and case servers) can read the remote directly, without a local folder. Set `tax_db=supabase` in the `.env` at the project root (or in the environment): each server reads the five small tables (jurisdiction, doc, param, treaty, decision) from the remote Postgres at start-up and `superseded.csv` from the storage bucket; clauses are queried one by one by cite_id, and the tools that need every clause (tax-db's find, the rule layer's build, the retrieval index) read the whole clause table once (about 40 MB, some 20 s). The whole tables downloaded (the five small tables, the clause table, `superseded.csv` and the table digests) are cached on this machine under `.cache/remote/<upload time>/` (not in git), keyed by meta's upload time, so the servers of one machine download each table once per upload: while one process downloads, the others wait for it instead of competing for the bandwidth; after a new upload the upload time differs, the old cache is no longer read and is deleted, so a stale table is never read; `tax_db_cache=off` turns the cache off. Clauses queried one by one by cite_id are not cached; once the clause table is cached they are taken from it. The connection is a read-only session. `blocked.csv`, `STATUS.md` and `session_log.md` are in the storage bucket (since 2026-11-17): when reading the remote directly, blocked is read from the bucket (empty for an older upload; not cached) and the version information comes from the meta table; every answer's version carries `source: supabase` and the upload time; the orchestrator reads meta at the start and at the end of a run and says so in the run's result when the remote was uploaded again during the run. The retrieval index (`database/index/`) is computed from the library and stays on this machine; after the remote changes, compute it again with `python agent/tools/law_index.py --dense`. The implementation is `database/tools/dbsource.py`. The collector's tools (build, fetch, find, recite, merge, upload) always read and write the local folder. Without `tax_db`, or with another value, the layers read the folder `database/`.
+ 
+--- a/database/数据库规范.md
++++ b/database/数据库规范.md
+@@ -377,7 +377,7 @@
+ 
+ 它先做一次全库构建，再验收指定的地区；有一个没通过，就什么都不传（加 `--partial`，有空格但零错误的算通过，并在会话记录里写明）。`--jur` 在远端恰好替换指定地区所拥有的行和文件（归属规则见下，`tools/owner.py`），连同它们引用而远端还没有的 intl 文件；远端其他地区原样不动，所以分管不同地区的采集方不会互相覆盖，上传前也不用合并文件夹。以下情况它拒绝上传：远端按另一版规范写成或表的列不同；自本文件夹上次拉取或上传以来，别人在远端改过指定的某个地区；本文件夹的工具和工具包里的不同（见下）。拒绝时的提示写明该怎么做。"以来"记在文件夹的快照 `database/.pulled/` 里，由 pull.py 和每次上传写出：本文件夹上次看到的远端六张填写表、`scope.csv`、`leads.csv`、`superseded.csv`、`blocked.csv`、`session_log.md` 和工具包清单。先写有变化的原件、OCR 文字和纯文本；然后在一个事务里（持有一把锁，几次上传依次进行）再核一遍，替换行，更新 meta 表（每个地区由谁、何时上传，以及它的验收行），写 `superseded.csv`、`blocked.csv` 和工具包的数据文件；`session_log.md` 取远端的，再接上本文件夹自快照以来新加的行；不再用的文件最后删掉。提交前失败时，远端的表保持原样：再运行一次同一条命令即可。不带选项运行时，upload.py 列出自快照以来改过的地区。项目负责人用 `--all` 整个替换远端（比如规范改版之后）：文件夹里每个地区都要通过，远端自本文件夹上次拉取或上传以来不能有变化，然后在一个事务里重写各表：远端各表的列与这套工具相同时，只清空并重写内容不同的表（按服务器算出的 md5），否则删掉 schema，按八张表和 meta 表重建并写入全部行；远端按更新的规范写成（`spec_version` 晚于本地的 `SPEC_VERSION`）时一律不覆盖。桶里已有且 sha256 相同的文件（按远端的 `files` 表和工具包清单）不再重传。凭证从随工具包而来的 `database/.env` 读：`database_url`、`supabase_url`、`supabase_key`（存储桶 `database` 上有一条长期规则，允许公开密钥（`sb_publishable_` 开头）读写这个桶，所以公开密钥就能上传；secret key 或旧版 service_role key 也可以。这条规则让拿到公开密钥的人都能读、改、删桶里的文件，项目负责人已接受；文件被删时，从完整的文件夹重新上传即可恢复）；没有凭证时，交付物就是整个 `database/` 文件夹（打包发回）。远端有：八张表和 meta 表、`raw/`、`ocr/`、`text/`、`superseded.csv`、`blocked.csv`、`session_log.md`、`STATUS.md`（由 `--all` 写）、`docs/` 下中英文的规范和任务书（由 `--all` 和 `--tools` 写），以及 `kit/` 下的采集工具包。
+ 
+-**采集工具包**（2026-11-20，项目负责人的安排）：采集方从远端开工。存储桶的 `kit/` 里有在空文件夹里动工所需的一切：主文件（文件夹根目录的 `AGENTS.md` 和 `CLAUDE.md`，AI 先读它们；`database/tools/`、`samples/`、`viewer/`、`requirements.txt`、中英文的规范、任务书和 MCP 规范、OCR 要用的 `agent/tools/doc_parse.py`），由 `--all` 和 `--tools` 写；`coverage/` 和带三项 Supabase 密钥（`database_url`、`supabase_url`、`supabase_key`）的 `database/.env`，由 `--all` 写；数据文件（六张填写表、`files.csv`、`scope.csv`、`leads.csv`），每次上传后按远端当时的内容写出。`kit/manifest.json` 列出每个文件及其 sha256。项目负责人的文件夹根目录有项目自己的 `AGENTS.md`，这两个入口文件放在 `database/kit_root/`，pull.py 和 upload.py 在那里读写。开工时，用项目负责人给的地址和密钥从存储桶取得 `pull.py`（任务书第 0 部分），运行 `python pull.py`：它把工具包和全部原件、OCR 文字、纯文本写进文件夹，逐个按哈希核对，并写出快照。要取进别人上传的内容，运行 `python database/tools/pull.py --update`（先加 `--dry-run` 看它会做什么）。它按地区处理：本文件夹没改过的地区，换成远端的行和文件；本文件夹改过、远端没改的，保留本文件夹的（尚未上传的工作）；两边都改了的是冲突，在 `--keep`（保留本文件夹的）或 `--take`（换成远端的）里点名之前什么都不写。工具和其他主文件按同样的办法逐个文件处理，`--keep` 和 `--take` 里用 `tools` 这个名字；`coverage/` 取远端的；`session_log.md` 取远端的，再接上本文件夹新加的行。之后运行 `build.py`。拿到公开密钥的人都能读到工具包，包括其中的 Supabase 密钥；项目负责人已接受。
++**采集工具包**（2026-11-20，项目负责人的安排）：采集方从远端开工。存储桶的 `kit/` 里有在空文件夹里动工所需的一切：主文件（文件夹根目录的 `AGENTS.md` 和 `CLAUDE.md`，AI 先读它们；`database/tools/`、`samples/`、`viewer/`、`requirements.txt`、中英文的规范、任务书和 MCP 规范、OCR 要用的 `agent/tools/doc_parse.py`），由 `--all` 和 `--tools` 写；`coverage/` 和带三项 Supabase 密钥（`database_url`、`supabase_url`、`supabase_key`）的 `database/.env`，由 `--all` 写；数据文件（六张填写表、`files.csv`、`scope.csv`、`leads.csv`），每次上传后按远端当时的内容写出。`kit/manifest.json` 列出每个文件及其 sha256。项目负责人的文件夹根目录有项目自己的 `AGENTS.md`，这两个入口文件放在 `database/kit_root/`，pull.py 和 upload.py 在那里读写。开工时，用项目负责人给的地址和密钥从存储桶取得 `pull.py`（任务书第 0 部分），运行 `python pull.py`：它把工具包和全部原件、OCR 文字、纯文本写进文件夹，逐个按哈希核对，并写出快照。要取进别人上传的内容，运行 `python database/tools/pull.py --update`（先加 `--dry-run` 看它会做什么）。它按地区处理：本文件夹没改过的地区，换成远端的行和文件；本文件夹改过、远端没改的，保留本文件夹的（尚未上传的工作）；两边都改了的是冲突，在 `--keep`（保留本文件夹的）或 `--take`（换成远端的）里点名之前什么都不写。工具和其他主文件按同样的办法逐个文件处理，`--keep` 和 `--take` 里用 `tools` 这个名字；`coverage/` 取远端的；`session_log.md` 取远端的，再接上本文件夹新加的行。之后运行 `build.py`。`--update` 所用的归属规则是本文件夹自己的 `tools/owner.py`，远端的从不运行：两者不同时，pull.py 说明差了多少行，并把它随其他工具文件取进来，下一次 `--update` 就用它。在 git 工作区里，`--update` 要用 `--to` 指明文件夹，免得在项目负责人的仓库里运行时误改 git 跟踪的文件（2026-12-27）。拿到公开密钥的人都能读到工具包，包括其中的 Supabase 密钥；项目负责人已接受。
+ 
+ **直连读取**：上层（规则层、优化层，以及 Agent 的 tax-db、检索和案卷服务）可以不经本地文件夹，直接读远端。在根目录的 `.env`（或环境变量）里设 `tax_db=supabase`：各服务启动时从远端 Postgres 读五张小表（jurisdiction、doc、param、treaty、decision），从存储桶读 `superseded.csv`；条文按 cite_id 逐条查询，要用全部条文的（tax-db 的 find、规则层构建、检索索引）一次读整张 clause 表（约 40 MB，20 秒左右）。下载过的整表（五张小表、clause 表、`superseded.csv` 和表的摘要）按 meta 的上传时间缓存在本机的 `.cache/remote/<上传时间>/`（不进 git），同一台机器上的各服务每次上传只下载一次：一个进程下载时其余进程等它，不各自抢带宽；远端重新上传后上传时间变了，旧缓存不再读并被删掉，所以不会读到过期的表；设 `tax_db_cache=off` 关掉缓存。按 cite_id 的单条查询不缓存，clause 表缓存后直接从中取。连接为只读事务。`blocked.csv`、`STATUS.md` 和 `session_log.md` 在存储桶里（2026-11-17 起）：直连时 blocked 从存储桶读（较早的上传没有它，则为空；不缓存），版本信息取自 meta 表，每个回答的 version 里带 `source: supabase` 和上传时间；编排器在一次运行的开头和结尾各读一次 meta，远端在运行中被重新上传时，在运行结果里写明。检索索引（`database/index/`）是由库算出的索引，仍存在本机；远端换了数据后用 `python agent/tools/law_index.py --dense` 重算。实现在 `database/tools/dbsource.py`。采集工具（build、fetch、find、recite、merge、upload）始终只读写本地文件夹。不设 `tax_db` 或设为别的值时，上层读 `database/` 文件夹。
+ 

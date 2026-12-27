@@ -1,0 +1,34 @@
+--- a/database/kit_root/AGENTS.md
++++ b/database/kit_root/AGENTS.md
+@@ -33,7 +33,8 @@
+ Do part 1 of the task sheet, steps 1 to 10 in order, finishing one step before the next. As soon as
+ `python database/tools/build.py --jur <code>` prints `PASSED`, upload it (step 10) without asking anyone, then start the next
+ jurisdiction. Never upload with `--partial`. At the end of every session, add a section to the session log (part 4 of the
+-task sheet).
++task sheet). Uploading without asking is how collectors work in their own folder; an agent working in the project's main
++repository does not run `upload.py` unless the project lead asks.
+ 
+ ## When to stop and ask the person
+ 
+--- a/database/collection_task_sheet.en.md
++++ b/database/collection_task_sheet.en.md
+@@ -36,7 +36,7 @@
+ 7. **Treaty rows** (spec §3, §4.2, §4.5): for each pair this jurisdiction answers for that a list names, write its row in `treaty.csv` with its status (in_force, signed or none) and dates; the no-treaty rows come from pairs.py (step 1). Do not register pairs you do not answer for.
+ 8. **Acceptance** (spec §5): run `python database/tools/build.py --jur <jur>` and fix every error and gap line of the output until it prints `PASSED`.
+ 9. **Coverage and session log**: run `python database/tools/coverage.py`; where our exit tax or CFC finding differs from the supervisor's note beside it in `coverage/matrix.csv`, set that lead's status in `leads.csv` to `differs` and say why in its note. Run `python database/tools/watch.py --jur <jur>` too: a document it marks `DUE` is an instrument for one period that has lapsed (such as Indonesia's monthly interest-rate decree); register the next one and its rows as spec §4.6 says, at the start of every period. Then add a section at the end of `database/session_log.md`; the format is in part 4. Any of the seven cases of spec §4.8 goes under Handoff to a person; solve every other problem yourself following the spec, without handing it over.
+-10. **Upload** (spec §4.5; as soon as the jurisdiction's acceptance prints `PASSED`, without waiting for anyone's approval: the project lead sees the work only once it is uploaded; the Supabase entries came with the kit, in `database/.env`): first bring in the others' uploads with `python database/tools/pull.py --update` and build again, then look at the plan with `python database/tools/upload.py --jur <your jurisdictions> --dry-run`, then upload without `--dry-run`. Name only the jurisdictions you are in charge of: the upload replaces exactly their rows and files on the remote and leaves the rest alone. It refuses when someone else changed one of them since your last pull or upload, when the remote follows another specification, or when your tools differ from the kit's; the message says what to do. If you changed a tool on purpose (spec §4.9), add `--tools`. Without remote credentials, pack the whole `database/` folder and send it back.
++10. **Upload** (spec §4.5; as soon as the jurisdiction's acceptance prints `PASSED`, without waiting for anyone's approval: the project lead sees the work only once it is uploaded; the Supabase entries came with the kit, in `database/.env`): first bring in the others' uploads with `python database/tools/pull.py --update` and build again, then look at the plan with `python database/tools/upload.py --jur <your jurisdictions> --dry-run`, then upload without `--dry-run`. Name only the jurisdictions you are in charge of: the upload replaces exactly their rows and files on the remote and leaves the rest alone. It refuses when someone else changed one of them since your last pull or upload, when the remote follows another specification, or when your tools differ from the kit's; the message says what to do. If you changed a tool on purpose (spec §4.9), add `--tools`. Without remote credentials, pack the whole `database/` folder and send it back. Uploading without asking is how collectors work in their own folder; an agent working in the project's main repository does not run `upload.py` unless the project lead asks.
+ 
+ ## 2. Command examples
+ 
+--- a/database/采集任务单.md
++++ b/database/采集任务单.md
+@@ -34,7 +34,7 @@
+ 7. **协定行**（第 3 节、第 4.2 节、第 4.5 节）：这个地区负责、清单上写有协定的每个地区对，在 `treaty.csv` 写一行，填 status（in_force、signed 或 none）和日期；无协定行由 pairs.py 写（第 1 步）。不负责的地区对不登记。
+ 8. **验收**（第 5 节）：运行 `python database/tools/build.py --jur <jur>`，按输出的每一行 error 和 gap 去补，直到输出 `PASSED`。
+ 9. **覆盖与会话记录**：运行 `python database/tools/coverage.py`；`coverage/matrix.csv` 里我们对出境税或 CFC 的结论与旁边导师的结论不同的，把 `leads.csv` 里那一行的 status 改为 `differs`，在 note 写明原因。再运行 `python database/tools/watch.py --jur <地区>`：标为 `DUE` 的是已过期的单期文书（如印尼每月的利率部长令），每期开始时按规范第 4.6 节登记下一期的文书和参数行。然后在 `database/session_log.md` 末尾追加一节，格式见第 4 部分。遇到规范第 4.8 节七种情况之一的，写进 Handoff to a person；其余问题自己按规范解决，不转人工。
+-10. **上传**（第 4.5 节；地区的验收打印 `PASSED` 后就做，不必等谁同意：上传之后项目负责人才看得到；Supabase 的密钥随工具包在 `database/.env` 里）：先用 `python database/tools/pull.py --update` 取进别人的上传并重新构建，再用 `python database/tools/upload.py --jur <你的地区> --dry-run` 看计划，然后去掉 `--dry-run` 上传。只点名你负责的地区：上传恰好替换远端上这些地区的行和文件，别的不动。自你上次拉取或上传以来别人改过其中某个地区、远端按另一版规范写成，或你的工具和工具包里的不同时，它拒绝上传，提示写明该怎么做。你有意改过工具的（规范第 4.9 节），加 `--tools`。没有远端凭证时，把整个 `database/` 文件夹打包发回。
++10. **上传**（第 4.5 节；地区的验收打印 `PASSED` 后就做，不必等谁同意：上传之后项目负责人才看得到；Supabase 的密钥随工具包在 `database/.env` 里）：先用 `python database/tools/pull.py --update` 取进别人的上传并重新构建，再用 `python database/tools/upload.py --jur <你的地区> --dry-run` 看计划，然后去掉 `--dry-run` 上传。只点名你负责的地区：上传恰好替换远端上这些地区的行和文件，别的不动。自你上次拉取或上传以来别人改过其中某个地区、远端按另一版规范写成，或你的工具和工具包里的不同时，它拒绝上传，提示写明该怎么做。你有意改过工具的（规范第 4.9 节），加 `--tools`。没有远端凭证时，把整个 `database/` 文件夹打包发回。不经询问就上传，是采集方在自己文件夹里的做法；在项目主仓库里工作的智能体，除非项目负责人要求，不运行 `upload.py`。
+ 
+ ## 2. 命令示例
+ 
