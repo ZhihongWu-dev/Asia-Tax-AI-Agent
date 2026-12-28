@@ -67,6 +67,10 @@ evals/b_workflow/runs/model_e2e_quota_*.json
 /optimization/products/
 /export/out/
 
+# The library in sqlite (database/tools/build.py writes it; 81 MB on 2026-12-28, near GitHub's 100 MB limit).
+# Readers fall back to the tracked clause.csv when it is absent (rule/tools/common.py Library.clause).
+database/database.sqlite
+
 # Retrieval indexes (rebuilt by agent/tools/law_index.py and read_index.py)
 database/index/
 **/intake/index/

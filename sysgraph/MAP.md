@@ -5,7 +5,7 @@ counted by that build from the working tree. How to ask the graph and how to kee
 (Chinese: `sysgraph/sysgraph_spec.zh.md`). Gates, coverage and the defects the graph shows: `STATUS.md`.
 
 ```
-nodes=5595 edges=26342 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=5ae944cc868cf2be
+nodes=5595 edges=26346 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=0197c5d5f8ab6d1c
 ```
 
 ## Blocks and their sources
@@ -19,7 +19,7 @@ extracts counts here too).
 | block | name | folders | file nodes | curated nodes | curated edges |
 |---|---|---|---|---|---|
 | T | graph tools | `sysgraph/` | 66 | 12 | 287 |
-| L | library and export | `database/` `export/` `.cache/` | 62 | 131 | 891 |
+| L | library and export | `database/` `export/` `.cache/` | 62 | 132 | 891 |
 | R | rule, optimization, validation | `rule/` `optimization/` `validation/` | 55 | 126 | 958 |
 | A | agents and orchestration | `agent/` `.claude/` `.codex/` `.mcp.json` `cases/` | 70 | 237 | 1912 |
 | W | web apps and project level | `apps/` `case_end2end/` `case_end2end_jp/` `ui/` `*` | 94 | 159 | 1087 |
@@ -39,7 +39,7 @@ Edges by dimension and type:
 - D5 verification: checks 158, expects 21, tests 635
 - D6 runtime: calls_api 57, depends_on 45, flows_to 12, handled_by 41, offers 123, prompted_by 23, runs 21, served_by 22, uses 24
 - D7 law content: cites 1743, in_jur 2199, in_slot 1444, interpreted_by 289, overrides 7, stored_as 658, uses_param 630, uses_pred 213, uses_var 680
-- D8 history: cochanges 567
+- D8 history: cochanges 571
 
 ## Entry points
 

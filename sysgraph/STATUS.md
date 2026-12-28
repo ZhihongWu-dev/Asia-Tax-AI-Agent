@@ -1,10 +1,10 @@
 # System graph: status
 
 Written by `python sysgraph/tools/build.py`; every build overwrites it. Every number here is counted by the build
-from the working tree at the time of the run (HEAD `39f986c`, branch `ui-shell`); each table says what it counts.
+from the working tree at the time of the run (HEAD `7cfb3d0`, branch `ui-shell`); each table says what it counts.
 
 ```
-nodes=5595 edges=26342 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=5ae944cc868cf2be
+nodes=5595 edges=26346 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=0197c5d5f8ab6d1c
 ```
 
 `nodes`, `edges`: rows of `out/nodes.csv`, `out/edges.csv`. `errors`, `warnings`: rows of `out/violations.csv` by severity.
@@ -30,9 +30,9 @@ not `confirmed`. `unverified`: nodes and edges with status `unverified` that `sc
 
 | what | count |
 |---|---|
-| files of the universe (`git ls-files -co --exclude-standard` without `sysgraph/process/`; the 7 outputs of the build count whether written yet or not) | 995 |
-| of them tracked by git | 993 |
-| file nodes: tracked / new and not ignored / local-only (declared in `local_files.jsonl`) | 314 / 0 / 33 |
+| files of the universe (`git ls-files -co --exclude-standard` without `sysgraph/process/`; the 7 outputs of the build count whether written yet or not) | 994 |
+| of them tracked by git | 994 |
+| file nodes: tracked / new and not ignored / local-only (declared in `local_files.jsonl`) | 313 / 0 / 34 |
 | sets (declared in `sets.jsonl`) and the universe files they cover | 6 / 681 |
 | file nodes without a role | 0 |
 | roles stated ahead in `file_attrs.jsonl` for source files of the blocks that are not written yet | 6 |
@@ -130,7 +130,7 @@ Rows of `out/edges.csv`. `mech+curated`: a curated row the program also extracts
 | D7 uses_param | 630 |  |  | 630 |
 | D7 uses_pred | 213 |  |  | 213 |
 | D7 uses_var | 680 |  |  | 680 |
-| D8 cochanges | 567 |  |  | 567 |
+| D8 cochanges | 571 |  |  | 571 |
 
 ## Candidates (G5)
 
@@ -231,9 +231,9 @@ Rows of `out/violations.csv`; the last block column holds rows without a block.
 
 ### History (D8)
 
-- commits read (`git log --no-merges`): 127
-- commits that changed 2 to 25 file nodes (they create pairs): 59; more than 25 (they only add to the count of a pair): 13
-- pairs changed together in at least 2 of the small commits (the `cochanges` edges): 567 of 2366 pairs seen
+- commits read (`git log --no-merges`): 128
+- commits that changed 2 to 25 file nodes (they create pairs): 60; more than 25 (they only add to the count of a pair): 13
+- pairs changed together in at least 2 of the small commits (the `cochanges` edges): 571 of 2386 pairs seen
 
 ## Scope: what the owner no longer maintains
 
