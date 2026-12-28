@@ -122,8 +122,9 @@ D3、D6、D7；远端也随之改变，改动从那里继续传下去），它**
   其他每一对都由人工整理。
 - **governs**：来自范围规则（§1.4）。
 - **D7**：来自法律库表和规则表：`cites`、`uses_param`（也包括条件 `listed(<prefix>, <var>)` 可能指向的每个参数
-  `<prefix>_<x>`，标记为 `via=listed`，S124）、`uses_var`、`uses_pred`、`interpreted_by`、`overrides`、`in_jur`、`in_slot`、
-  `stored_as`，以及从 `table:rule/rule_test.csv` 到每条有黄金测试的规则的 `tests`。
+  `<prefix>_<x>`，标记为 `via=listed`，S124）、`uses_var`（也从派生变量到它的输入变量，标记为 `via=inputs`）、`uses_pred`、`interpreted_by`、`overrides`、`in_jur`、`in_slot`、
+  `stored_as`，以及从 `table:rule/rule_test.csv` 到每条有黄金测试的规则的 `tests`。效果为 `schedule:<base>_bracket_1_rate` 的规则会读该税率表的每一档，
+  以及求值程序代入的两个金额（`other_taxable_income`、`amount_payee_ccy`），标记为 `via=schedule`。
 - **D8** `cochanges`：至少 `MIN_COMMITS` 个、每个最多涉及 `MAX_FILES` 个文件节点的提交共同修改过的两个文件节点
   （`sysgraph/tools/sg_history.py`：2 和 25）。
 - **候选项**：十个清单，列出程序在代码中看到、应由某个人工整理节点或边说明的内容（§5.5）。

@@ -21,6 +21,8 @@ PARAM_REF = re.compile(r"\$([A-Za-z0-9_][\w.\-]*)")
 DOTTED = re.compile(r"[\w\-]+(?:\.[\w\-]+)+")              # the form of a param_id: $id in a condition, rate:id in an effect
 WORD = re.compile(r"(?<![\w.$])[A-Za-z_][A-Za-z0-9_]*")
 QUOTED = re.compile(r"'[^']*'|\"[^\"]*\"")
+SCHEDULE = re.compile(r"\bschedule:(\S+?)_bracket_1_rate\b")  # a progressive schedule: every <base>_bracket_<n>_rate / _upper
+SCHEDULE_VARS = ("other_taxable_income", "amount_payee_ccy")   # what the evaluator puts through it (rule/tools/eval.py schedule_value)
 LISTED = re.compile(r"\blisted\(\s*([\w\-]+(?:\.[\w\-]+)*)\s*,\s*[A-Za-z_]\w*\s*\)")   # listed(<prefix>, <var>): param <prefix>_<value>
 
 
@@ -107,6 +109,9 @@ def load(g: Graph):
     names = [r["name"] for r in rows(g, VARIABLE)]
     for r in rows(g, VARIABLE):
         law.node(VARIABLE, "var", r["name"], r["name"], var_kind=r["kind"], type=r["type"])
+    for r in rows(g, VARIABLE):                              # a derived variable reads the facts it is computed from
+        for v in filter(None, (x.strip() for x in (r.get("inputs") or "").split(";"))):
+            law.link("var:" + r["name"], "uses_var", "var", v, "uses_var: an input of a derived variable is no variable of %s" % VARIABLE, via="inputs")
     for r in rows(g, PREDICATE):                             # a judgment question with the clauses and variables of its factors
         nid = law.node(PREDICATE, "pred", r["key"], r["question"], favourable=r["favourable"])
         if nid:
@@ -134,7 +139,7 @@ def golden_tests(g: Graph, law: Law):
         else:
             law.miss["tests: the test_id names no rule of %s" % RULE] += n
     bare = sorted(nid[5:] for nid, n in g.nodes.items() if n["kind"] == "rule" and nid[5:] not in count)
-    reading = {src for (src, etype, _dst) in g.edges if etype in ("uses_var", "uses_pred")}
+    reading = {src for (src, etype, _dst), e in g.edges.items() if etype in ("uses_var", "uses_pred") and e["attrs"].get("via") != "schedule"}   # its condition reads
     g.notes["rules_untested"] = [r for r in bare if "rule:" + r in reading]
     if len(bare) > len(g.notes["rules_untested"]):           # the rule layer asks a test only of a rule that can be false or unknown
         law.miss["tests: rules without a test that read no variable and no predicate (no defect)"] += len(bare) - len(g.notes["rules_untested"])
@@ -164,6 +169,11 @@ def rule_edges(law: Law, r, names, params):
             law.link(nid, "uses_param", "param", p, "uses_param", via="listed")
         if not family:
             law.miss["uses_param: listed(%s, ...) names no parameter %s_<x> of %s" % (prefix, prefix, PARAM)] += 1
+    for base in SCHEDULE.findall(r["effect"]):                   # the effect names the first rate only; the condition names no variable
+        for p in sorted(p for p in params if re.fullmatch(re.escape(base) + r"_bracket_\d+_(rate|upper)", p)):
+            law.link(nid, "uses_param", "param", p, "uses_param", via="schedule")
+        for v in SCHEDULE_VARS:
+            law.link(nid, "uses_var", "var", v, "uses_var", via="schedule")
     for p in sorted({m.rstrip(".") for m in PARAM_REF.findall(body)} - params):
         law.miss["uses_param: $name is no param_id of %s" % PARAM] += 1
     for key in sorted(set(PRED_USE.findall(r["condition"]))):

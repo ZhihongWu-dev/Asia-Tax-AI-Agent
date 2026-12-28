@@ -35,7 +35,7 @@ in_jur,D7,none,none,none,mech,rule param lawdoc lawdec,jur,src belongs to the ju
 in_slot,D7,none,none,none,mech,rule param,slot,src belongs to the slot dst
 cites,D7,dst>src,none,dst>src,mech,rule param lawdec pred,lawdoc,src cites a clause of dst (attr clauses); a predicate cites the clauses of its factors
 uses_param,D7,dst>src,none,dst>src,mech,rule,param,The rule src reads the parameter dst
-uses_var,D7,dst>src,none,dst>src,mech,rule pred,var,The rule src reads the variable dst; a predicate reads its factor variables
+uses_var,D7,dst>src,none,dst>src,mech,rule pred var,var,The rule src reads the variable dst; a predicate reads its factor variables; a derived variable reads its inputs
 uses_pred,D7,dst>src,none,dst>src,mech,rule,pred,The rule src asks the predicate dst in its condition: pred(<key>)
 interpreted_by,D7,dst>src,none,dst>src,mech,rule,lawdec,The rule src rests on the decision dst
 overrides,D7,none,none,none,mech,rule,rule,The rule src overrides dst

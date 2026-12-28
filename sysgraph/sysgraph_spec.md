@@ -142,9 +142,11 @@ name that is also a parameter of the function. An instantiation gives an
   Conventions); every other pair is curated.
 - **governs** from the scope rules (§1.4).
 - **D7** from the library and rule tables: `cites`, `uses_param` (also every parameter `<prefix>_<x>` that a condition
-  `listed(<prefix>, <var>)` can name, marked `via=listed`, S124), `uses_var`, `uses_pred`, `interpreted_by`,
+  `listed(<prefix>, <var>)` can name, marked `via=listed`, S124), `uses_var` (also from a derived variable to its
+  inputs, `via=inputs`), `uses_pred`, `interpreted_by`,
   `overrides`, `in_jur`, `in_slot`, `stored_as`, and `tests` from `table:rule/rule_test.csv` to every rule with a
-  golden test.
+  golden test. A rule whose effect is `schedule:<base>_bracket_1_rate` reads every band of the schedule and the two
+  amounts the evaluator puts through it (`other_taxable_income`, `amount_payee_ccy`), marked `via=schedule`.
 - **D8** `cochanges`: two file nodes that at least `MIN_COMMITS` commits of at most `MAX_FILES` file nodes changed
   together (`sysgraph/tools/sg_history.py`: 2 and 25).
 - **Candidates**: ten lists of what the program sees in the code that a curated node or edge should account for

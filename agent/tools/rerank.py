@@ -18,10 +18,10 @@ def _load():
     if _m is None:
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
-        from hf_cache import local
-        dev, lo = "cuda" if torch.cuda.is_available() else "cpu", local(MODEL)
-        tok = AutoTokenizer.from_pretrained(MODEL, padding_side="left", local_files_only=lo)
-        model = AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=torch.float16 if dev == "cuda" else torch.float32, local_files_only=lo).to(dev).eval()
+        from hf_cache import load
+        dev = "cuda" if torch.cuda.is_available() else "cpu"
+        tok = load(AutoTokenizer.from_pretrained, MODEL, padding_side="left")
+        model = load(AutoModelForCausalLM.from_pretrained, MODEL, torch_dtype=torch.float16 if dev == "cuda" else torch.float32).to(dev).eval()
         prefix = ("<|im_start|>system\nJudge whether the Document meets the requirements based on the Query and the Instruct provided. "
                   "Note that the answer can only be \"yes\" or \"no\".<|im_end|>\n<|im_start|>user\n")
         suffix = "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"

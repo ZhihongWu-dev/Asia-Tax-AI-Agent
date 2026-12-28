@@ -1,10 +1,10 @@
 # System graph: status
 
 Written by `python sysgraph/tools/build.py`; every build overwrites it. Every number here is counted by the build
-from the working tree at the time of the run (HEAD `7cfb3d0`, branch `ui-shell`); each table says what it counts.
+from the working tree at the time of the run (HEAD `75c5789`, branch `ui-shell`); each table says what it counts.
 
 ```
-nodes=5595 edges=26346 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=0197c5d5f8ab6d1c
+nodes=5596 edges=26598 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=55974daa94ea9ad8
 ```
 
 `nodes`, `edges`: rows of `out/nodes.csv`, `out/edges.csv`. `errors`, `warnings`: rows of `out/violations.csv` by severity.
@@ -79,7 +79,7 @@ Rows of `out/nodes.csv`. `shared`: an `env` or `ext` node several blocks declare
 | sec | 88 | 141 | 147 | 239 | 91 |  |  | 706 |
 | set |  | 3 |  |  | 3 |  |  | 6 |
 | slot |  |  | 9 |  |  |  |  | 9 |
-| sym | 460 | 297 | 354 | 533 | 184 |  |  | 1828 |
+| sym | 460 | 298 | 354 | 533 | 184 |  |  | 1829 |
 | table | 12 | 25 | 8 |  | 1 |  |  | 46 |
 | var |  |  | 94 |  |  |  |  | 94 |
 
@@ -89,23 +89,23 @@ Rows of `out/edges.csv`. `mech+curated`: a curated row the program also extracts
 
 | dimension and type | mech | curated | mech+curated | all |
 |---|---|---|---|---|
-| D1 contains | 5148 |  |  | 5148 |
-| D2 calls | 3764 | 396 |  | 4160 |
+| D1 contains | 5149 |  |  | 5149 |
+| D2 calls | 3765 | 396 |  | 4161 |
 | D2 exposes |  | 284 |  | 284 |
 | D2 imports | 326 | 12 |  | 338 |
 | D2 invokes |  | 34 |  | 34 |
 | D3 configures |  | 81 |  | 81 |
 | D3 generates |  | 118 |  | 118 |
-| D3 reads |  | 1096 |  | 1096 |
+| D3 reads |  | 1098 |  | 1098 |
 | D3 serves |  | 4 |  | 4 |
-| D3 writes |  | 481 |  | 481 |
+| D3 writes |  | 482 |  | 482 |
 | D4 decides |  | 36 |  | 36 |
 | D4 documents |  | 329 |  | 329 |
 | D4 governs | 10 | 407 |  | 417 |
 | D4 implements | 230 |  |  | 230 |
 | D4 mirrors |  | 358 |  | 358 |
 | D4 realised_by |  | 152 |  | 152 |
-| D4 refers_to | 2863 |  |  | 2863 |
+| D4 refers_to | 2870 |  |  | 2870 |
 | D4 specifies |  | 582 |  | 582 |
 | D4 supersedes |  | 2 |  | 2 |
 | D4 translates | 10 | 7 |  | 17 |
@@ -127,10 +127,10 @@ Rows of `out/edges.csv`. `mech+curated`: a curated row the program also extracts
 | D7 interpreted_by | 289 |  |  | 289 |
 | D7 overrides | 7 |  |  | 7 |
 | D7 stored_as | 658 |  |  | 658 |
-| D7 uses_param | 630 |  |  | 630 |
+| D7 uses_param | 810 |  |  | 810 |
 | D7 uses_pred | 213 |  |  | 213 |
-| D7 uses_var | 680 |  |  | 680 |
-| D8 cochanges | 571 |  |  | 571 |
+| D7 uses_var | 735 |  |  | 735 |
+| D8 cochanges | 576 |  |  | 576 |
 
 ## Candidates (G5)
 
@@ -151,7 +151,7 @@ Rows of `out/candidates.csv` by list and state; then the open ones by block. A c
 |---|---|---|---|---|
 | call |  | 23 | 3 | 26 |
 | cli |  | 89 |  | 89 |
-| data |  | 457 | 180 | 637 |
+| data |  | 458 | 180 | 638 |
 | dynload |  | 3 |  | 3 |
 | env |  | 50 | 3 | 53 |
 | mcpserver |  | 23 |  | 23 |
@@ -172,7 +172,7 @@ the edges whose signature went stale: 0.
 | A -> L\|W |  |  | 2 | 2 |
 | A -> R |  |  | 175 | 175 |
 | A -> W |  |  | 51 | 51 |
-| L -> A |  |  | 14 | 14 |
+| L -> A |  |  | 16 | 16 |
 | L -> A\|W |  |  | 1 | 1 |
 | L -> R |  |  | 8 | 8 |
 | L -> W |  |  | 21 | 21 |
@@ -199,9 +199,9 @@ Rows of `out/violations.csv`; the last block column holds rows without a block.
 ## The mechanical layer
 
 - `imports` by resolution: inherited 3, relative 123, sibling 174, syspath 26.
-- `calls` by resolution: exact 3264, name 500.
+- `calls` by resolution: exact 3265, name 500.
 - `implements` by resolution: file-unique 5, home 90, list 32, named 83, same-comment 9, words 11.
-- `refers_to` by resolution: basename 777, path 1359, relative 727.
+- `refers_to` by resolution: basename 781, path 1361, relative 728.
 - `.env.example` keys (names only): bot_api_key, database_url, qwen_key, site_url, supabase_key, supabase_url, tax_db, tax_db_cache.
 - UI fetch wrappers: request in apps/web/src/api.ts prefixes /api.
 - Section citations that name a working paper under `sysgraph/process/` (outside the graph: no edge, no defect): 3 in 3 files.
@@ -231,9 +231,9 @@ Rows of `out/violations.csv`; the last block column holds rows without a block.
 
 ### History (D8)
 
-- commits read (`git log --no-merges`): 128
-- commits that changed 2 to 25 file nodes (they create pairs): 60; more than 25 (they only add to the count of a pair): 13
-- pairs changed together in at least 2 of the small commits (the `cochanges` edges): 571 of 2386 pairs seen
+- commits read (`git log --no-merges`): 132
+- commits that changed 2 to 25 file nodes (they create pairs): 61; more than 25 (they only add to the count of a pair): 13
+- pairs changed together in at least 2 of the small commits (the `cochanges` edges): 576 of 2406 pairs seen
 
 ## Scope: what the owner no longer maintains
 
@@ -489,18 +489,18 @@ Code without a spec (1):
 An arc a -> b: a change of a is carried to b by one edge of a carrying type (`schema/edge_types.csv`, column `impact`: calls, calls_api, cites, configures, depends_on, exposes, generates, handled_by, imports, interpreted_by, invokes, offers, prompted_by, reads, runs, served_by, serves, uses, uses_param, uses_pred, uses_var, writes),
 an edge that ends on a directory, a set or a folder pattern counting for the files, sets and patterns inside it (a `generates` or
 `writes` edge only for those without such an edge of their own and outside every folder between that has one: the nearest producer),
-a `reads` or `writes` edge at a class for its methods. 11778 arcs; 4357 of the 5595 nodes
+a `reads` or `writes` edge at a class for its methods. 12017 arcs; 4361 of the 5596 nodes
 have one. A strongly connected component is a set of nodes each of which is carried to every other by a walk as `query.py impact`
 takes it: a code file that the change reached as code does not pass it to the readers of its bytes (spec §4.3). Inside one, the
 closure of every node is the same set, which is why `impact` lists layers by distance and not the closure.
 
-Components of more than one node: 12, holding 910 nodes; the largest has 881.
+Components of more than one node: 12, holding 912 nodes; the largest has 883.
 
-### Component 1: 881 nodes
+### Component 1: 883 nodes
 
-- by kind: agent 1, cmd 10, dir 5, env 17, ext 1, file 90, flow 1, mcp 5, mcptool 58, pat 111, set 3, sym 579
-- by block: A 390, A+W 1, L 149, L+W 1, R 292, W 48
-- the 12 nodes with the most arcs inside it (arcs in and out): `ext:supabase` 173, `sym:database/tools/pull.py::update` 126, `sym:agent/tools/read_core.py::Reader.map` 107, `sym:agent/tools/read_core.py::Reader.get` 106, `sym:agent/tools/codex_files.py::Files.list_files` 98, `sym:agent/tools/codex_files.py::Files.search` 98, `sym:agent/tools/read_core.py::Reader.ref_texts` 98, `sym:agent/tools/codex_files.py::Files.read_file` 97, `sym:agent/tools/codex_files.py::Files.read_image` 97, `sym:optimization/tools/optimize.py::Optimizer.products` 51, `sym:database/tools/upload.py::lead_files` 43, `file:optimization/tools/optimize.py` 42
+- by kind: agent 1, cmd 10, dir 5, env 17, ext 1, file 92, flow 1, mcp 5, mcptool 58, pat 111, set 3, sym 579
+- by block: A 392, A+W 1, L 149, L+W 1, R 292, W 48
+- the 12 nodes with the most arcs inside it (arcs in and out): `ext:supabase` 173, `sym:database/tools/pull.py::update` 128, `sym:agent/tools/read_core.py::Reader.map` 107, `sym:agent/tools/read_core.py::Reader.get` 106, `sym:agent/tools/codex_files.py::Files.list_files` 98, `sym:agent/tools/codex_files.py::Files.search` 98, `sym:agent/tools/read_core.py::Reader.ref_texts` 98, `sym:agent/tools/codex_files.py::Files.read_file` 97, `sym:agent/tools/codex_files.py::Files.read_image` 97, `sym:optimization/tools/optimize.py::Optimizer.products` 51, `sym:database/tools/upload.py::lead_files` 44, `file:optimization/tools/optimize.py` 42
 
 ### Component 2: 4 nodes
 
@@ -560,7 +560,7 @@ Rows of `out/edges.csv` with source `curated` or `mech+curated`; the block is th
 | configures | 2 | 5 |  | 60 | 14 | 81 |
 | decides |  | 36 |  |  |  | 36 |
 | depends_on | 2 | 12 | 5 | 12 | 14 | 45 |
-| documents | 10 | 57 | 8 | 83 | 171 | 329 |
+| documents | 10 | 56 | 8 | 84 | 171 | 329 |
 | expects |  | 1 | 7 |  | 13 | 21 |
 | exposes | 18 | 43 | 115 | 103 | 5 | 284 |
 | flows_to |  |  |  | 12 |  | 12 |
@@ -572,7 +572,7 @@ Rows of `out/edges.csv` with source `curated` or `mech+curated`; the block is th
 | mirrors | 11 | 76 | 42 | 114 | 115 | 358 |
 | offers |  |  |  | 123 |  | 123 |
 | prompted_by |  |  |  | 22 | 1 | 23 |
-| reads | 94 | 243 | 228 | 480 | 51 | 1096 |
+| reads | 94 | 245 | 228 | 480 | 51 | 1098 |
 | realised_by |  |  |  |  | 152 | 152 |
 | runs |  |  |  | 16 | 5 | 21 |
 | served_by |  |  |  | 22 |  | 22 |
@@ -582,7 +582,7 @@ Rows of `out/edges.csv` with source `curated` or `mech+curated`; the block is th
 | tests | 14 | 24 | 49 | 81 | 41 | 209 |
 | translates | 1 | 4 |  |  | 2 | 7 |
 | uses |  |  |  | 24 |  | 24 |
-| writes | 8 | 106 | 121 | 207 | 39 | 481 |
+| writes | 8 | 107 | 121 | 207 | 39 | 482 |
 
 ### Where the curated `reads` and `writes` edges sit
 
@@ -595,11 +595,11 @@ at a class whose instances hold the data; from a `cmd` what the command declares
 | reads, held by: class |  | 1 | 29 | 3 |  | 33 |
 | reads, held by: cmd |  |  | 11 |  | 6 | 17 |
 | reads, held by: file |  | 1 | 1 | 2 | 7 | 11 |
-| reads, held by: function | 74 | 201 | 69 | 295 | 33 | 672 |
+| reads, held by: function | 74 | 203 | 69 | 295 | 33 | 674 |
 | reads, held by: method | 20 | 40 | 118 | 126 | 5 | 309 |
 | writes, held by: cmd |  |  | 1 |  |  | 1 |
 | writes, held by: file |  |  |  | 1 |  | 1 |
-| writes, held by: function | 8 | 99 | 16 | 139 | 23 | 285 |
+| writes, held by: function | 8 | 100 | 16 | 139 | 23 | 286 |
 | writes, held by: method |  | 7 | 104 | 67 | 16 | 194 |
 
 ### Producing edges that end on a folder
@@ -642,11 +642,11 @@ for: no node inside 31, stands for every node inside 3, stands for none of the n
 A step is one arc of the carrying relation (the section above): the nodes a change of a node reaches at distance 1 of
 `query.py impact`, members of a folder and methods of a class included, without the rule of the code file reached as code.
 
-The 10 nodes whose change is carried to the most nodes in one step: `var:payee_resident` 221, `ext:supabase` 168, `lawdoc:my.ita1967.updated2026.en` 109, `pred:bo` 104, `lawdoc:sg.ita1947` 77, `lawdoc:id.tax-law-compilation-2022` 73, `lawdoc:in.law.ita2025.fa2026.en` 69, `pred:ppt` 69, `lawdoc:kr.income-tax-act.20260701.ko` 68, `sym:database/tools/pull.py::update` 67.
+The 10 nodes whose change is carried to the most nodes in one step: `var:payee_resident` 221, `ext:supabase` 168, `lawdoc:my.ita1967.updated2026.en` 109, `pred:bo` 104, `lawdoc:sg.ita1947` 77, `lawdoc:id.tax-law-compilation-2022` 73, `lawdoc:in.law.ita2025.fa2026.en` 69, `pred:ppt` 69, `lawdoc:kr.income-tax-act.20260701.ko` 68, `sym:database/tools/pull.py::update` 68.
 
-The 10 nodes that the most nodes carry a change to in one step: `sym:agent/tools/read_core.py::Reader.get` 108, `sym:agent/tools/read_core.py::Reader.map` 106, `sym:agent/tools/read_core.py::Reader.ref_texts` 102, `sym:agent/tools/codex_files.py::Files.search` 100, `sym:agent/tools/codex_files.py::Files.list_files` 99, `sym:agent/tools/codex_files.py::Files.read_file` 99, `sym:agent/tools/codex_files.py::Files.read_image` 99, `sym:database/tools/pull.py::update` 75, `sym:sysgraph/tools/query.py::outdated` 50, `sym:sysgraph/tools/selftest.py::World.__init__` 48.
+The 10 nodes that the most nodes carry a change to in one step: `sym:agent/tools/read_core.py::Reader.get` 108, `sym:agent/tools/read_core.py::Reader.map` 106, `sym:agent/tools/read_core.py::Reader.ref_texts` 102, `sym:agent/tools/codex_files.py::Files.search` 100, `sym:agent/tools/codex_files.py::Files.list_files` 99, `sym:agent/tools/codex_files.py::Files.read_file` 99, `sym:agent/tools/codex_files.py::Files.read_image` 99, `sym:database/tools/pull.py::update` 76, `sym:sysgraph/tools/query.py::outdated` 50, `sym:sysgraph/tools/selftest.py::World.__init__` 48.
 
 ### Nodes that no edge but `contains` touches
 
-Rows of `out/nodes.csv` that are the end of no edge of another type, by kind: block 5, dir 7, file 15, sec 189, sym 19, table 45, var 3; 283 in all.
+Rows of `out/nodes.csv` that are the end of no edge of another type, by kind: block 5, dir 7, file 15, sec 189, sym 19, table 45; 280 in all.
 

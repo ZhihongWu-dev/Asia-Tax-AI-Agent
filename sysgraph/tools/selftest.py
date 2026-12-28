@@ -1632,15 +1632,20 @@ LAW = {"JUR": table_of("code name currency", ("aa", "Aland", "AAA"), ("bb", "Bla
        "PARAM": table_of("param_id name subject unit effective_from effective_to scope slot cite_id",
                          ("aa.rate.dividend", "Dividend rate", "company", "rate", "2020-01-01", "", "aa", "wht", "aa.law#3;aa.nolaw#1"),
                          ("aa.list_bb", "Listed: bb", "company", "bool", "2020-01-01", "", "aa", "wht", "aa.law#6"),
-                         ("aa.list_cc", "Listed: cc", "company", "bool", "2020-01-01", "", "aa", "wht", "aa.law#6")),
+                         ("aa.list_cc", "Listed: cc", "company", "bool", "2020-01-01", "", "aa", "wht", "aa.law#6"),
+                         ("aa.tax_bracket_1_rate", "Band 1", "company", "rate", "2020-01-01", "", "aa", "wht", "aa.law#7"),
+                         ("aa.tax_bracket_1_upper", "Band 1", "company", "money", "2020-01-01", "", "aa", "wht", "aa.law#7"),
+                         ("aa.tax_bracket_2_rate", "Band 2", "company", "rate", "2020-01-01", "", "aa", "wht", "aa.law#7")),
        "RULE": table_of("rule_id slot_key effective_from effective_to cite_ids decision_ids overrides condition effect procedure",
                         ("aa.wht.1", "aa|company|wht|bb", "2020-01-01", "", "aa.law#3(1)", "D-aa-1", "aa.wht.2",
                          "holding >= 25 and pred(beneficial_owner) and rate <= $aa.rate.dividend", "rate:aa.rate.dividend", ""),
                         ("aa.wht.2", "aa|company|wht|bb", "2020-01-01", "", "aa-bb.treaty#10", "", "", "holding > 0", "", ""),
                         ("aa.wht.3", "aa|company|wht|bb", "2020-01-01", "", "aa.law#5", "", "", "true", "rate:aa.rate.dividend", ""),
-                        ("aa.wht.4", "aa|company|wht|bb", "2020-01-01", "", "aa.law#6", "", "", "listed(aa.list, payee) and not listed(aa.none, payee)", "", "")),
+                        ("aa.wht.4", "aa|company|wht|bb", "2020-01-01", "", "aa.law#6", "", "", "listed(aa.list, payee) and not listed(aa.none, payee)", "", ""),
+                        ("aa.wht.5", "aa|company|wht|bb", "2020-01-01", "", "aa.law#7", "", "", "true", "schedule:aa.tax_bracket_1_rate", "")),
        "DECISION": table_of("id statement cite_id", ("D-aa-1", "A reading of the law", "aa.law#3")),
-       "VARIABLE": table_of("name kind type", ("holding", "fact", "number")),
+       "VARIABLE": table_of("name kind type inputs", ("holding", "fact", "number", ""), ("major", "derived", "bool", "holding"),
+                            ("other_taxable_income", "fact", "number", ""), ("amount_payee_ccy", "fact", "number", "")),
        "PREDICATE": table_of("key question favourable factors_cite factor_vars", ("beneficial_owner", "Is the payee the beneficial owner?", "yes", "aa.law#4", "holding")),
        "TEST": table_of("test_id", ("aa.wht.1.1",), ("aa.wht.1.2",), ("aa.wht.4.1",), ("zz.none.1",))}
 
@@ -1656,7 +1661,7 @@ def law_cases(run: Run, schema: sg_base.Schema):
     sg_law.load(g)
     kinds = collections.Counter(n["kind"] for n in g.nodes.values() if n["kind"] not in ("file", "table"))
     run.case("D7 nodes: jurisdictions, slot, documents, parameter, decision, variable, predicate, rules",
-             kinds == dict(jur=2, slot=1, lawdoc=2, param=3, lawdec=1, var=1, pred=1, rule=4), str(dict(kinds)))
+             kinds == dict(jur=2, slot=1, lawdoc=2, param=6, lawdec=1, var=4, pred=1, rule=5), str(dict(kinds)))
     attrs = lambda src, etype, dst: g.edges.get((src, etype, dst), {"attrs": None})["attrs"]
     rule, param, doc = "rule:aa.wht.1", "param:aa.rate.dividend", "lawdoc:aa.law"
     wanted = (("a document of two jurisdictions belongs to both", attrs("lawdoc:aa-bb.treaty", "in_jur", "jur:aa") == {} and attrs("lawdoc:aa-bb.treaty", "in_jur", "jur:bb") == {}),
@@ -1673,7 +1678,11 @@ def law_cases(run: Run, schema: sg_base.Schema):
                attrs("table:" + sg_law.TEST, "tests", rule) == {"tests": 2} and any("names no rule" in row for row in g.notes["law"]) and g.notes["rules_untested"] == ["aa.wht.2"]),
               ("S56 a rule without a test that reads no variable and no predicate is counted and is no defect, though it reads a parameter",
                attrs("rule:aa.wht.3", "uses_param", param) == {} and "aa.wht.3" not in g.notes["rules_untested"]
-               and any(row.endswith("(no defect)`: 1") for row in g.notes["law"])),
+               and any(row.endswith("(no defect)`: 2") for row in g.notes["law"])),
+              ("a rule with a progressive schedule reads every band and the two amounts put through it, marked via=schedule, and needs no test for that",
+               all(attrs("rule:aa.wht.5", "uses_param", "param:aa.tax_bracket_" + b) == {"via": "schedule"} for b in ("1_rate", "1_upper", "2_rate"))
+               and all(attrs("rule:aa.wht.5", "uses_var", "var:" + v) == {"via": "schedule"} for v in sg_law.SCHEDULE_VARS) and "aa.wht.5" not in g.notes["rules_untested"]),
+              ("a derived variable reads the facts it is computed from", attrs("var:major", "uses_var", "var:holding") == {"via": "inputs"}),
               ("S124 listed(<prefix>, <var>) reads every parameter <prefix>_<x>, marked via=listed; a prefix with no such parameter is counted",
                attrs("rule:aa.wht.4", "uses_param", "param:aa.list_bb") == {"via": "listed"} and attrs("rule:aa.wht.4", "uses_param", "param:aa.list_cc") == {"via": "listed"}
                and ("rule:aa.wht.4", "uses_param", param) not in g.edges and any("listed(aa.none" in row for row in g.notes["law"])),

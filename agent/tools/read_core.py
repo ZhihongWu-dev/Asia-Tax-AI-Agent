@@ -487,8 +487,8 @@ class Reader:
         if self._dense is None:
             from sentence_transformers import SentenceTransformer
             import torch
-            from hf_cache import local
-            m = SentenceTransformer("BAAI/bge-m3", device="cuda" if torch.cuda.is_available() else "cpu", local_files_only=local("BAAI/bge-m3"))
+            from hf_cache import load
+            m = load(SentenceTransformer, "BAAI/bge-m3", device="cuda" if torch.cuda.is_available() else "cpu")
             if torch.cuda.is_available():
                 m.half()
             self._dense = m

@@ -298,8 +298,8 @@ def build_vectors(batch=64):
     print("dense: %d units, %d to embed" % (len(texts), len(todo)))
     if todo:
         from sentence_transformers import SentenceTransformer
-        from hf_cache import local
-        model = SentenceTransformer(DENSE_MODEL, device="cuda", local_files_only=local(DENSE_MODEL))
+        from hf_cache import load
+        model = load(SentenceTransformer, DENSE_MODEL, device="cuda")
         model.half()
         todo.sort(key=lambda x: len(x[1]))
         for i in range(0, len(todo), batch * 16):

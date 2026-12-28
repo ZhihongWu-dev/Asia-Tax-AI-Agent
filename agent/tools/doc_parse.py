@@ -215,15 +215,15 @@ def ocr_engine():
     if _ocr is None:
         import torch
         from transformers import AutoProcessor, Qwen3VLForConditionalGeneration
-        from hf_cache import local
+        from hf_cache import load
         dev = "cuda" if torch.cuda.is_available() else "cpu"
         dtype = torch.bfloat16 if dev == "cuda" else torch.float32
         name = OCR_MODEL
         if dev == "cuda" and torch.cuda.mem_get_info()[0] / 2 ** 30 < NEED_GB:
             name = OCR_SMALL
-        lo = local(name)                                         # cached: no hub request; else downloaded on first use
-        model = Qwen3VLForConditionalGeneration.from_pretrained(name, dtype=dtype, attn_implementation="sdpa", local_files_only=lo).to(dev).eval()
-        proc = AutoProcessor.from_pretrained(name, local_files_only=lo)
+        # cached: loaded from its folder without a hub request; else downloaded on first use
+        model = load(Qwen3VLForConditionalGeneration.from_pretrained, name, dtype=dtype, attn_implementation="sdpa").to(dev).eval()
+        proc = load(AutoProcessor.from_pretrained, name)
         _ocr = (model, proc, dev, name)
     return _ocr
 
