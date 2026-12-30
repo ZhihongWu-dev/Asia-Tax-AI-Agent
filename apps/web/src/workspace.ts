@@ -77,6 +77,7 @@ export type SearchCandidate = {
   restructure: string[];
   as_is: boolean;
   requested?: boolean;
+  waits?: { move: string; counted_to: string; first_period_end: string | null }[];
 };
 export type SearchRow = { cand_id: string; branch_id: string; rank: number | null; dominated: number; per_100: number | null; amount: number | null };
 /** The optimizer's label-setting search, replayed by the search view (GET /api/cases/{case_id}/search). */

@@ -225,7 +225,7 @@ file:agent/tools/sections.py --mirrors--> file:database/jurisdiction.csv,4a8c0bd
 file:apps/api/atlas.py --imports--> file:database/tools/mcp_server.py,6396371bddf5,W,W,L,L,confirmed,L: confirm
 file:apps/api/atlas.py --mirrors--> file:database/jurisdiction.csv,7960f1e60215,W,W,L,L,confirmed,L: confirm
 file:apps/api/atlas.py --mirrors--> file:database/param.csv,bfdd413f95e1,W,W,L,L,confirmed,L: confirm
-file:apps/api/atlas.py --mirrors--> file:rule/variable.csv,8e5ced3a7631,W,W,R,R,confirmed,R: confirm
+file:apps/api/atlas.py --mirrors--> file:rule/variable.csv,7d32871ff44b,W,W,R,R,confirmed,R: confirm
 file:apps/api/feed.py --mirrors--> sym:agent/tools/case_server.py::Case.case_new,3cdec6d987ec,W,W,A,A,confirmed,A: confirm
 file:apps/api/feed.py --mirrors--> sym:optimization/tools/mcp_server.py::State.run,c53ad6914827,W,W,R,R,confirmed,R: confirm
 file:apps/api/locales/zh.json --mirrors--> file:database/jurisdiction.csv,5152d753b39e,W,W,L,L,confirmed,L: confirm
@@ -240,7 +240,7 @@ file:apps/web/src/components/RunGraph.tsx --mirrors--> file:agent/tools/make_age
 file:apps/web/src/components/RunGraph.tsx --mirrors--> file:agent/tools/orchestrate.py,fd9c1bd78ca1,W,W,A,A,confirmed,A: confirm
 file:apps/web/src/components/RunPanel.tsx --mirrors--> file:agent/tools/orchestrate.py,5ea3f0f64622,W,W,A,A,confirmed,A: confirm
 file:apps/web/src/components/SearchView.tsx --mirrors--> file:database/jurisdiction.csv,b28eaa994b94,W,W,L,L,confirmed,L: confirm
-file:apps/web/src/components/SearchView.tsx --mirrors--> file:optimization/move.csv,59c7646ddae1,W,W,R,R,confirmed,R: confirm
+file:apps/web/src/components/SearchView.tsx --mirrors--> file:optimization/move.csv,a5004a1991dc,W,W,R,R,confirmed,R: confirm
 file:apps/web/src/components/SearchView.tsx --mirrors--> sym:optimization/tools/optimize.py::Optimizer.labels,5dedcb499de9,W,W,R,R,confirmed,R: confirm
 file:apps/web/src/components/SearchView.tsx --mirrors--> sym:optimization/tools/optimize.py::node_id,403fa478af5c,W,W,R,R,confirmed,R: confirm
 file:apps/web/src/components/worldMap.ts --mirrors--> file:database/jurisdiction.csv,f4ad59c8c535,W,W,L,L,confirmed,L: confirm
@@ -371,7 +371,7 @@ req:goals.en.md#3-persons --realised_by--> file:rule/rule.csv,2ac46e49da25,W,W,R
 req:goals.en.md#3-taxes --realised_by--> file:rule/rule.csv,a31991c65849,W,W,R,R,confirmed,R: confirm
 req:goals.en.md#3-taxes --realised_by--> sec:rule/rule_layer_spec.md#2.2,92651d88e806,W,W,R,R,confirmed,R: confirm
 req:goals.en.md#3-timing --realised_by--> file:optimization/tools/optimize.py,59118d5c6405,W,W,R,R,confirmed,R: confirm
-req:goals.en.md#3-timing --realised_by--> sec:optimization/optimization_layer_spec.md#3,1d0e2482660e,W,W,R,R,confirmed,R: confirm
+req:goals.en.md#3-timing --realised_by--> sec:optimization/optimization_layer_spec.md#3,ee6fb0f3d3fb,W,W,R,R,confirmed,R: confirm
 req:goals.en.md#4-1 --realised_by--> file:agent/tools/sections.py,c5594e5570eb,W,W,A,A,confirmed,A: confirm
 req:goals.en.md#4-1 --realised_by--> file:optimization/tools/optimize.py,7481954fa42e,W,W,R,R,confirmed,R: confirm
 req:goals.en.md#4-1 --realised_by--> sec:optimization/optimization_layer_spec.md#0,004b5c8edcdc,W,W,R,R,confirmed,R: confirm

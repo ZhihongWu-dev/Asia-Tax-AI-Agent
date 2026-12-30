@@ -3,13 +3,13 @@ Builder R, campaign round 1 of 2026-12-27 (defects 17, 19-22, 35, 36, 48, 61, 64
 dismissals (rows of its JSONL files). `python sysgraph/tools/build.py --check --block R --candidates --stale` then: every column 0.
 
 ## What it is
-- **`rule/`** is the law as data, read-only for every caller. Five authored tables: `rule.csv` 453 rows, `variable.csv` 94, `predicate.csv` 11,
-  `decision.csv` 205, `rule_test.csv` 1368 (`csv.DictReader`). `tools/common.py`: the vocabulary and `Library` (six library tables, from the folder
+- **`rule/`** is the law as data, read-only for every caller. Five authored tables: `rule.csv` 453 rows, `variable.csv` 96, `predicate.csv` 11,
+  `decision.csv` 206, `rule_test.csv` 1376 (`csv.DictReader`). `tools/common.py`: the vocabulary and `Library` (six library tables, from the folder
   or the remote through `database/tools/dbsource.py`); `eval.py` the evaluator (`RuleSet`, `eval_cell`, `eval_flow`, `eval_transfer`); `query.py`,
   `rule_tool.py`, `trace.py` the other read-only functions; `build.py` checks, runs the golden tests, generates `STATUS.md`.
 - **`optimization/`**: `tools/optimize.py` (`Optimizer`) enumerates structures and evaluates every hop through `rule/tools/eval.py`; `relocate.py`
   is the relocation study that `Optimizer.run` calls; `fx.py` fetches exchange rates (five `ext` nodes); `check.py` checks a products directory and
-  runs `optimization_test.csv` (12 rows) and `counterfactual_test.csv` (33), removing each test's products folder after its row (2026-12-27);
+  runs `optimization_test.csv` (12 rows) and `counterfactual_test.csv` (36), removing each test's products folder after its row (2026-12-27);
   `test_check.py` tests three of its checks on tampered copies; no test covers `savings_map.py` and `lever_audit.py` (hand-run tools).
 - **`validation/`**: `build_hand_calculation.py` reads `program_results.json` (written by `program_results.py` since 2026-12-27; the present content
   is from 2026-12-20), generates `hand_calculation.xlsx`.

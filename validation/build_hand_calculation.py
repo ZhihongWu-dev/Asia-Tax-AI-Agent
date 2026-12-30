@@ -140,10 +140,10 @@ def jp_sg(wb):
           basis="Client: audited net assets; no independent valuation exists", kind="fact")
     s.row("F6", "Cost of the shares (March 2018)", 600000000, "JPY", basis="Client", kind="fact")
     s.row("F7", "Share moved into Lim Family Holdings", 1, "", "pct", "Plan A", kind="fact")
-    s.row("F8", "Months Lim Family Holdings holds the shares at this dividend, if moved first", 0, "months", "int",
-          "Plan A: moved in December 2026, before the dividend", kind="fact")
-    s.row("F9", "Months it holds them at later dividends", 6, "months", "int",
-          "Assumption: the next dividend in June 2027, at least six months after the move", kind="fact")
+    s.row("F8", "Months Lim Family Holdings had held the shares at the end of this dividend's accounting period, if moved first", 0, "months", "int",
+          "Plan A: moved in December 2026; the last accounting period ended on 31 March 2026 (the client: the year ends on 31 March)", kind="fact")
+    s.row("F9", "Months it has held them at the end of the later dividends' accounting period", 15, "months", "int",
+          "25 December 2026 to 31 March 2028, the first accounting period that qualifies; at 31 March 2027 only 3 months, so a dividend of June 2027 for that year still bears 15%", kind="fact")
 
     s.section("Law")
     s.row("L1", "Japan: withholding tax on dividends paid to a non-resident", 0.20, "", "pct", "Income Tax Act art. 212(1), art. 213(1)(i)",
@@ -195,7 +195,7 @@ def jp_sg(wb):
 
     s.section("Plan A: Hanazono pays Lim Family Holdings, which pays Ms Lim (later dividends)")
     s.row("C7", "Reduced treaty rate available?", '=IF(AND({F3}*{F7}>={L5},{F9}>={L6}),"yes","no")', "", "text",
-          "A company holding 100% for at least six months")
+          "A company holding 100% through the six months before the end of the accounting period (L5, L6)")
     s.row("C8", "Rate charged", '=MIN({C1},IF({C7}="yes",{L4},{L3}))', "", "pct")
     s.row("C9", "Japanese tax", "={F1}*{C8}", "JPY")
     s.row("C10", "Singapore exemption of the company's dividend?", '=IF({F4}>={L8},"yes","no")', "", "text", "Japan's rate (F4) against 15%")
@@ -218,7 +218,7 @@ def jp_sg(wb):
 
     s.section("This dividend, and the case against the client")
     s.row("C24", "Reduced rate at this dividend if the shares are moved first?", '=IF(AND({F3}*{F7}>={L5},{F8}>={L6}),"yes","no")', "", "text",
-          "Six months not yet held")
+          "Six months not yet held at the end of its accounting period")
     s.row("C25", "Tax on this dividend if the shares are moved first", '={F1}*MIN({C1},IF({C24}="yes",{L4},{L3}))', "JPY")
     s.row("C26", "Tax today if beneficial ownership is denied (no treaty)", "={F1}*{C1}", "JPY")
 

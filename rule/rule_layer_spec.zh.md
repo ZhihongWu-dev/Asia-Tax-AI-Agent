@@ -99,7 +99,7 @@ csv 只有作者填的列；规则的派生列 requires、predicates 在加载�
 | question | 问客户的话，英文 |
 | meaning | 相对于被求值的那笔款，这个变量指什么、通常从哪里来（如 "ratio of the payer's shares held by the payee; shareholder register"）；derived 写算法 |
 
-现有的 derived 变量：`payer_resident`、`payee_resident`（由流程求值器把居民格的结果带入：T / F，格待定则带入其 needs，该地区没有居民规则则 MISSING 指向变量本身）、`payer_low_tax`（由抽取 / 流程按 meaning 写的算法从参数算出）。`parent_treaty_not_worse` 由流程求值器在 eval_flow 里算，不问客户：取来源地与 payee 所在地、来源地与 parent_jur 这两对协定的股息参数，持股达到 holding_pct_min 取 dividend_rate_reduced，否则取 dividend_rate_other 或 dividend_rate；parent 的持股按 holding_pct × parent_holding_pct / 100 计；parent 一侧不高于 payee 一侧为真，parent 那一对没有股息参数或 parent 就在来源地为假，持股缺且决定税率时待定，needs 指向 holding_pct；事实里已给值时不覆盖（2026-11-03 补上，此前没有程序算它）。抽取和提问的字段字典 = 核心字段（各方、持股、款项）∪ kind 为 client_fact 的变量；不另维护字段表。`mode` 不是变量，是求值模式（record / plan）。
+现有的 derived 变量：`payer_resident`、`payee_resident`（由流程求值器把居民格的结果带入：T / F，格待定则带入其 needs，该地区没有居民规则则 MISSING 指向变量本身）、`payer_low_tax`（由抽取 / 流程按 meaning 写的算法从参数算出）。`parent_treaty_not_worse` 由流程求值器在 eval_flow 里算，不问客户：取来源地与 payee 所在地、来源地与 parent_jur 这两对协定的股息参数，持股达到 holding_pct_min 取 dividend_rate_reduced，否则取 dividend_rate_other 或 dividend_rate；parent 的持股按 holding_pct × parent_holding_pct / 100 计；parent 一侧不高于 payee 一侧为真，parent 那一对没有股息参数或 parent 就在来源地为假，持股缺且决定税率时待定，needs 指向 holding_pct；事实里已给值时不覆盖（2026-11-03 补上，此前没有程序算它）。`holding_months_at_period_end` 由求值器从 holding_months、求值日（付款日）和 accounting_period_end 算出：视股份在付款日前 holding_months 个月取得，数从那天到 accounting_period_end 的整月数；缺输入时 needs 指向所缺的输入；事实里已给值时不覆盖（2026-12-30 加）。抽取和提问的字段字典 = 核心字段（各方、持股、款项）∪ kind 为 client_fact 的变量；不另维护字段表。`mode` 不是变量，是求值模式（record / plan）。
 
 ### 2.4 predicate
 
@@ -314,3 +314,5 @@ cn-hk.anti_abuse.ppt        cn|all|anti_abuse|hk        payee_resident = true an
 **2026-11-11 越南旧个人所得税法**：447 条规则、94 个变量、11 个谓词、196 条口径、1349 条金标测试，0 失败。2026-07-01 以前的越南个人股息改由 04/2007/QH12 号法（103/VBHN-VPQH 合并文本）的四条规则承担：居民判定（第 2(2) 条）、居民境内外所得均计入（第 2(1) 条）、居民 5%（第 23(2) 条，2015-01-01 起的文本，2009–2014 年不覆盖）、非居民 5%（第 27 条），口径 D-vn-11。原来这段日期上越南个人的格没有规则生效，优化层把 5% 当 0。
 
 **2026-11-11 新加坡个人股息的累进税率**：449 条规则、199 条口径、1357 条金标测试，0 失败。新加坡反避税条款（第 33 条）适用时规则层取消免税，个人股息原来因此没有税率可用；现在按第 10(1)(d) 条计入、按第 42(1) 条适用附表二甲部第 3 表（2024 课税年度起，参数从 2023-01-01 起）的累进税率，与其他所得合并计算（other_taxable_income）；个人收到的境外股息汇入新加坡才计入（第 10(1) 条），所以在适用分支里汇入与否成为筹划动作，口径 D-sg-4。数额是税务局只取消免税时的税，第 33A 条附加费不在内。
+
+**2026-12-30 日本与新加坡、马来西亚、泰国协定的六个月**：453 条规则、96 个变量、11 个谓词、206 条口径、1376 条金标测试，0 失败。这三份协定第 10(2) 条把持股期间算到分配所属会计期间的结束日；六条限制税率规则（jp-sg、jp-my、jp-th 两条、th-jp 两条）原来读付款日的 holding_months，现在读 holding_months_at_period_end，由新的客户事实 accounting_period_end 算出（口径 D-jp-8）。日本与韩国、印度尼西亚的协定用同样的措辞，规则仍读付款日，差别记在 D-kr-8 和 D-id-11。

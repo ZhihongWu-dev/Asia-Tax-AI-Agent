@@ -373,6 +373,7 @@ def run_tests(path, products_root, keep=False):
     """optimization_test.csv: test_id, input, expect. expect: `best <path> <floor> <ceiling>` | `open <key,key>` | `candidates <n>`
     | `not_kept <path> <move> <floor> <ceiling>` (the extra tax, in the payment currency, when that move is not kept)
     | `conduct <key> <first path> <saving>` | `sequence <this payment's path> <later payments' path>` (§4.7a)
+    | `wait <path> <payment|accounting_period_end> <day>` (from when the holding period that path waits for is complete, or the first accounting period end that qualifies)
     | `tax <path> <moves|-> <floor> <ceiling>` (that path with those moves, its best-ranked branch)
     | `exit <destination node> <floor> <ceiling>` (the exit tax of the move, payment currency, on the best-ranked branch ending there) | `unranked <path>` (no branch ranked)
     | `leaving <floor> <ceiling>` | `relocation <to> <floor> <ceiling>` (tax per 100 of pre-tax profit, favourable) | `relocation_worst <to> <floor> <ceiling>` (every point against) | `relocation_best <to>` (§4.11).
@@ -433,6 +434,11 @@ def expect_fails(t, out):
         got = ["->".join((s.get(k) or {}).get("path") or []) for k in ("this_payment", "later")]
         if got != words[1:3]:
             fails.append("%s: expected sequence %s then %s, got %s" % (t["test_id"], words[1], words[2], got))
+    elif words[0] == "wait":                                     # §4.7a: from when the holding period that path waits for is complete
+        got = sorted({(w["counted_to"], w["first_period_end"] or w["complete_on"]) for c in cands.values() if "->".join(c["path"]) == words[1]
+                      for w in c.get("waits") or []})
+        if got != [(words[2], words[3])]:
+            fails.append("%s: expected %s to wait %s %s, got %s" % (t["test_id"], words[1], words[2], words[3], got))
     elif words[0] == "tax":                                      # that path with those moves, ranked or not (the as-is need not be)
         rank = {r["branch_id"]: r["rank"] for r in ranking}
         mine = [x for x in taxes.values() if "->".join(cands[x["cand_id"]]["path"]) == words[1]

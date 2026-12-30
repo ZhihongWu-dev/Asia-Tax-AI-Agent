@@ -30,10 +30,13 @@ type Frame = {
   label: string; node: string; tax: number; kept: [string, string, string, number][]; pruned: Map<string, number>; replaced: string[]; cut: [string, string][];
 };
 
-function moveText(move: string, t: (s: string) => string) {
+function moveText(move: string, t: (s: string) => string, waits?: SearchCandidate["waits"]) {
   const m = move.match(/^(\w+)\((.*)\)$/);
   if (!m) return t(move);
   if (m[1] === "remit" && m[2] === "false") return t("not remitted");
+  // a treaty that tests the holding at the end of the payer's accounting year, not at the payment
+  const w = waits?.find((x) => x.move === move && x.counted_to === "accounting_period_end");
+  if (w) return t("hold {n} months by the accounting year end").replace("{n}", m[2]) + (w.first_period_end ? ` (${w.first_period_end})` : "");
   if (m[1] === "wait_months") return t("hold {n} months before paying").replace("{n}", m[2]);
   if (m[1] === "holding_pct") return t("hold {n}%").replace("{n}", m[2]);
   return move;
@@ -401,7 +404,7 @@ export default function SearchView({ caseId, running, onClose }: { caseId: strin
                     <div className="sv-chips">
                       {c.as_is && <code>{t("as is")}</code>}
                       {c.restructure.map((m) => <code key={m}>{t(m === "transfer" ? "share transfer" : m)}</code>)}
-                      {c.moves.map((m) => <code key={m}>{moveText(m, t)}</code>)}
+                      {c.moves.map((m) => <code key={m}>{moveText(m, t, c.waits)}</code>)}
                       <code>{t("branches")} ×{data.branches?.[c.cand_id] ?? 0}</code>
                     </div>
                     {phase === "ranking" && (

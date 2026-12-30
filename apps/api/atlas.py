@@ -35,9 +35,9 @@ SLOT_EN = {
 SLOT_TEXT = {k: (en[0], LOCALES.get("zh", {}).get("slots", {}).get(k, {}).get("title", en[0]), en[1],
                  LOCALES.get("zh", {}).get("slots", {}).get(k, {}).get("text", en[1])) for k, en in SLOT_EN.items()}
 METRICS = {"wht_company": "company", "wht_individual": "individual"}
-HEADLINE = {"payer_listed": False, "holding_pct": 100, "holding_months": 24}      # unlisted payer, 100% held for two years
-QUALIFYING = {"payer_listed": False, "holding_pct": 100, "holding_months": 24, "days_present": 365}
-PORTFOLIO = {"payer_listed": False, "holding_pct": 5, "holding_months": 3, "days_present": 365}
+HEADLINE = {"payer_listed": False, "holding_pct": 100, "holding_months": 24, "holding_months_at_period_end": 24}      # unlisted payer, 100% held for two years
+QUALIFYING = {"payer_listed": False, "holding_pct": 100, "holding_months": 24, "holding_months_at_period_end": 24, "days_present": 365}
+PORTFOLIO = {"payer_listed": False, "holding_pct": 5, "holding_months": 3, "holding_months_at_period_end": 3, "days_present": 365}
 IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_.]*")
 
 _lock = threading.RLock()

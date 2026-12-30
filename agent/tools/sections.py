@@ -2,6 +2,7 @@
 one file per part of the briefing, assembly of the draft, Appendix B from the cited sources, and parts carried from the last edition.
 Program only: it reads products, the library and the baseline draft; the prose is written by the analysis agent."""
 import csv
+import calendar
 import json
 import re
 import shutil
@@ -201,12 +202,45 @@ def payback_words(pb, restructure, saving):
     return "%.1f payments" % pb
 
 
-def move_words(move, tail, head):
-    """remit(false) on hk:company -> sg:company -> 'the dividend is kept outside Singapore (not received there)'."""
+def day_words(iso):
+    """'2028-03-31' -> '31 March 2028'."""
+    y, m, d = (int(x) for x in iso.split("-"))
+    return "%d %s %d" % (d, calendar.month_name[m], y)
+
+
+def period_wait(waits):
+    """The waits row of a holding tested at the end of the payer's accounting period, None when the months run to the payment."""
+    return next((w for w in waits or [] if w and w.get("counted_to") == "accounting_period_end"), None)
+
+
+def first_period(w):
+    """When the first dividend that meets such a test can be paid for: the day, and the takeover it rests on."""
+    if not w.get("first_period_end"):
+        return "the first such period follows from the payer's accounting year end, which is not given"
+    return "with the shares held from %s, the first such period ends on %s" % (day_words(w["held_from"]), day_words(w["first_period_end"]))
+
+
+def later_words(seq):
+    """From when later dividends can take the structure recommended for them; '' when it needs no holding period."""
+    if not seq.get("later_from"):
+        return ""
+    months = re.sub(r"\D", "", seq["later_from"])
+    w = period_wait((seq.get("later") or {}).get("waits"))
+    if w:
+        return "for accounting periods at whose end the new holder has held the shares for %s months (%s)" % (months, first_period(w))
+    return "once the new holder has held the shares for %s months" % months
+
+
+def move_words(move, tail, head, wait=None):
+    """remit(false) on hk:company -> sg:company -> 'the dividend is kept outside Singapore (not received there)'. `wait`: the
+    products' waits row of a wait_months move, which says to which day the provision counts the months."""
     name, _, arg = move.partition("(")
     arg, where = arg.rstrip(")"), JUR.get(head.split(":")[0], head.split(":")[0].upper())
     if name == "remit":
         return "the dividend %s is %s" % ("from the %s" % node_words(tail), "kept outside %s (not received there)" % where if arg == "false" else "received in %s" % where)
+    if name == "wait_months" and period_wait([wait]):
+        return "the dividend is paid for an accounting period of the %s at whose end the %s has held the shares for %s months (%s)" % (
+            node_words(tail), node_words(head), arg, first_period(wait))
     if name == "wait_months":
         return "the dividend is paid only once the %s has held the shares for %s months" % (node_words(head), arg)
     if name == "holding_pct":
@@ -215,9 +249,11 @@ def move_words(move, tail, head):
 
 
 def moves_of(products, cand):
-    """[(move, tail, head)] of a candidate, from the edges it takes."""
+    """[(move, tail, head, its waits row or None)] of a candidate, from the edges it takes."""
     edges = {e["edge_id"]: e for e in jload(products / "graph.json")["edges"]}
-    return [(m, edges[e]["tail"], edges[e]["head"]) for e in cand.get("edges", []) for m in edges[e]["moves"]]
+    waits = {(w["move"], *w["hop"]): w for w in cand.get("waits") or []}
+    return [(m, edges[e]["tail"], edges[e]["head"], waits.get((m, edges[e]["tail"], edges[e]["head"])))
+            for e in cand.get("edges", []) for m in edges[e]["moves"]]
 
 
 def fact_words(key, value):
@@ -387,7 +423,7 @@ def build_frame(case_id, run_id, base_run=None):
         for x in d.get("if_move_not_kept") or []:
             if x.get("amount") is None or x.get("delta") is None:
                 continue
-            words = move_words(x["move"], *x["hop"])
+            words = move_words(x["move"], *x["hop"], x.get("wait"))
             alt = span(x["amount"]["floor"], x["amount"]["ceiling"])
             lo, hi = sorted((x["delta"]["amount"]["floor"], x["delta"]["amount"]["ceiling"]))
             more = span(lo, hi)
@@ -571,7 +607,7 @@ def frame_strategy(brief, names, cnames, ccy, dest):
                                                             % (m({k: abs(v) for k, v in o["cost"].items()}) if cost else "")) if o.get("open") and cost is not None else ""
         return ["- %s: this dividend goes through **%s** (%s); later dividends through **%s** (%s each)%s.%s" % (
             label, nm(tp["cand_id"], key), m(tp["amount"]), nm(lt["cand_id"], key), m(lt["amount"]),
-            " once the new holder has held the shares for %s months, the period the reduced rate needs" % re.sub(r"\D", "", s["later_from"]) if s.get("later_from") else "",
+            " %s, the period the reduced rate needs" % later_words(s) if s.get("later_from") else "",
             " Order: pay this dividend first, then restructure; %s." % why if why else "")]
     out += ["## This dividend and later dividends", ""]
     out += seq_lines(brief.get("sequence"), None, "As the figures above stand")

@@ -103,13 +103,14 @@ def r6(x):
     return None if x is None else round(float(x) + 0.0, 6)
 
 
+PERIOD_FACTS = ("holding_months_at_period_end", "accounting_period_end")   # the holding tested at the end of the payer's accounting period (D-jp-8)
 CONDUCT_KEYS = ("receive_at_destination", "this_payment_can_wait", "declared_to_payee", "this_payment_to_payee")   # the client's own conduct (§4.7a)
 # declared_to_payee is a fact (a declaration already made, on declared_on); this_payment_to_payee the client's decision that
 # this dividend goes to its present recipient although it is not declared yet (2026-12-18: "to be declared to me" is not "declared")
 CONDUCT_ASK = {"declared_to_payee": "Is this dividend already declared to its present recipient (for example by a shareholders' resolution), and on what date?",
                "this_payment_to_payee": "This dividend is not declared yet: is it to be paid to its present recipient in any case, or may it follow the plan?"}
 PAST_KEYS = ("date", "gross", "payee_share", "withheld", "net_received", "treaty_claimed", "tax_settled", "source",
-             "currency", "profit_year", "note", "readings")
+             "currency", "profit_year", "accounting_period_end", "note", "readings")
 READING_KEYS = ("payee_share", "withheld", "net_received", "gross", "source")
 
 
@@ -224,6 +225,16 @@ def months_between(a, b):
     return max(0, m)
 
 
+def next_period_end(end, day):
+    """The first end of a yearly accounting period on or after `day`, given one such end; the last day of a month stays one."""
+    last = end.day == calendar.monthrange(end.year, end.month)[1]
+    for y in (day.year, day.year + 1):
+        month_end = calendar.monthrange(y, end.month)[1]
+        d = _date(y, end.month, month_end if last else min(end.day, month_end))
+        if d >= day:
+            return d
+
+
 def strip_items(items):
     """Items as the rule layer returns them, JSON-safe (tuples in needs become lists)."""
     return json.loads(json.dumps(items, ensure_ascii=False, default=list))
@@ -310,6 +321,11 @@ class Optimizer:
         self.favourable = {p["key"]: p["favourable"] for p in self.q.predicates()}
         self.add_parent()
         self._hop_cache = {}
+        self._period_rules = None
+        for where, f in [("payment", self.payment), ("payer.facts", self.payer.get("facts") or {})] + [
+                ("entities[%s].facts" % k, e.get("facts") or {}) for k, e in self.entities.items()]:
+            if f.get(PERIOD_FACTS[1]) is not None and ev.iso_day(f[PERIOD_FACTS[1]]) is None:
+                raise ValueError("%s.%s %r is not a day (YYYY-MM-DD)" % (where, PERIOD_FACTS[1], f[PERIOD_FACTS[1]]))
         self.hops_store = {}                              # cand_id -> list of hop items (per hop list)
 
     def normalise_codes(self):
@@ -477,11 +493,72 @@ class Optimizer:
                 facts[k] = v                                  # payee-side facts the source cells read as plain names (safe harbours, factors)
         if tail != self.source:
             facts.setdefault("payer_listed", t_f.get("listed", False) if not t_new else False)
+        if self.counts_to_period_end(tail, head):
+            self.months_at_period_end(facts, t_f)
         for m, arg in fact_moves:
             facts.update(move_sets(m, arg))
+        if not self.counts_to_period_end(tail, head):
+            for k in PERIOD_FACTS:                            # read by no rule of this hop: not carried
+                facts.pop(k, None)
+                facts.pop("payer." + k, None)
         facts = {k: v for k, v in facts.items() if v is not None}
         mode = self.mode if (tail == self.source and head == self.payee_node and not fact_moves) else "plan"   # only the as-is hop is a record
         return facts, mode, (t_new or h_new)
+
+    def counts_to_period_end(self, tail, head):
+        """True when a source rule of this hop tests the holding at the end of the payer's accounting period (D-jp-8), not
+        at the payment date."""
+        if self._period_rules is None:
+            self._period_rules = {(r["jur"], r["flow"], s) for r in self.rs.rules if r["slot"] == "outbound_wht" and PERIOD_FACTS[0] in leaves_vars(r)
+                                  for s in (SUBJECTS if r["subject"] == "all" else (r["subject"],))}
+        (tj, _), (hj, hs) = split_node(tail), split_node(head)
+        return (tj, hj, hs) in self._period_rules
+
+    @staticmethod
+    def months_at_period_end(facts, payer_facts):
+        """§4.1: the months held at the end of the accounting period of the distribution, where the caller gives neither them
+        nor that day: 0 for a holder that takes the shares now (a dividend paid now is of a period that has ended); for a
+        long holder, 12 months less than at the payment, since an accounting period lasts a year at most and the dividend is
+        one of the last period ended or a later one. In between it stays open and the evaluator asks for accounting_period_end."""
+        months, given = PERIOD_FACTS
+        held = facts.get("holding_months")
+        if facts.get(months) is not None or not isinstance(held, (int, float)) or isinstance(held, bool):
+            return
+        if held <= 0:
+            facts[months] = 0
+        elif facts.get(given) is None and payer_facts.get(given) is None and held >= 24:
+            facts[months] = held - 12
+
+    def waits(self, cand):
+        """§4.7a: the holding periods a structure waits for, each with the day its months run from and the first day they are
+        complete. Where the provision counts to the end of the payer's accounting period (counted_to), the first dividend
+        that qualifies is one of the first accounting period that ends on or after that day; the period is taken to recur
+        yearly on the day of accounting_period_end, and stays None (needs) when that day is not given."""
+        by_id = {e["edge_id"]: e for e in self.graph["edges"]}
+        out = []
+        for eid in cand.get("edges") or []:
+            e = by_id[eid]
+            for m in e["moves"]:
+                if not m.startswith("wait_months("):
+                    continue
+                n = int(m[len("wait_months("):-1])
+                plain = self.hop_facts(e["tail"], e["head"], [], [])[0]
+                held = int(plain.get("holding_months") or 0)
+                start = ev.add_months(parse_date(self.date), -held)
+                done = ev.add_months(start, n)
+                row = {"move": m, "hop": [e["tail"], e["head"]], "months": n, "held_from": start.isoformat(), "complete_on": done.isoformat(),
+                       "counted_to": "payment", "first_period_end": None, "needs": []}
+                used = [r for it in self.eval_hop(e["tail"], e["head"], e["hop_facts"], e["mode"]) if it["slot"] == "outbound_wht" for r in it["rules_applied"]["floor"]]
+                if any(PERIOD_FACTS[0] in leaves_vars(r) for r in self.rs.rules if r["id"] in used):
+                    row["counted_to"] = "accounting_period_end"
+                    end = ev.iso_day(self.entity_facts(e["tail"], [])[0].get(PERIOD_FACTS[1])
+                                     or (self.payment.get(PERIOD_FACTS[1]) if e["tail"] == self.source else None))
+                    if end is None:
+                        row["needs"] = [PERIOD_FACTS[1]]
+                    else:
+                        row["first_period_end"] = next_period_end(end, done).isoformat()
+                out.append(row)
+        return out
 
     # ------------------------------------------------------------ one hop through the rule layer
     def eval_hop(self, tail, head, facts, mode, answers=None, assume=None, extra_payee=None):
@@ -1053,7 +1130,8 @@ class Optimizer:
                     v = {"cand_id": "%s.v%d" % (c["cand_id"], k), "path": c["path"], "edges": edges,
                          "moves": [x for y in edges for x in by_id[y]["moves"]], "restructure": [], "path_complete": c["path_complete"],
                          "as_is": False, "requested": False, "label": None,
-                         "variant_of": c["cand_id"], "move": m, "instead": instead, "hop": [e["tail"], e["head"]]}
+                         "variant_of": c["cand_id"], "move": m, "instead": instead, "hop": [e["tail"], e["head"]],
+                         "wait": next((w for w in c.get("waits") or [] if w["move"] == m and w["hop"] == [e["tail"], e["head"]]), None)}
                     v["restructure"] = self.restructure_of(v, graph)
                     out.append(v)
         return out
@@ -1499,7 +1577,7 @@ class Optimizer:
                 if v["variant_of"] != t["cand_id"]:
                     continue
                 u = next((u for u in by_v.get(v["cand_id"], []) if all(x == same.get(k, self.fav(k)) for k, x in u["answers_assumed"].items())), None)
-                not_kept.append({"move": v["move"], "instead": v["instead"], "hop": v["hop"], "cand_id": v["cand_id"],
+                not_kept.append({"move": v["move"], "instead": v["instead"], "hop": v["hop"], "wait": v.get("wait"), "cand_id": v["cand_id"],
                                  "branch_id": u["branch_id"] if u else None, "amount": u["amount"] if u else None,
                                  "complete": u["complete"] if u else None, "delta": self.delta(u, t)})
             out.append({"branch_id": t["branch_id"], "cand_id": t["cand_id"],
@@ -1567,8 +1645,8 @@ class Optimizer:
                     "restructure": c["restructure"], "all_favourable": fb, "all_unfavourable": ub, "range_all_branches": spread.get(cid),
                     "first_in": [r["scenario_id"] for r in rows_s if r["first"] == cid],
                     "vs_as_is": (d.get("vs_as_is") or {}).get("amount"), "one_off_total": oo.get("total"), "one_off_flags": oo.get("flags", []),
-                    "if_move_not_kept": [{k: x.get(k) for k in ("move", "instead", "hop", "amount", "delta")} for x in d.get("if_move_not_kept") or []],
-                    "saving_per_payment": pb.get("saving_per_payment"), "payback_payments": pb.get("payback_payments")}
+                    "if_move_not_kept": [{k: x.get(k) for k in ("move", "instead", "hop", "wait", "amount", "delta")} for x in d.get("if_move_not_kept") or []],
+                    "saving_per_payment": pb.get("saving_per_payment"), "payback_payments": pb.get("payback_payments"), "waits": c["waits"]}
         fav_first = favr["first"] if favr else None
 
         def says_something(r):
@@ -1632,6 +1710,11 @@ class Optimizer:
         facts, _, _ = self.hop_facts(self.source, self.payee_node, [], [])
         if "holding_months" in facts:
             facts["holding_months"] = max(0, int(facts["holding_months"]) - months_between(parse_date(date), parse_date(self.date)))
+        if self.counts_to_period_end(self.source, self.payee_node):      # the period of the present dividend is not that of an earlier one
+            facts = {k: v for k, v in facts.items() if k.split(".")[-1] not in PERIOD_FACTS}
+            if row.get("accounting_period_end"):
+                facts["accounting_period_end"] = row["accounting_period_end"]
+            self.months_at_period_end(facts, {"accounting_period_end": row.get("accounting_period_end")})
         keys = sorted(self.favourable)
         rate = {}
         for world, side, asg in (("treaty", "floor", self.favourable), ("statutory", "ceiling", {k: self.unfavourable(k) for k in keys})):
@@ -2431,6 +2514,7 @@ class Optimizer:
         branches_all, taxes, requirements = [], [], {}
         transfers_all, one_off_all = {}, {}
         for c in cands:
+            c["waits"] = self.waits(c)
             hops = self.candidate_hops(c, self.graph)
             self.hops_store["hops/%s.json" % c["cand_id"]] = [h["items"] for h in hops]
             brs = self.fork(c, hops)
@@ -2525,7 +2609,7 @@ class Optimizer:
         return {"cand_id": cid, "path": c["path"], "label": " > ".join(self.node_label(n) for n in c["path"]), "moves": c.get("moves") or [],
                 "restructure": c["restructure"], "branch_id": cell["branch_id"], "amount": cell["amount"], "per_100": cell["per_100"],
                 "one_off_total": (self.one_off_all.get(cid) or {}).get("total"), "saving_per_payment": pb.get("saving_per_payment"),
-                "payback_payments": pb.get("payback_payments"), "signature": signature(c)}
+                "payback_payments": pb.get("payback_payments"), "signature": signature(c), "waits": c["waits"]}
 
     def sequence(self, cands, taxes, scen, per_branch, variants, vtaxes):
         """§4.7a: the structure for this payment and the one for later payments, and their order. Later payments take the

@@ -118,7 +118,7 @@ def sub_input(opt, jur, head, amount):
     incorporated and managed there, paying the profit left after its corporate tax (`head`: its headline rate)."""
     inp = base_input(opt)
     inp["payer"] = {"jur": jur, "facts": {"incorporated_in": jur, "managed_in": jur, "listed": False}}
-    pay = {k: v for k, v in opt.payment.items() if not k.startswith("payer_")}
+    pay = {k: v for k, v in opt.payment.items() if not k.startswith("payer_") and not k.startswith("accounting_") and k != "holding_months_at_period_end"}
     pay.update(holding_months=0, payer_listed=False, payer_tax_rate=head, payer_income_taxed=True, payer_jur=jur)
     inp["payment"] = pay
     inp["amount"] = amount
@@ -149,7 +149,8 @@ def merge_input(opt, node, head, amount):
     inp["payer"] = {"jur": jur, "facts": {"incorporated_in": yf.get("incorporated_in", jur), "managed_in": yf.get("managed_in", jur),
                                           "listed": bool(yf.get("listed"))}}
     inp["payee"] = {"jur": hj, "subject": hs, "facts": dict(he.get("facts") or {})}
-    pay = {k: v for k, v in opt.payment.items() if not k.startswith("payer_") and k not in ("holding_pct", "holding_months")}
+    pay = {k: v for k, v in opt.payment.items() if not k.startswith("payer_") and not k.startswith("accounting_")
+           and k not in ("holding_pct", "holding_months", "holding_months_at_period_end")}
     pay.update(holding_pct=he.get("holding_pct"), holding_months=he.get("holding_months") or 0, payer_listed=bool(yf.get("listed")),
                payer_tax_rate=head, payer_income_taxed=True, payer_jur=jur)
     inp["payment"] = pay

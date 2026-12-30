@@ -167,6 +167,7 @@ export const zh: Translation = {
     "Speed": "速度",
     "not remitted": "不汇入收款地",
     "hold {n} months before paying": "持满 {n} 个月再分红",
+    "hold {n} months by the accounting year end": "到会计年度结束时持满 {n} 个月",
     "hold {n}%": "持股 {n}%",
     "removed from the case": "已移出案卷",
     "Remove": "移出案卷",

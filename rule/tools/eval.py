@@ -10,9 +10,11 @@ Python 3.11, standard library only.
   options: --mode record|plan (default record)  --root rule/  --db database/  --json
 """
 import argparse
+import calendar
 import io
 import json
 import sys
+from datetime import date as day_of
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -112,6 +114,39 @@ class RuleSet:
         return {k: self.typed(k, v) for k, v in (facts or {}).items() if v is not None and v != ""}
 
 
+# ---------------------------------------------------------------- derived from dates
+def iso_day(s):
+    """'YYYY-MM-DD' -> date; None when it is no such day."""
+    try:
+        return day_of.fromisoformat(str(s).strip())
+    except ValueError:
+        return None
+
+
+def add_months(d, n):
+    """The day n months after d (before, when n < 0), the last day of the month when it is shorter."""
+    k = d.year * 12 + d.month - 1 + n
+    return day_of(k // 12, k % 12 + 1, min(d.day, calendar.monthrange(k // 12, k % 12 + 1)[1]))
+
+
+def whole_months(a, b):
+    """Whole months from a to b (0 when b <= a)."""
+    n = max(0, (b.year - a.year) * 12 + b.month - a.month)
+    while n and add_months(a, n) > b:
+        n -= 1
+    return n
+
+
+def months_at_period_end(date, holding_months, period_end):
+    """Derived variable holding_months_at_period_end (rule/variable.csv, D-jp-8): the shares are taken as acquired
+    holding_months before the payment `date`, the latest day those whole months allow, and counted to `period_end`.
+    None when an input is missing or no day."""
+    d, end = iso_day(date), iso_day(period_end)
+    if d is None or end is None or not isinstance(holding_months, (int, float)) or isinstance(holding_months, bool):
+        return None
+    return float(whole_months(add_months(d, -int(holding_months)), end))
+
+
 # ---------------------------------------------------------------- three-valued condition
 def tv_and(parts):
     needs = set()
@@ -149,6 +184,10 @@ class Context:
             return "U", v.needs
         if v is not None:
             return "V", v
+        if name == "holding_months_at_period_end":
+            v = months_at_period_end(self.date, self.facts.get("holding_months"), self.facts.get("accounting_period_end"))
+            if v is not None:
+                return "V", v
         row = self.rs.variables.get(name)
         kind = row["kind"] if row else "client_fact"
         if kind == "structure":

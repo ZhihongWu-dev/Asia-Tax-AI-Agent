@@ -287,9 +287,9 @@ def skeleton(case_id, run_id, names):
         if " is received in " not in w:                   # receiving the money where it ends asks nothing of the group
             steps.append({"id": "k%d" % (len(steps) + 1), "kind": "keep", "what": w})
     if later and not seq.get("same"):
-        months = re.sub(r"\D", "", seq.get("later_from") or "")
+        since = S.later_words(seq)
         steps.append({"id": "k%d" % (len(steps) + 1), "kind": "later", "what": "pay later dividends through %s%s" % (
-            bn.get("name", "the recommended structure"), ", once the new holder has held the shares for %s months" % months if months else "")})
+            bn.get("name", "the recommended structure"), ", %s" % since if since else "")})
     return {"steps": steps, "deadlines": deadlines, "procedure": procedure}
 
 
@@ -495,7 +495,7 @@ class Parts:
                  "refund": "Tax overpaid on an earlier dividend can be reclaimed: %s.",
                  "conflict": "The documents and the account given of an earlier dividend differ; Appendix A sets out both readings."}
         items = []
-        kept = {x.get("move"): S.move_words(x["move"], *x["hop"]) for x in (b.get("best") or {}).get("if_move_not_kept") or [] if x.get("hop")}
+        kept = {x.get("move"): S.move_words(x["move"], *x["hop"], x.get("wait")) for x in (b.get("best") or {}).get("if_move_not_kept") or [] if x.get("hop")}
         for d in b.get("diagnosis") or []:
             w = words.get(d["kind"])
             if not w:
@@ -741,6 +741,7 @@ def condition_words(variable, op, right, jur, payee_jur):
         # the provision decides what is counted (capital or votes) and when; the sentence leaves that to the quoted provision
         "holding_pct": "The recipient holds %s %s per cent of the payer, measured as the provision states." % (least, value) if least else None,
         "holding_months": "The recipient's holding has lasted %s %s months, over the period the provision states." % (least, value) if least else None,
+        "holding_months_at_period_end": "The recipient had held the shares for %s %s months at the end of the accounting period the dividend is paid for." % (least, value) if least else None,
         "payer_income_taxed": "The profits behind the dividend were subject to income tax in the payer's jurisdiction.",
         "payer_tax_rate": "The headline rate of company income tax in the payer's jurisdiction is %s %s per cent." % (least, value) if least else None,
     }
