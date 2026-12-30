@@ -1,10 +1,10 @@
 # System graph: status
 
 Written by `python sysgraph/tools/build.py`; every build overwrites it. Every number here is counted by the build
-from the working tree at the time of the run (HEAD `44051d1`, branch `ui-shell`); each table says what it counts.
+from the working tree at the time of the run (HEAD `d3ddede`, branch `ui-shell`); each table says what it counts.
 
 ```
-nodes=5611 edges=26733 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=42da2aa0239a9b1c
+nodes=5611 edges=26741 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=5830177aa26e7c11
 ```
 
 `nodes`, `edges`: rows of `out/nodes.csv`, `out/edges.csv`. `errors`, `warnings`: rows of `out/violations.csv` by severity.
@@ -130,7 +130,7 @@ Rows of `out/edges.csv`. `mech+curated`: a curated row the program also extracts
 | D7 uses_param | 810 |  |  | 810 |
 | D7 uses_pred | 213 |  |  | 213 |
 | D7 uses_var | 737 |  |  | 737 |
-| D8 cochanges | 653 |  |  | 653 |
+| D8 cochanges | 661 |  |  | 661 |
 
 ## Candidates (G5)
 
@@ -231,9 +231,9 @@ Rows of `out/violations.csv`; the last block column holds rows without a block.
 
 ### History (D8)
 
-- commits read (`git log --no-merges`): 134
-- commits that changed 2 to 25 file nodes (they create pairs): 62; more than 25 (they only add to the count of a pair): 14
-- pairs changed together in at least 2 of the small commits (the `cochanges` edges): 653 of 2516 pairs seen
+- commits read (`git log --no-merges`): 135
+- commits that changed 2 to 25 file nodes (they create pairs): 63; more than 25 (they only add to the count of a pair): 14
+- pairs changed together in at least 2 of the small commits (the `cochanges` edges): 661 of 2578 pairs seen
 
 ## Scope: what the owner no longer maintains
 
@@ -648,5 +648,5 @@ The 10 nodes that the most nodes carry a change to in one step: `sym:agent/tools
 
 ### Nodes that no edge but `contains` touches
 
-Rows of `out/nodes.csv` that are the end of no edge of another type, by kind: block 5, dir 7, file 15, sec 189, sym 19, table 45; 280 in all.
+Rows of `out/nodes.csv` that are the end of no edge of another type, by kind: block 5, dir 7, file 14, sec 189, sym 19, table 45; 279 in all.
 
