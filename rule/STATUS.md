@@ -7,7 +7,7 @@ Written by `rule/tools/build.py` at every build; do not edit.
 | Rules | 453 |
 | Variables / predicates | 96 / 11 |
 | Interpretation decisions (rows) | 206 |
-| Golden tests (passed / total) | 1376 / 1376 |
+| Golden tests (passed / total) | 1382 / 1382 |
 | Errors | 0 |
 | Coverage gaps (jurisdiction, subject, slot) | 24 |
 | Conditioned rules without a T, F and U test | 0 |

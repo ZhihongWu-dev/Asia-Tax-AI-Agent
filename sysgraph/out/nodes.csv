@@ -797,7 +797,7 @@ lawdec:D-jp-4,lawdec,R,mech,rule/decision.csv,,"The reconstruction surtax is 2.1
 lawdec:D-jp-5,lawdec,R,mech,rule/decision.csv,,Under the foreign subsidiary dividend exclusion 95% of the dividend is excluded; the Order fixes the deemed expense at 5,,,,verified,,,
 lawdec:D-jp-6,lawdec,R,mech,rule/decision.csv,,Income included under the Japanese CFC rules is taxed at the national rates only: a company at the 23.2% rate of CTA art,,,,verified,,,
 lawdec:D-jp-7,lawdec,R,mech,rule/decision.csv,,Only the deemed transfer on departure is modelled. The deferral with a tax agent and security and the cancellation on re,,,,verified,,,
-lawdec:D-jp-8,lawdec,R,mech,rule/decision.csv,,"Japan's treaties with Singapore, Malaysia and Thailand, art. 10(2): the 25% voting-share holding must exist through the ",,,,verified,,,
+lawdec:D-jp-8,lawdec,R,mech,rule/decision.csv,,"Japan's treaties with Singapore, Malaysia and Thailand, art. 10(2) (Korea: D-kr-8; Indonesia, twelve months: D-id-11): t",,,,verified,,,
 lawdec:D-jp-ae-1,lawdec,R,mech,rule/decision.csv,,"Art. 10(2)(a) caps the tax at 5% for a company that has owned, directly or indirectly, at least 10% of the voting shares",,,,verified,,,
 lawdec:D-kr-1,lawdec,R,mech,rule/decision.csv,,"A domestic corporation (내국법인) has its head office, principal office or place of effective management in Korea. Head offi",,,,verified,,,
 lawdec:D-kr-10,lawdec,R,mech,rule/decision.csv,,Company income is taxed at the marginal table of CIT art. 55(1)(i); the dividend is taxed on top of the payee's other ta,,,,verified,,,

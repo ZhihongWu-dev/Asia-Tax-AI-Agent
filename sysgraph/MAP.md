@@ -5,7 +5,7 @@ counted by that build from the working tree. How to ask the graph and how to kee
 (Chinese: `sysgraph/sysgraph_spec.zh.md`). Gates, coverage and the defects the graph shows: `STATUS.md`.
 
 ```
-nodes=5611 edges=26730 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=6555c0bb3dbc248a
+nodes=5611 edges=26733 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=42da2aa0239a9b1c
 ```
 
 ## Blocks and their sources
@@ -38,7 +38,7 @@ Edges by dimension and type:
 - D4 governance: decides 36, documents 329, governs 417, implements 232, mirrors 358, realised_by 152, refers_to 2870, specifies 582, supersedes 2, translates 17
 - D5 verification: checks 158, expects 21, tests 635
 - D6 runtime: calls_api 57, depends_on 45, flows_to 12, handled_by 41, offers 123, prompted_by 23, runs 21, served_by 22, uses 24
-- D7 law content: cites 1744, in_jur 2200, in_slot 1444, interpreted_by 295, overrides 7, stored_as 658, uses_param 810, uses_pred 213, uses_var 737
+- D7 law content: cites 1744, in_jur 2200, in_slot 1444, interpreted_by 298, overrides 7, stored_as 658, uses_param 810, uses_pred 213, uses_var 737
 - D8 history: cochanges 653
 
 ## Entry points

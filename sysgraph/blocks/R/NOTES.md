@@ -4,7 +4,7 @@ dismissals (rows of its JSONL files). `python sysgraph/tools/build.py --check --
 
 ## What it is
 - **`rule/`** is the law as data, read-only for every caller. Five authored tables: `rule.csv` 453 rows, `variable.csv` 96, `predicate.csv` 11,
-  `decision.csv` 206, `rule_test.csv` 1376 (`csv.DictReader`). `tools/common.py`: the vocabulary and `Library` (six library tables, from the folder
+  `decision.csv` 206, `rule_test.csv` 1382 (`csv.DictReader`). `tools/common.py`: the vocabulary and `Library` (six library tables, from the folder
   or the remote through `database/tools/dbsource.py`); `eval.py` the evaluator (`RuleSet`, `eval_cell`, `eval_flow`, `eval_transfer`); `query.py`,
   `rule_tool.py`, `trace.py` the other read-only functions; `build.py` checks, runs the golden tests, generates `STATUS.md`.
 - **`optimization/`**: `tools/optimize.py` (`Optimizer`) enumerates structures and evaluates every hop through `rule/tools/eval.py`; `relocate.py`

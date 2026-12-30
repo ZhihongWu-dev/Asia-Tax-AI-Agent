@@ -1,10 +1,10 @@
 # System graph: status
 
 Written by `python sysgraph/tools/build.py`; every build overwrites it. Every number here is counted by the build
-from the working tree at the time of the run (HEAD `ba59565`, branch `ui-shell`); each table says what it counts.
+from the working tree at the time of the run (HEAD `44051d1`, branch `ui-shell`); each table says what it counts.
 
 ```
-nodes=5611 edges=26730 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=6555c0bb3dbc248a
+nodes=5611 edges=26733 errors=0 warnings=0 open_candidates=0 uncountersigned=0 unverified=0 hash=42da2aa0239a9b1c
 ```
 
 `nodes`, `edges`: rows of `out/nodes.csv`, `out/edges.csv`. `errors`, `warnings`: rows of `out/violations.csv` by severity.
@@ -124,7 +124,7 @@ Rows of `out/edges.csv`. `mech+curated`: a curated row the program also extracts
 | D7 cites | 1744 |  |  | 1744 |
 | D7 in_jur | 2200 |  |  | 2200 |
 | D7 in_slot | 1444 |  |  | 1444 |
-| D7 interpreted_by | 295 |  |  | 295 |
+| D7 interpreted_by | 298 |  |  | 298 |
 | D7 overrides | 7 |  |  | 7 |
 | D7 stored_as | 658 |  |  | 658 |
 | D7 uses_param | 810 |  |  | 810 |
@@ -231,8 +231,8 @@ Rows of `out/violations.csv`; the last block column holds rows without a block.
 
 ### History (D8)
 
-- commits read (`git log --no-merges`): 133
-- commits that changed 2 to 25 file nodes (they create pairs): 62; more than 25 (they only add to the count of a pair): 13
+- commits read (`git log --no-merges`): 134
+- commits that changed 2 to 25 file nodes (they create pairs): 62; more than 25 (they only add to the count of a pair): 14
 - pairs changed together in at least 2 of the small commits (the `cochanges` edges): 653 of 2516 pairs seen
 
 ## Scope: what the owner no longer maintains
@@ -489,7 +489,7 @@ Code without a spec (1):
 An arc a -> b: a change of a is carried to b by one edge of a carrying type (`schema/edge_types.csv`, column `impact`: calls, calls_api, cites, configures, depends_on, exposes, generates, handled_by, imports, interpreted_by, invokes, offers, prompted_by, reads, runs, served_by, serves, uses, uses_param, uses_pred, uses_var, writes),
 an edge that ends on a directory, a set or a folder pattern counting for the files, sets and patterns inside it (a `generates` or
 `writes` edge only for those without such an edge of their own and outside every folder between that has one: the nearest producer),
-a `reads` or `writes` edge at a class for its methods. 12057 arcs; 4376 of the 5611 nodes
+a `reads` or `writes` edge at a class for its methods. 12060 arcs; 4376 of the 5611 nodes
 have one. A strongly connected component is a set of nodes each of which is carried to every other by a walk as `query.py impact`
 takes it: a code file that the change reached as code does not pass it to the readers of its bytes (spec §4.3). Inside one, the
 closure of every node is the same set, which is why `impact` lists layers by distance and not the closure.
